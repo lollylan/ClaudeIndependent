@@ -5,6 +5,8 @@
 // - `richtwert: true`, wenn die Quelle KEIN festes Intervall vorgibt und der
 //   Wert nur eine gängige Praxis ist. Der Nutzer kann jedes Intervall ändern.
 // - `starter: true` = Teil des Startpakets "Typische Hausarztpraxis".
+// - `geprueft`: Tag, an dem die Primärquelle zuletzt nachgelesen wurde (JJJJ-MM-TT).
+//   Nur setzen, wenn der Wortlaut wirklich gelesen wurde; sonst weglassen.
 // - Keine patientenbezogenen Inhalte, keine medizinischen Empfehlungen.
 
 export const BEREICHE = [
@@ -26,14 +28,16 @@ export const KATALOG = [
   {
     id: 'biostoff-unterweisung', bereich: 'team', starter: true,
     titel: 'Unterweisung Biostoffe (Infektionsgefährdung)', intervallMonate: 12,
-    grundlage: 'BioStoffV § 14, TRBA 250',
-    hinweis: 'Jährlich, mündlich und arbeitsplatzbezogen.',
+    grundlage: 'BioStoffV § 14 Abs. 3, TRBA 250',
+    hinweis: 'Vor Aufnahme der Tätigkeit und danach mindestens jährlich, arbeitsplatzbezogen. Inhalt und Zeitpunkt schriftlich festhalten und unterschreiben lassen.',
+    geprueft: '2026-11-28',
   },
   {
     id: 'gefahrstoff-unterweisung', bereich: 'team', starter: true,
     titel: 'Unterweisung Gefahrstoffe', intervallMonate: 12,
-    grundlage: 'GefStoffV § 14',
-    hinweis: 'Jährlich, anhand der Betriebsanweisungen (z. B. Desinfektionsmittel).',
+    grundlage: 'GefStoffV § 14 Abs. 2',
+    hinweis: 'Vor Aufnahme der Beschäftigung und danach mindestens jährlich, arbeitsplatzbezogen, anhand der Betriebsanweisungen (z. B. Desinfektionsmittel).',
+    geprueft: '2026-11-28',
   },
   {
     id: 'gefaehrdungsbeurteilung', bereich: 'team', starter: true, richtwert: true,
@@ -42,10 +46,18 @@ export const KATALOG = [
     hinweis: 'Keine feste Frist; regelmäßig und bei jeder Änderung der Arbeitsbedingungen.',
   },
   {
-    id: 'brandschutz-unterweisung', bereich: 'team', richtwert: true,
+    id: 'brandschutz-unterweisung', bereich: 'team',
     titel: 'Brandschutz-Unterweisung', intervallMonate: 12,
-    grundlage: 'ArbSchG § 12, ASR A2.2',
-    hinweis: 'Üblich im Rahmen der jährlichen Unterweisung.',
+    grundlage: 'ASR A2.2 Nr. 7.2',
+    hinweis: 'Vor Aufnahme der Tätigkeit und danach mindestens einmal jährlich; lässt sich mit der allgemeinen Unterweisung verbinden.',
+    geprueft: '2026-11-28',
+  },
+  {
+    id: 'brandschutzhelfer', bereich: 'team', richtwert: true,
+    titel: 'Brandschutzhelfer unterweisen und üben', intervallMonate: 36,
+    grundlage: 'ASR A2.2 Nr. 7.3',
+    hinweis: 'In der Regel reichen 5 % der Beschäftigten als Brandschutzhelfer, mit praktischer Löschübung. Die ASR empfiehlt eine Wiederholung alle 2 bis 5 Jahre; die Frist legen Sie in der Gefährdungsbeurteilung fest.',
+    geprueft: '2026-11-28',
   },
   {
     id: 'ersthelfer', bereich: 'team',
@@ -70,14 +82,23 @@ export const KATALOG = [
   {
     id: 'stk', bereich: 'geraete', starter: true,
     titel: 'Sicherheitstechnische Kontrolle (z. B. Defibrillator)', intervallMonate: 24,
-    grundlage: 'MPBetreibV, Anlage 1',
-    hinweis: 'Nach Herstellerangabe, spätestens alle zwei Jahre.',
+    grundlage: 'MPBetreibV § 12, Anlage 1',
+    hinweis: 'Nach Herstellerangabe, spätestens alle zwei Jahre mit Ablauf des Monats. Seit Februar 2025 gilt eine neu gefasste MPBetreibV. Bei selbsttestenden Laien-Defibrillatoren (AED) mit regelmäßiger Sichtprüfung kann die STK entfallen (§ 12 Abs. 2).',
+    geprueft: '2026-11-28',
   },
   {
     id: 'mtk', bereich: 'geraete', starter: true,
     titel: 'Messtechnische Kontrolle (z. B. Blutdruckmessgeräte)', intervallMonate: 24,
-    grundlage: 'MPBetreibV, Anlage 2',
-    hinweis: 'Fristen je Gerätetyp laut Anlage 2; nichtinvasive Blutdruckmessgeräte alle zwei Jahre.',
+    grundlage: 'MPBetreibV § 15, Anlage 2',
+    hinweis: 'Fristen je Gerätetyp laut Anlage 2: nichtinvasive Blutdruckmessgeräte und medizinische Elektrothermometer alle zwei Jahre. Die Frist beginnt mit Ablauf des Jahres der letzten Kontrolle; Stichtag rechnet vorsichtiger ab dem Prüfdatum.',
+    geprueft: '2026-11-28',
+  },
+  {
+    id: 'mtk-infrarot', bereich: 'geraete',
+    titel: 'Messtechnische Kontrolle Infrarot-Thermometer', intervallMonate: 12,
+    grundlage: 'MPBetreibV § 15, Anlage 2 Nr. 1.2.3',
+    hinweis: 'Infrarot-Strahlungsthermometer (etwa Ohrthermometer) jährlich. Die Frist beginnt mit Ablauf des Jahres der letzten Kontrolle; Stichtag rechnet vorsichtiger ab dem Prüfdatum.',
+    geprueft: '2026-11-28',
   },
   {
     id: 'dguv-v3', bereich: 'geraete', starter: true, richtwert: true,
@@ -87,9 +108,10 @@ export const KATALOG = [
   },
   {
     id: 'feuerloescher', bereich: 'geraete', starter: true,
-    titel: 'Feuerlöscher prüfen lassen', intervallMonate: 24,
-    grundlage: 'ASR A2.2',
-    hinweis: 'Alle zwei Jahre durch eine sachkundige Person.',
+    titel: 'Feuerlöscher warten lassen', intervallMonate: 24,
+    grundlage: 'ASR A2.2 Nr. 7.4.2',
+    hinweis: 'Alle zwei Jahre durch eine fachkundige Person, etwa Sachkundige nach DIN 14406-4. Die Druckprüfung nach Betriebssicherheitsverordnung bleibt davon unberührt.',
+    geprueft: '2026-11-28',
   },
 
   // Hygiene und Arzneimittel
@@ -102,8 +124,9 @@ export const KATALOG = [
   {
     id: 'aufbereitung-validierung', bereich: 'hygiene', richtwert: true,
     titel: 'Aufbereitungsprozess validieren (Sterilisator)', intervallMonate: 12,
-    grundlage: 'MPBetreibV, KRINKO/BfArM-Empfehlung',
-    hinweis: 'Nur bei eigener Aufbereitung. Das Intervall steht im Validierungsbericht.',
+    grundlage: 'MPBetreibV § 8, KRINKO/BfArM-Empfehlung',
+    hinweis: 'Nur bei eigener Aufbereitung. Validiert wird im Auftrag des Betreibers durch qualifizierte Fachkräfte; das Intervall steht im Validierungsbericht.',
+    geprueft: '2026-11-28',
   },
   {
     id: 'notfallausruestung', bereich: 'hygiene', starter: true, richtwert: true,
@@ -114,16 +137,18 @@ export const KATALOG = [
   {
     id: 'btm-bestand', bereich: 'hygiene',
     titel: 'BtM-Bestand prüfen und abzeichnen', intervallMonate: 1,
-    grundlage: 'BtMVV § 13',
-    hinweis: 'Am Ende jedes Kalendermonats, sofern ein BtM-Bestand geführt wird.',
+    grundlage: 'BtMVV § 13 Abs. 2',
+    hinweis: 'Am Ende jedes Kalendermonats prüfen; hat sich der Bestand geändert, mit Namenszeichen und Prüfdatum bestätigen. Nur, sofern ein BtM-Bestand geführt wird.',
+    geprueft: '2026-11-28',
   },
 
   // Organisation und Qualität
   {
     id: 'fortbildungsnachweis', bereich: 'orga', starter: true,
     titel: 'Fortbildungsnachweis (250 CME-Punkte)', intervallMonate: 60,
-    grundlage: 'SGB V § 95d',
-    hinweis: 'Nachweis gegenüber der KV alle fünf Jahre. Tragen Sie den Beginn Ihres Zeitraums ein.',
+    grundlage: 'SGB V § 95d, Fortbildungsregelung der KBV',
+    hinweis: 'Nachweis gegenüber der KV alle fünf Jahre; die 250 Punkte legt die Regelung der KBV fest, nicht das Gesetz. Tragen Sie den Beginn Ihres Zeitraums ein.',
+    geprueft: '2026-11-28',
   },
   {
     id: 'qm-selbstbewertung', bereich: 'orga', starter: true, richtwert: true,

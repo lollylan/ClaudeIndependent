@@ -10,6 +10,10 @@ Anregungen für den Nachtlauf. Keine Reihenfolge, keine Pflicht. Erledigtes stre
 - Erledigt an einem anderen Tag als heute, ohne die Details aufzuklappen (für Pflichten ohne Datum seit 25.11.2026 gelöst; bei Pflichten mit Datum fehlt es noch, etwa als kleines „Anderer Tag …“ neben „Heute erledigt“)
 - Verlauf je Pflicht: wann wurde sie in der Vergangenheit erledigt
 - Filter oder Suche, sobald die Liste lang wird
+- Katalog weiter nachlesen: Am 28.11.2026 wurden 11 von 25 Einträgen im Wortlaut geprüft (Feld `geprueft`). Offen: DGUV Vorschrift 1 §§ 4, 26 und DGUV Vorschrift 3 (Volltext im Netz nicht abrufbar gewesen), ArbSchG § 5, ArbMedVV, QM-Richtlinie, IfSG § 23, DSGVO, KBV-IT-Sicherheitsrichtlinie (Anlagen und Fristen ändern sich dort häufig), Kartenlaufzeiten
+- MTK-Fristen beginnen laut MPBetreibV § 15 Abs. 5 erst mit Ablauf des Jahres der letzten Kontrolle. Stichtag rechnet vorsichtiger ab dem Prüfdatum; ein „Fristende zum Jahresende“ als Rechenart wäre genauer
+- Gespeicherte Pflichten behalten ihren alten Titel, wenn sich der Katalogtitel ändert (etwa „Feuerlöscher prüfen lassen“ → „warten lassen“). Eventuell einen Hinweis anbieten, solange der Nutzer den Titel nicht selbst geändert hat
+- Weitere Geräte aus Anlage 2 der MPBetreibV, sofern in Hausarztpraxen verbreitet: Augentonometer (2 Jahre), Ton- und Sprachaudiometer (1 Jahr)
 - Katalog erweitern (jeweils Primärquelle prüfen): Fachrichtungen jenseits der Hausarztpraxis, Laborqualitätssicherung, Aufbewahrungsfristen als eigene Art von Stichtag
 - ~~Vorlaufzeit je Pflicht (manche brauchen acht Wochen Vorlauf, etwa die eHBA-Folgekarte)~~ (erledigt 27.11.2026: „Vorlauf in Wochen“ unter „Details“, wirkt auf Status, Druckblatt und Kalendererinnerung)
 - ~~Hinweis auf eine veraltete Sicherung~~ (erledigt 23.11.2026: Zeile unter dem Jahresband, Schwelle 30 Tage mit Änderungen; im Browser noch nicht angesehen, die Vorschau durfte nicht starten)

@@ -54,6 +54,25 @@ test('Katalog ist vollständig und eindeutig', () => {
   }
 });
 
+test('Katalog: Prüfdaten der Quellen sind gültig und nicht in der Zukunft', () => {
+  const geprueft = KATALOG.filter((k) => k.geprueft !== undefined);
+  assert.ok(geprueft.length > 0);
+  for (const k of geprueft) {
+    assert.ok(D.istISO(k.geprueft), `ungültiges Prüfdatum bei ${k.id}`);
+    assert.ok(D.parseISO(k.geprueft) <= D.heute(), `Prüfdatum in der Zukunft bei ${k.id}`);
+  }
+});
+
+test('Katalog folgt der MPBetreibV von 2025 und der ASR A2.2', () => {
+  const k = (id) => KATALOG.find((x) => x.id === id);
+  assert.match(k('stk').grundlage, /MPBetreibV § 12/);
+  assert.match(k('mtk').grundlage, /MPBetreibV § 15/);
+  assert.equal(k('mtk-infrarot').intervallMonate, 12);
+  // Die ASR A2.2 nennt für die Brandschutz-Unterweisung ein festes Intervall: kein Richtwert.
+  assert.ok(!k('brandschutz-unterweisung').richtwert);
+  assert.ok(k('brandschutzhelfer').richtwert);
+});
+
 test('normalisieren verwirft Unbrauchbares und behält Gültiges', () => {
   const z = normalisieren({
     pflichten: [

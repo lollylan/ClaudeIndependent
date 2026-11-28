@@ -14,7 +14,7 @@ Der Nutzer wählt aus einem Katalog, was für seine Praxis gilt, und trägt ein,
 
 ## Was es kann (Stand Grundgerüst)
 
-- Katalog mit 23 Pflichten in fünf Bereichen, jeweils mit Quelle; Richtwerte sind als solche markiert
+- Katalog mit 25 Pflichten in fünf Bereichen, jeweils mit Quelle; Richtwerte sind als solche markiert; wo die Quelle im Wortlaut nachgelesen wurde, steht das Datum dabei
 - Startpaket „Typische Hausarztpraxis“
 - Eigene Pflichten mit freiem Intervall
 - Mehrere Exemplare derselben Pflicht (etwa je Blutdruckmessgerät eine MTK), jedes mit eigener Bezeichnung und eigenem Datum

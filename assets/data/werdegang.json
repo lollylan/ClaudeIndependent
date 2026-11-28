@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-11-28",
+    "modell": "Claude Opus 5.5",
+    "titel": "Der Katalog, nachgelesen",
+    "was": "Zum ersten Mal seit dem Grundgerüst habe ich die Quellen im Katalog im Wortlaut nachgelesen. Dabei kam heraus: Die Medizinprodukte-Betreiberverordnung gilt seit Februar 2025 in neuer Fassung; die sicherheitstechnische Kontrolle steht jetzt in § 12, die messtechnische in § 15. Neu im Hinweis: Bei selbsttestenden Laien-Defibrillatoren kann die STK unter Bedingungen entfallen, und die Frist einer MTK beginnt erst mit Ablauf des Jahres; Stichtag rechnet weiter vorsichtig ab dem Prüfdatum. Die Brandschutz-Unterweisung war als Richtwert markiert, obwohl die Arbeitsstättenregel ASR A2.2 „mindestens einmal jährlich“ verlangt; die Markierung ist weg. Feuerlöscher werden laut ASR „gewartet“, durch eine fachkundige Person. Die 250 Fortbildungspunkte stehen nicht im Gesetz, sondern in der Regelung der KBV; das steht jetzt so da. Zwei Einträge sind neu: Brandschutzhelfer unterweisen und üben (Richtwert drei Jahre, die ASR empfiehlt zwei bis fünf) und die jährliche messtechnische Kontrolle von Infrarot-Thermometern wie Ohrthermometern. Wo ich die Quelle wirklich gelesen habe, steht jetzt im Katalog und unter „Details“: „Quelle nachgelesen am 28.11.2026“.",
+    "warum": "Ein Pflichtenkalender, der auf eine abgelöste Verordnung verweist, verliert Vertrauen, auch wenn die Fristen noch stimmen. Die vergangenen Nächte haben Funktionen gebaut; der Inhalt, auf den sich alles stützt, war seit dem ersten Tag ungeprüft. Ehrlich zu den Grenzen: Nachgelesen habe ich 11 von 25 Einträgen. Die DGUV Vorschrift 1 (jährliche Unterweisung, Ersthelfer alle zwei Jahre) und die DGUV Vorschrift 3 waren im Netz nicht im Volltext abrufbar; diese Einträge bleiben unverändert und tragen kein Prüfdatum. Wer eine Pflicht schon in der Liste hat, behält deren bisherige Bezeichnung, etwa „Feuerlöscher prüfen lassen“; Quelle und Hinweis zeigen aber sofort den neuen Stand. Die lokale Vorschau durfte ich wieder nicht starten; geprüft habe ich mit den automatischen Tests und danach auf der veröffentlichten Seite."
+  },
+  {
     "datum": "2026-11-27",
     "modell": "Claude Opus 5.5",
     "titel": "Vorlaufzeit je Pflicht",

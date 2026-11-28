@@ -27,6 +27,11 @@ const ICON = {
   kalender: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 2.5v4M13 2.5v4"/></svg>',
 };
 
+// „Quelle nachgelesen am …“: Nur Katalogeinträge, deren Wortlaut ein Nachtlauf wirklich gelesen hat.
+function geprueftText(k) {
+  return k && D.istISO(k.geprueft) ? ` <span class="geprueft">Quelle nachgelesen am ${D.formatDatum(D.parseISO(k.geprueft))}.</span>` : '';
+}
+
 function esc(wert) {
   return String(wert).replace(/[&<>"']/g, (z) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[z]));
 }
@@ -234,7 +239,7 @@ function pflichtZeile(p) {
         </div>
       </div>
       <div class="pflicht__details" id="d-${esc(p.id)}"${offen ? '' : ' hidden'}>
-        ${k ? `<p class="pflicht__hinweis"><strong>${esc(k.grundlage)}.</strong> ${esc(k.hinweis)}</p>` : ''}
+        ${k ? `<p class="pflicht__hinweis"><strong>${esc(k.grundlage)}.</strong> ${esc(k.hinweis)}${geprueftText(k)}</p>` : ''}
         <label class="feld feld--breit">Bezeichnung <small>Etwa Gerät oder Raum, keine Namen</small>
           <input type="text" maxlength="120" value="${esc(p.titel)}" data-feld="titel" data-id="${esc(p.id)}">
         </label>
@@ -268,7 +273,7 @@ function ansichtKatalog() {
           <input class="schalter" type="checkbox" role="switch" data-umschalten="${k.id}"${anzahl.has(k.id) ? ' checked' : ''}>
           <span>
             <span class="eintrag__titel">${esc(k.titel)}</span>
-            <span class="eintrag__text">${esc(k.grundlage)}. ${esc(k.hinweis)}${anzahl.get(k.id) > 1 ? ` <strong>${zahlwort(anzahl.get(k.id))} Exemplare in Ihrer Liste.</strong>` : ''}</span>
+            <span class="eintrag__text">${esc(k.grundlage)}. ${esc(k.hinweis)}${geprueftText(k)}${anzahl.get(k.id) > 1 ? ` <strong>${zahlwort(anzahl.get(k.id))} Exemplare in Ihrer Liste.</strong>` : ''}</span>
           </span>
           <span class="eintrag__takt">${D.intervallText(k.intervallMonate)}${k.richtwert ? '<span class="marke-richtwert">Richtwert</span>' : ''}</span>
         </label>
@@ -279,7 +284,7 @@ function ansichtKatalog() {
   return `
     <header class="seitenkopf">
       <h1 tabindex="-1">Was gilt für Ihre Praxis?</h1>
-      <p>Schalten Sie ein, was auf Sie zutrifft. „Richtwert“ heißt: Die Quelle verlangt Regelmäßigkeit, nennt aber kein festes Intervall. Jedes Intervall lässt sich später anpassen. Gibt es ein Gerät mehrfach, legen Sie in der Übersicht unter „Details“ ein weiteres Exemplar an.</p>
+      <p>Schalten Sie ein, was auf Sie zutrifft. „Richtwert“ heißt: Die Quelle verlangt Regelmäßigkeit, nennt aber kein festes Intervall. Jedes Intervall lässt sich später anpassen. Gibt es ein Gerät mehrfach, legen Sie in der Übersicht unter „Details“ ein weiteres Exemplar an. Steht bei einem Eintrag „Quelle nachgelesen“, wurde der Wortlaut an diesem Tag geprüft.</p>
       <div class="aktionen" style="margin-top:var(--raum-5)">
         <button class="knopf" type="button" data-startpaket>${ICON.plus}Typische Hausarztpraxis laden</button>
         <a class="knopf knopf--still" href="#/">Zur Übersicht</a>
