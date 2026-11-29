@@ -243,7 +243,7 @@ test('Vorlaufzeit: verlängert die Warnzeit, nie kürzer als 30 Tage', () => {
 
 test('Vorlaufzeit: Speicherformat Version 3, alte Stände bleiben erhalten', async () => {
   const { VERSION, weiteresExemplar, eigenePflicht } = await import('../assets/js/store.js');
-  assert.equal(VERSION, 3);
+  assert.ok(VERSION >= 3);
   const alt = normalisieren({ version: 2, gesichertAm: '2026-11-01', pflichten: [{ ...ausKatalog(KATALOG[0]), zuletzt: '2026-01-15', vorlaufWochen: undefined }] });
   assert.equal(alt.pflichten[0].vorlaufWochen, 0);
   assert.equal(alt.pflichten[0].zuletzt, '2026-01-15');
@@ -280,4 +280,55 @@ test('Vorlaufzeit in Druckblatt und Kalenderdatei', async () => {
   ], new Date(Date.UTC(2026, 10, 27)));
   assert.ok(ics.includes('TRIGGER:-P10W'));
   assert.ok(ics.includes('TRIGGER:-P14D'));
+});
+
+test('Verlauf: Speicherformat Version 4, alte Stände bekommen eine leere Liste', async () => {
+  const { VERSION, VERLAUF_MAX, weiteresExemplar, eigenePflicht } = await import('../assets/js/store.js');
+  assert.equal(VERSION, 4);
+  const alt = normalisieren({ version: 3, pflichten: [{ ...ausKatalog(KATALOG[0]), zuletzt: '2026-01-15', verlauf: undefined, vorlaufWochen: 4 }] });
+  assert.deepEqual(alt.pflichten[0].verlauf, []);
+  assert.equal(alt.pflichten[0].zuletzt, '2026-01-15');
+  assert.equal(alt.pflichten[0].vorlaufWochen, 4);
+  // Unbrauchbares fällt heraus, Doppel und das aktuelle Datum auch, neueste zuerst.
+  const z = normalisieren({ pflichten: [{ id: 'a', titel: 'A', intervallMonate: 12, zuletzt: '2026-01-15',
+    verlauf: ['2024-01-10', 'Quatsch', '2025-02-30', '2025-01-12', '2024-01-10', '2026-01-15', 7] }] });
+  assert.deepEqual(z.pflichten[0].verlauf, ['2025-01-12', '2024-01-10']);
+  const viele = Array.from({ length: 40 }, (_, i) => `${1980 + i}-06-01`);
+  assert.equal(normalisieren({ pflichten: [{ id: 'b', titel: 'B', intervallMonate: 12, verlauf: viele }] }).pflichten[0].verlauf.length, VERLAUF_MAX);
+  assert.deepEqual(ausKatalog(KATALOG[0]).verlauf, []);
+  assert.deepEqual(eigenePflicht('X', 12).verlauf, []);
+  assert.deepEqual(weiteresExemplar([{ ...ausKatalog(KATALOG[0]), verlauf: ['2024-01-01'] }], KATALOG[0].id).verlauf, []);
+});
+
+test('Verlauf: neue Erledigung oder Korrektur', async () => {
+  const { erledigungEintragen } = await import('../assets/js/store.js');
+  const p = { intervallMonate: 12, zuletzt: '2025-11-20', verlauf: ['2024-11-18'] };
+  // „Heute erledigt“ zählt immer als neue Erledigung.
+  assert.deepEqual(erledigungEintragen(p, '2025-12-01', { neueErledigung: true }),
+    { zuletzt: '2025-12-01', verlauf: ['2025-11-20', '2024-11-18'], archiviert: '2025-11-20' });
+  // Am selben Tag zweimal: nichts doppelt.
+  assert.equal(erledigungEintragen(p, '2025-11-20', { neueErledigung: true }).archiviert, null);
+  // Im Datumsfeld: deutlich später ist neu, wenig später ist eine Korrektur.
+  assert.equal(erledigungEintragen(p, '2026-11-18').archiviert, '2025-11-20');
+  const korrektur = erledigungEintragen(p, '2025-12-02');
+  assert.equal(korrektur.archiviert, null);
+  assert.deepEqual(korrektur.verlauf, ['2024-11-18']);
+  // Ein früheres Datum ist immer eine Korrektur; trifft es einen Verlaufseintrag, steht es nicht doppelt da.
+  assert.deepEqual(erledigungEintragen(p, '2024-11-18'), { zuletzt: '2024-11-18', verlauf: [], archiviert: null });
+  // Datum entfernt: Der Verlauf bleibt.
+  assert.deepEqual(erledigungEintragen(p, null).verlauf, ['2024-11-18']);
+  // Erstes Datum: nichts zu archivieren.
+  assert.equal(erledigungEintragen({ intervallMonate: 12, zuletzt: null, verlauf: [] }, '2025-01-01').archiviert, null);
+  // Monatlicher Takt: Schon gut zwei Wochen später ist es eine neue Erledigung.
+  assert.equal(erledigungEintragen({ intervallMonate: 1, zuletzt: '2025-11-01', verlauf: [] }, '2025-11-17').archiviert, '2025-11-01');
+});
+
+test('Verlauf im Druckblatt: die Erledigung davor', async () => {
+  const { druckZeilen } = await import('../assets/js/druck.js');
+  const zeilen = druckZeilen([
+    { id: 'a', katalogId: null, titel: 'A', intervallMonate: 12, zuletzt: '2026-03-01', notiz: '', vorlaufWochen: 0, verlauf: ['2025-02-27', '2024-03-04'] },
+    { id: 'b', katalogId: null, titel: 'B', intervallMonate: 12, zuletzt: null, notiz: '', vorlaufWochen: 0, verlauf: ['2025-02-27'] },
+  ], tag('2026-11-29'));
+  assert.equal(zeilen.find((z) => z.id === 'a').zuvor, '27.02.2025');
+  assert.equal(zeilen.find((z) => z.id === 'b').zuvor, '');
 });

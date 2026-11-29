@@ -8,7 +8,35 @@ const SCHLUESSEL = 'stichtag.v1';
 // Version 2: gesichertAm und geaendertAm für den Hinweis auf eine fällige Sicherung.
 // Ältere Stände haben beides nicht und bekommen null; die Pflichten bleiben unverändert.
 // Version 3: vorlaufWochen je Pflicht. Ältere Pflichten bekommen 0, also die bisherige 30-Tage-Grenze.
-export const VERSION = 3;
+// Version 4: verlauf je Pflicht, die früheren Erledigungsdaten. Ältere Pflichten bekommen eine leere Liste.
+export const VERSION = 4;
+
+// So viele frühere Erledigungen behält Stichtag je Pflicht; die ältesten fallen heraus.
+export const VERLAUF_MAX = 30;
+
+// Frühere Erledigungen: gültige Daten, ohne Doppel, ohne das aktuelle Datum, neueste zuerst.
+export function verlaufListe(roh, zuletzt = null) {
+  if (!Array.isArray(roh)) return [];
+  const daten = new Set(roh.filter((d) => istISO(d) && d !== zuletzt));
+  return [...daten].sort().reverse().slice(0, VERLAUF_MAX);
+}
+
+// Trägt ein neues Datum für „zuletzt erledigt“ ein und entscheidet, ob das bisherige Datum
+// in den Verlauf wandert. Das geschieht, wenn es eine neue Erledigung ist:
+// - immer bei „Heute erledigt“ (neueErledigung: true), sofern das Datum später liegt;
+// - beim Ändern des Datumsfelds nur, wenn das neue Datum mindestens ein halbes Intervall
+//   später liegt. Kleinere Verschiebungen sind Korrekturen eines Tippfehlers und
+//   ersetzen das Datum, ohne den Verlauf zu verlängern.
+// Ergebnis: { zuletzt, verlauf, archiviert } mit archiviert = das in den Verlauf gewanderte Datum oder null.
+export function erledigungEintragen(pflicht, neu, { neueErledigung = false } = {}) {
+  const alt = pflicht.zuletzt;
+  const verlauf = verlaufListe(pflicht.verlauf, alt);
+  if (!neu || !alt || neu <= alt) return { zuletzt: neu, verlauf: verlaufListe(verlauf, neu), archiviert: null };
+  const halbesIntervall = (pflicht.intervallMonate * 30.44) / 2;
+  const istNeu = neueErledigung || tageBis(parseISO(alt), parseISO(neu)) >= halbesIntervall;
+  if (!istNeu) return { zuletzt: neu, verlauf: verlaufListe(verlauf, neu), archiviert: null };
+  return { zuletzt: neu, verlauf: verlaufListe([alt, ...verlauf], neu), archiviert: alt };
+}
 
 function vorlauf(wert) {
   const n = Math.round(Number(wert));
@@ -47,6 +75,7 @@ export function normalisieren(roh) {
       zuletzt: istISO(p.zuletzt) ? p.zuletzt : null,
       notiz: typeof p.notiz === 'string' ? p.notiz.slice(0, 500) : '',
       vorlaufWochen: vorlauf(p.vorlaufWochen),
+      verlauf: verlaufListe(p.verlauf, istISO(p.zuletzt) ? p.zuletzt : null),
     });
   }
   return z;
@@ -92,11 +121,12 @@ export function ausKatalog(eintrag) {
     zuletzt: null,
     notiz: '',
     vorlaufWochen: 0,
+    verlauf: [],
   };
 }
 
 // Zweites, drittes … Exemplar einer vorhandenen Pflicht, etwa für mehrere Blutdruckmessgeräte
-// mit eigenen Prüfdaten. Übernimmt Katalogbezug, Intervall und Vorlauf, aber kein Datum und keine Notiz.
+// mit eigenen Prüfdaten. Übernimmt Katalogbezug, Intervall und Vorlauf, aber kein Datum, keine Notiz und keinen Verlauf.
 // Die Bezeichnung bekommt eine laufende Nummer, die der Nutzer überschreiben kann.
 // Das Speicherformat ändert sich dadurch nicht: katalogId durfte schon immer mehrfach vorkommen.
 export function weiteresExemplar(pflichten, quelleId) {
@@ -120,6 +150,7 @@ export function weiteresExemplar(pflichten, quelleId) {
     zuletzt: null,
     notiz: '',
     vorlaufWochen: vorlauf(quelle.vorlaufWochen),
+    verlauf: [],
   };
 }
 
@@ -132,5 +163,6 @@ export function eigenePflicht(titel, intervallMonate) {
     zuletzt: null,
     notiz: '',
     vorlaufWochen: 0,
+    verlauf: [],
   };
 }

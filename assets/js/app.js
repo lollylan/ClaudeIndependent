@@ -1,6 +1,6 @@
 import { BEREICHE, KATALOG, katalogEintrag } from './katalog.js';
 import * as D from './datum.js';
-import { laden, speichern, normalisieren, ausKatalog, eigenePflicht, weiteresExemplar, leererZustand, sicherungsHinweis } from './store.js';
+import { laden, speichern, normalisieren, ausKatalog, eigenePflicht, weiteresExemplar, leererZustand, sicherungsHinweis, erledigungEintragen } from './store.js';
 import { plakette } from './plakette.js';
 import { alsICS } from './ics.js';
 import { druckZeilen, druckZusammenfassung } from './druck.js';
@@ -255,12 +255,28 @@ function pflichtZeile(p) {
         <label class="feld">Notiz <small>Keine Namen, keine Patientendaten</small>
           <input type="text" maxlength="500" value="${esc(p.notiz)}" placeholder="z. B. Prüffirma, Raum, Gerät" data-feld="notiz" data-id="${esc(p.id)}">
         </label>
+        ${verlaufBlock(p)}
         <div class="aktionen">
           <button class="knopf knopf--klein knopf--still" type="button" data-exemplar="${esc(p.id)}">${ICON.plus}Weiteres Exemplar</button>
           <button class="knopf knopf--klein knopf--gefahr" type="button" data-entfernen="${esc(p.id)}">Aus meiner Liste entfernen</button>
         </div>
       </div>
     </li>`;
+}
+
+// Frühere Erledigungen unter „Details“: neueste zuerst, jede einzeln streichbar,
+// falls ein Datum versehentlich als neue Erledigung gezählt wurde.
+function verlaufBlock(p) {
+  if (!p.verlauf.length) return '';
+  const eintraege = p.verlauf.map((iso) => {
+    const datum = D.formatDatum(D.parseISO(iso));
+    return `<li><span>${datum}</span><button class="verlauf__streichen" type="button" data-verlauf="${esc(p.id)}" data-datum="${iso}" aria-label="Erledigung vom ${datum} aus dem Verlauf streichen">Streichen</button></li>`;
+  }).join('');
+  return `
+        <div class="verlauf">
+          <h4 id="v-${esc(p.id)}">Frühere Erledigungen</h4>
+          <ul aria-labelledby="v-${esc(p.id)}">${eintraege}</ul>
+        </div>`;
 }
 
 function ansichtKatalog() {
@@ -403,7 +419,7 @@ function ansichtDruck() {
             <span class="druck__quelle">${esc(z.grundlage)}${z.notiz ? ` · ${esc(z.notiz)}` : ''}</span>
           </th>
           <td>${esc(z.takt)}${z.richtwert ? '<span class="druck__richtwert">Richtwert</span>' : ''}${z.vorlauf ? `<span class="druck__quelle">${esc(z.vorlauf)}</span>` : ''}</td>
-          <td class="druck__datum">${z.zuletzt || '–'}</td>
+          <td class="druck__datum">${z.zuletzt || '–'}${z.zuvor ? `<span class="druck__quelle">zuvor ${z.zuvor}</span>` : ''}</td>
           <td class="druck__datum"><strong>${z.faellig || '–'}</strong></td>
           <td><span class="druck__stand">${z.stand}</span></td>
           <td class="druck__frei"></td>
@@ -494,6 +510,7 @@ function ansichtImpressum() {
 
 function fokusSchluessel(el) {
   if (!el || !inhalt.contains(el)) return null;
+  if (el.dataset.verlauf !== undefined) return `[data-verlauf="${CSS.escape(el.dataset.verlauf)}"][data-datum="${CSS.escape(el.dataset.datum)}"]`;
   for (const name of ['erledigt', 'details', 'exemplar', 'umschalten', 'entfernen', 'export']) {
     if (el.dataset[name] !== undefined) return `[data-${name}="${CSS.escape(el.dataset[name])}"]`;
   }
@@ -575,13 +592,27 @@ inhalt.addEventListener('click', (e) => {
 
   if (d.erledigt !== undefined) {
     const id = d.erledigt;
+    const p = zustand.pflichten.find((x) => x.id === id);
+    if (!p) return;
+    const neu = erledigungEintragen(p, D.toISO(D.heute()), { neueErledigung: true });
+    const zuvor = neu.archiviert ? ` Die Erledigung vom ${D.formatDatum(D.parseISO(neu.archiviert))} steht unter „Details“ im Verlauf.` : '';
     return aendern((z) => {
-      const p = z.pflichten.find((x) => x.id === id);
-      if (p) p.zuletzt = D.toISO(D.heute());
-    }, (() => {
-      const p = zustand.pflichten.find((x) => x.id === id);
-      return p ? `Erledigt. Nächster Stichtag: ${D.formatDatum(D.addMonate(D.heute(), p.intervallMonate))}.` : '';
-    })(), { frisch: id });
+      Object.assign(z.pflichten.find((x) => x.id === id), { zuletzt: neu.zuletzt, verlauf: neu.verlauf });
+    }, `Erledigt. ${D.stichtagSatz({ ...p, zuletzt: neu.zuletzt })}${zuvor}`, { frisch: id });
+  }
+
+  if (d.verlauf !== undefined) {
+    const { verlauf: id, datum } = d;
+    const p = zustand.pflichten.find((x) => x.id === id);
+    if (!p) return;
+    aendern((z) => {
+      const q = z.pflichten.find((x) => x.id === id);
+      q.verlauf = q.verlauf.filter((v) => v !== datum);
+    }, `Erledigung vom ${D.formatDatum(D.parseISO(datum))} aus dem Verlauf gestrichen.`);
+    // Der Knopf ist mit seinem Eintrag verschwunden: Fokus zum nächsten Eintrag oder zur Zeile.
+    const zeile = document.getElementById(`p-${id}`);
+    (zeile?.querySelector('[data-verlauf]') ?? zeile?.querySelector('[data-details]'))?.focus({ preventScroll: true });
+    return;
   }
 
   if (d.details !== undefined) {
@@ -684,7 +715,14 @@ inhalt.addEventListener('change', (e) => {
       const wert = pruefung.art === 'ok' ? pruefung.wert : null;
       if (wert === p.zuletzt) return;
       if (el.dataset.ort !== 'zeile') {
-        return aendern((z) => { z.pflichten.find((x) => x.id === id).zuletzt = wert; }, '', { frisch: id });
+        // Liegt das neue Datum deutlich später, ist es eine neue Erledigung; das bisherige wandert in den Verlauf.
+        const neu = erledigungEintragen(p, wert);
+        const text = neu.archiviert
+          ? `Als neue Erledigung eingetragen. Die vom ${D.formatDatum(D.parseISO(neu.archiviert))} steht jetzt unter „Frühere Erledigungen“.`
+          : '';
+        return aendern((z) => {
+          Object.assign(z.pflichten.find((x) => x.id === id), { zuletzt: neu.zuletzt, verlauf: neu.verlauf });
+        }, text, { frisch: id });
       }
       // Eingabe direkt in der Zeile: Die Zeile wandert in ihre neue Gruppe, der Fokus geht zur
       // nächsten Zeile ohne Datum, und die bleibt dabei an ihrer Stelle auf dem Bildschirm.

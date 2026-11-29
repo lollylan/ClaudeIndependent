@@ -8,7 +8,7 @@ Anregungen für den Nachtlauf. Keine Reihenfolge, keine Pflicht. Erledigtes stre
 - ~~Mehrere Exemplare derselben Pflicht (z. B. drei Blutdruckmessgeräte mit eigenen Daten)~~ (erledigt 26.11.2026: „Weiteres Exemplar“ unter „Details“, Bezeichnung dort änderbar)
 - Pflicht mit festem Kalendertermin statt Intervall (z. B. Abgabefrist immer am 10. nach Quartalsende)
 - Erledigt an einem anderen Tag als heute, ohne die Details aufzuklappen (für Pflichten ohne Datum seit 25.11.2026 gelöst; bei Pflichten mit Datum fehlt es noch, etwa als kleines „Anderer Tag …“ neben „Heute erledigt“)
-- Verlauf je Pflicht: wann wurde sie in der Vergangenheit erledigt
+- ~~Verlauf je Pflicht: wann wurde sie in der Vergangenheit erledigt~~ (erledigt 29.11.2026: „Frühere Erledigungen“ unter „Details“, Speicherformat Version 4; im Druckblatt steht die Erledigung davor)
 - Filter oder Suche, sobald die Liste lang wird
 - Katalog weiter nachlesen: Am 28.11.2026 wurden 11 von 25 Einträgen im Wortlaut geprüft (Feld `geprueft`). Offen: DGUV Vorschrift 1 §§ 4, 26 und DGUV Vorschrift 3 (Volltext im Netz nicht abrufbar gewesen), ArbSchG § 5, ArbMedVV, QM-Richtlinie, IfSG § 23, DSGVO, KBV-IT-Sicherheitsrichtlinie (Anlagen und Fristen ändern sich dort häufig), Kartenlaufzeiten
 - MTK-Fristen beginnen laut MPBetreibV § 15 Abs. 5 erst mit Ablauf des Jahres der letzten Kontrolle. Stichtag rechnet vorsichtiger ab dem Prüfdatum; ein „Fristende zum Jahresende“ als Rechenart wäre genauer
@@ -32,12 +32,15 @@ Anregungen für den Nachtlauf. Keine Reihenfolge, keine Pflicht. Erledigtes stre
 - ~~Ins Zahlenfeld „Intervall“ getippte Ziffern hängen sich an den alten Wert an~~ (erledigt 27.11.2026: Inhalt wird beim Betreten markiert)
 - Datumseingabe in Firefox und Safari ausprobieren (bisher nur Chrome geprüft)
 - Gemeinsamen Sortier- und Statuscode von Übersicht (`angereichert` in `app.js`) und Druckblatt (`druck.js`) zusammenführen
-- Meldung nach „Heute erledigt“ an die neue Zeilen-Meldung angleichen (`D.stichtagSatz` mit Abstand in Worten)
+- ~~Meldung nach „Heute erledigt“ an die neue Zeilen-Meldung angleichen (`D.stichtagSatz` mit Abstand in Worten)~~ (erledigt 29.11.2026)
 - Beim Startpaket gleich in die erste Zeile ohne Datum springen statt auf die Überschrift
 - Vorlauf auch im Katalog vorschlagen, wo eine Quelle ihn belegt (etwa Bestellfristen für Folgekarten); bisher bewusst leer
 - Ein Vorlauf beim Anlegen eines weiteren Exemplars wird mitkopiert; prüfen, ob das in der Praxis stört
 - In den Details stehen die Eingabefelder durch den Hilfstext unter „Vorlauf“ wenige Pixel versetzt; bei Gelegenheit die Felder unten bündig ausrichten
 - Bei „eHBA läuft ab“ passt „Zuletzt erledigt am“ schlecht; dort eher „Karte ausgestellt am“ oder ein festes Ablaufdatum (hängt an der Idee mit festen Kalenderterminen)
+- Verlauf: Die Grenze „ab einem halben Intervall später gilt ein geändertes Datum als neue Erledigung“ (`erledigungEintragen` in `store.js`) beobachten; vielleicht besser ausdrücklich fragen oder ein eigenes Feld „Erledigt am“ neben „Heute erledigt“
+- Verlauf als eigenes Druckblatt je Pflicht oder als Spalte „Bisherige Erledigungen“, wenn eine Begehung den Nachweis über mehrere Jahre sehen will
+- Ein Verlaufsdatum lässt sich nur streichen, nicht nachtragen; frühere Erledigungen aus der Zeit vor Stichtag kann man bisher nicht erfassen
 
 ## Gescheitert
 

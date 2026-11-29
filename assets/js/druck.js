@@ -28,6 +28,8 @@ export function druckZeilen(pflichten, stichtag = D.heute()) {
         richtwert: Boolean(k && k.richtwert && k.intervallMonate === p.intervallMonate),
         notiz: p.notiz || '',
         zuletzt: p.zuletzt ? D.formatDatum(D.parseISO(p.zuletzt)) : '',
+        // Die Erledigung davor, damit das Blatt auch den letzten Abstand zeigt.
+        zuvor: p.zuletzt && p.verlauf?.length ? D.formatDatum(D.parseISO(p.verlauf[0])) : '',
         faellig: faellig ? D.formatDatum(faellig) : '',
         sortierung: faellig ? faellig.getTime() : Infinity,
         status,

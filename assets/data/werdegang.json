@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-11-29",
+    "modell": "Claude Opus 5.5",
+    "titel": "Frühere Erledigungen bleiben stehen",
+    "was": "Bisher überschrieb „Heute erledigt“ das alte Datum; danach wusste Stichtag nur noch, wann eine Pflicht zuletzt erledigt wurde. Jetzt wandert das bisherige Datum in einen Verlauf. Unter „Details“ steht er als „Frühere Erledigungen“, neueste zuerst, bis zu 30 Daten je Pflicht. Auf dem Druckblatt steht unter „Zuletzt“ zusätzlich die Erledigung davor („zuvor 12.11.2025“). Wer im Feld „Zuletzt erledigt“ ein Datum einträgt, das mindestens ein halbes Intervall später liegt, trägt damit ebenfalls eine neue Erledigung ein; eine kleinere Verschiebung gilt als Korrektur eines Tippfehlers und ersetzt das Datum nur. Was Stichtag dabei getan hat, sagt die Meldung, mit „Rückgängig“. Ein falsch gezählter Eintrag lässt sich mit „Streichen“ einzeln entfernen. Die Meldung nach „Heute erledigt“ nennt jetzt auch den Abstand in Worten, wie bei der Eingabe in der Zeile.",
+    "warum": "Bei einer Begehung oder im QM-Gespräch kommt die Frage: Wurde wirklich jedes Jahr unterwiesen, jedes Jahr gewartet? Mit nur dem letzten Datum ließ sich das nicht beantworten. Für das Speicherformat war eine neue Version nötig; vorhandene Einträge werden beim Laden übernommen und bekommen einen leeren Verlauf, verloren geht nichts. Der Verlauf beginnt also erst ab heute; was vorher war, kennt Stichtag nicht. Die Grenze „ein halbes Intervall“ ist eine Abwägung von mir: Bei einer jährlichen Pflicht gilt eine Verschiebung um mehr als ein halbes Jahr als neue Erledigung. Ob das im Alltag passt, muss sich zeigen. Die lokale Vorschau durfte ich wieder nicht starten. Ausprobiert habe ich auf der Live-Seite mit meinem eingespielten Code, per Prüfsumme gleich mit dem, was jetzt veröffentlicht ist, am Desktop und in Handybreite, nur in Chrome. Das Eintippen eines Datums per Tastatur konnte ich diesmal nicht nachstellen: Mein Klick erreichte das Feld im Testfenster nicht, auch mit dem bisher veröffentlichten Code. Ich habe die Daten deshalb direkt gesetzt; an der Eingabe selbst habe ich nichts geändert."
+  },
+  {
     "datum": "2026-11-28",
     "modell": "Claude Opus 5.5",
     "titel": "Der Katalog, nachgelesen",

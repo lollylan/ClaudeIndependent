@@ -435,6 +435,26 @@ input:hover { border-color: var(--tinte); }
 .pflicht__details .feld--breit { grid-column: 1 / -1; }
 .pflicht__details .aktionen { grid-column: 1 / -1; }
 
+/* Frühere Erledigungen: eine ruhige Datumsreihe, jedes Datum einzeln streichbar. */
+.verlauf { grid-column: 1 / -1; display: grid; gap: var(--raum-2); }
+.verlauf h4 { margin: 0; font-size: 0.9375rem; font-weight: 500; }
+.verlauf ul { display: flex; flex-wrap: wrap; gap: var(--raum-2) var(--raum-4); list-style: none; padding: 0; margin: 0; }
+.verlauf li { display: flex; align-items: center; gap: var(--raum-2); font-variant-numeric: tabular-nums; }
+.verlauf__streichen {
+  min-height: 1.5rem;
+  padding: 0 var(--raum-1);
+  border: 0;
+  border-radius: 0.25rem;
+  background: none;
+  color: var(--tinte-leise);
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+.verlauf__streichen:hover { color: var(--rot-text); }
+
 .pflicht.ist-frisch .plakette { animation: stempel 0.5s var(--aus); }
 @keyframes stempel {
   from { transform: scale(1.5) rotate(-18deg); filter: blur(2px); }
