@@ -21,21 +21,33 @@ export function verlaufListe(roh, zuletzt = null) {
   return [...daten].sort().reverse().slice(0, VERLAUF_MAX);
 }
 
-// Trägt ein neues Datum für „zuletzt erledigt“ ein und entscheidet, ob das bisherige Datum
-// in den Verlauf wandert. Das geschieht, wenn es eine neue Erledigung ist:
-// - immer bei „Heute erledigt“ (neueErledigung: true), sofern das Datum später liegt;
-// - beim Ändern des Datumsfelds nur, wenn das neue Datum mindestens ein halbes Intervall
-//   später liegt. Kleinere Verschiebungen sind Korrekturen eines Tippfehlers und
-//   ersetzen das Datum, ohne den Verlauf zu verlängern.
-// Ergebnis: { zuletzt, verlauf, archiviert } mit archiviert = das in den Verlauf gewanderte Datum oder null.
-export function erledigungEintragen(pflicht, neu, { neueErledigung = false } = {}) {
+// Trägt eine Erledigung an einem bestimmten Tag ein, für „Heute erledigt“ und für
+// „Erledigung eintragen“ unter „Details“. Je nach Lage des Datums:
+// - 'erst': Es gab noch kein Datum; es wird das letzte Datum.
+// - 'neu': später als das bisherige; das bisherige wandert in den Verlauf (archiviert).
+// - 'nachgetragen': früher als das bisherige; es kommt in den Verlauf, der Stichtag bleibt.
+// - 'vorhanden': steht schon als letztes Datum oder im Verlauf; nichts ändert sich.
+// - 'zuAlt': älter als alle VERLAUF_MAX früheren Erledigungen; es fiele sofort wieder heraus.
+// Ergebnis: { art, zuletzt, verlauf, archiviert } mit archiviert = das in den Verlauf gewanderte Datum oder null.
+export function erledigungEintragen(pflicht, datum) {
   const alt = pflicht.zuletzt;
   const verlauf = verlaufListe(pflicht.verlauf, alt);
-  if (!neu || !alt || neu <= alt) return { zuletzt: neu, verlauf: verlaufListe(verlauf, neu), archiviert: null };
-  const halbesIntervall = (pflicht.intervallMonate * 30.44) / 2;
-  const istNeu = neueErledigung || tageBis(parseISO(alt), parseISO(neu)) >= halbesIntervall;
-  if (!istNeu) return { zuletzt: neu, verlauf: verlaufListe(verlauf, neu), archiviert: null };
-  return { zuletzt: neu, verlauf: verlaufListe([alt, ...verlauf], neu), archiviert: alt };
+  const unveraendert = (art) => ({ art, zuletzt: alt, verlauf, archiviert: null });
+  if (!istISO(datum)) return unveraendert('vorhanden');
+  if (!alt) return { art: 'erst', zuletzt: datum, verlauf: verlaufListe(verlauf, datum), archiviert: null };
+  if (datum === alt || verlauf.includes(datum)) return unveraendert('vorhanden');
+  if (datum > alt) return { art: 'neu', zuletzt: datum, verlauf: verlaufListe([alt, ...verlauf], datum), archiviert: alt };
+  const mit = verlaufListe([datum, ...verlauf], alt);
+  if (!mit.includes(datum)) return unveraendert('zuAlt');
+  return { art: 'nachgetragen', zuletzt: alt, verlauf: mit, archiviert: null };
+}
+
+// Das Feld „Zuletzt erledigt“ unter „Details“ korrigiert nur: Es ersetzt das Datum, ohne den
+// Verlauf zu verlängern. Eine weitere Erledigung kommt über erledigungEintragen hinzu.
+// Trifft die Korrektur ein Verlaufsdatum, steht es danach nicht doppelt da.
+export function datumKorrigieren(pflicht, datum) {
+  const zuletzt = istISO(datum) ? datum : null;
+  return { zuletzt, verlauf: verlaufListe(pflicht.verlauf, zuletzt) };
 }
 
 function vorlauf(wert) {

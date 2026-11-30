@@ -300,27 +300,39 @@ test('Verlauf: Speicherformat Version 4, alte Stände bekommen eine leere Liste'
   assert.deepEqual(weiteresExemplar([{ ...ausKatalog(KATALOG[0]), verlauf: ['2024-01-01'] }], KATALOG[0].id).verlauf, []);
 });
 
-test('Verlauf: neue Erledigung oder Korrektur', async () => {
-  const { erledigungEintragen } = await import('../assets/js/store.js');
+test('Erledigung eintragen: neu, nachgetragen, schon vorhanden', async () => {
+  const { erledigungEintragen, VERLAUF_MAX } = await import('../assets/js/store.js');
   const p = { intervallMonate: 12, zuletzt: '2025-11-20', verlauf: ['2024-11-18'] };
-  // „Heute erledigt“ zählt immer als neue Erledigung.
-  assert.deepEqual(erledigungEintragen(p, '2025-12-01', { neueErledigung: true }),
-    { zuletzt: '2025-12-01', verlauf: ['2025-11-20', '2024-11-18'], archiviert: '2025-11-20' });
-  // Am selben Tag zweimal: nichts doppelt.
-  assert.equal(erledigungEintragen(p, '2025-11-20', { neueErledigung: true }).archiviert, null);
-  // Im Datumsfeld: deutlich später ist neu, wenig später ist eine Korrektur.
-  assert.equal(erledigungEintragen(p, '2026-11-18').archiviert, '2025-11-20');
-  const korrektur = erledigungEintragen(p, '2025-12-02');
-  assert.equal(korrektur.archiviert, null);
-  assert.deepEqual(korrektur.verlauf, ['2024-11-18']);
-  // Ein früheres Datum ist immer eine Korrektur; trifft es einen Verlaufseintrag, steht es nicht doppelt da.
-  assert.deepEqual(erledigungEintragen(p, '2024-11-18'), { zuletzt: '2024-11-18', verlauf: [], archiviert: null });
-  // Datum entfernt: Der Verlauf bleibt.
-  assert.deepEqual(erledigungEintragen(p, null).verlauf, ['2024-11-18']);
+  // Später als bisher: neue Erledigung, das bisherige Datum wandert in den Verlauf, auch wenige Tage später.
+  assert.deepEqual(erledigungEintragen(p, '2025-12-01'),
+    { art: 'neu', zuletzt: '2025-12-01', verlauf: ['2025-11-20', '2024-11-18'], archiviert: '2025-11-20' });
+  // Am selben Tag zweimal, oder ein Datum aus dem Verlauf: nichts doppelt.
+  assert.equal(erledigungEintragen(p, '2025-11-20').art, 'vorhanden');
+  assert.deepEqual(erledigungEintragen(p, '2024-11-18'), { art: 'vorhanden', zuletzt: '2025-11-20', verlauf: ['2024-11-18'], archiviert: null });
+  // Früher als bisher: nachgetragen, einsortiert, der Stichtag bleibt.
+  assert.deepEqual(erledigungEintragen(p, '2025-05-02'),
+    { art: 'nachgetragen', zuletzt: '2025-11-20', verlauf: ['2025-05-02', '2024-11-18'], archiviert: null });
+  assert.deepEqual(erledigungEintragen(p, '2023-11-10').verlauf, ['2024-11-18', '2023-11-10']);
   // Erstes Datum: nichts zu archivieren.
-  assert.equal(erledigungEintragen({ intervallMonate: 12, zuletzt: null, verlauf: [] }, '2025-01-01').archiviert, null);
-  // Monatlicher Takt: Schon gut zwei Wochen später ist es eine neue Erledigung.
-  assert.equal(erledigungEintragen({ intervallMonate: 1, zuletzt: '2025-11-01', verlauf: [] }, '2025-11-17').archiviert, '2025-11-01');
+  const erst = erledigungEintragen({ intervallMonate: 12, zuletzt: null, verlauf: ['2023-01-01'] }, '2025-01-01');
+  assert.deepEqual(erst, { art: 'erst', zuletzt: '2025-01-01', verlauf: ['2023-01-01'], archiviert: null });
+  // Unsinn ändert nichts.
+  assert.equal(erledigungEintragen(p, '2025-13-01').art, 'vorhanden');
+  // Älter als ein voller Verlauf: würde sofort wieder herausfallen.
+  const voll = { intervallMonate: 12, zuletzt: '2026-01-01', verlauf: Array.from({ length: VERLAUF_MAX }, (_, i) => `${2025 - i}-01-01`) };
+  assert.equal(erledigungEintragen(voll, '1990-01-01').art, 'zuAlt');
+  assert.equal(erledigungEintragen(voll, '2025-06-01').verlauf.length, VERLAUF_MAX);
+});
+
+test('Datum korrigieren: ersetzt, ohne den Verlauf zu verlängern', async () => {
+  const { datumKorrigieren } = await import('../assets/js/store.js');
+  const p = { intervallMonate: 12, zuletzt: '2025-11-20', verlauf: ['2024-11-18'] };
+  // Auch ein Jahr später ist im Korrekturfeld nur eine Korrektur.
+  assert.deepEqual(datumKorrigieren(p, '2026-11-18'), { zuletzt: '2026-11-18', verlauf: ['2024-11-18'] });
+  // Trifft es einen Verlaufseintrag, steht der nicht doppelt da.
+  assert.deepEqual(datumKorrigieren(p, '2024-11-18'), { zuletzt: '2024-11-18', verlauf: [] });
+  // Datum entfernt: Der Verlauf bleibt.
+  assert.deepEqual(datumKorrigieren(p, null), { zuletzt: null, verlauf: ['2024-11-18'] });
 });
 
 test('Verlauf im Druckblatt: die Erledigung davor', async () => {

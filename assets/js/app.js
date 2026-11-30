@@ -1,6 +1,6 @@
 import { BEREICHE, KATALOG, katalogEintrag } from './katalog.js';
 import * as D from './datum.js';
-import { laden, speichern, normalisieren, ausKatalog, eigenePflicht, weiteresExemplar, leererZustand, sicherungsHinweis, erledigungEintragen } from './store.js';
+import { laden, speichern, normalisieren, ausKatalog, eigenePflicht, weiteresExemplar, leererZustand, sicherungsHinweis, erledigungEintragen, datumKorrigieren } from './store.js';
 import { plakette } from './plakette.js';
 import { alsICS } from './ics.js';
 import { druckZeilen, druckZusammenfassung } from './druck.js';
@@ -243,7 +243,7 @@ function pflichtZeile(p) {
         <label class="feld feld--breit">Bezeichnung <small>Etwa Gerät oder Raum, keine Namen</small>
           <input type="text" maxlength="120" value="${esc(p.titel)}" data-feld="titel" data-id="${esc(p.id)}">
         </label>
-        ${p.zuletzt ? `<label class="feld">Zuletzt erledigt
+        ${p.zuletzt ? `<label class="feld">Zuletzt erledigt <small>Nur zum Korrigieren eines Tippfehlers</small>
           <input type="date" value="${p.zuletzt}" max="${heuteISO}" data-feld="zuletzt" data-id="${esc(p.id)}">
         </label>` : ''}
         <label class="feld">Intervall in Monaten
@@ -255,6 +255,7 @@ function pflichtZeile(p) {
         <label class="feld">Notiz <small>Keine Namen, keine Patientendaten</small>
           <input type="text" maxlength="500" value="${esc(p.notiz)}" placeholder="z. B. Prüffirma, Raum, Gerät" data-feld="notiz" data-id="${esc(p.id)}">
         </label>
+        ${p.zuletzt ? nachtragBlock(p, heuteISO) : ''}
         ${verlaufBlock(p)}
         <div class="aktionen">
           <button class="knopf knopf--klein knopf--still" type="button" data-exemplar="${esc(p.id)}">${ICON.plus}Weiteres Exemplar</button>
@@ -262,6 +263,21 @@ function pflichtZeile(p) {
         </div>
       </div>
     </li>`;
+}
+
+// Eine Erledigung an einem anderen Tag als heute: später als das letzte Datum zählt sie als neue
+// Erledigung, früher wird sie unter „Frühere Erledigungen“ nachgetragen. Nur bei Pflichten mit Datum;
+// ohne Datum steht das Feld ohnehin in der Zeile.
+function nachtragBlock(p, heuteISO) {
+  const id = esc(p.id);
+  return `
+        <div class="nachtrag">
+          <label class="feld" for="n-${id}">Erledigung eintragen <small>Etwa vom Prüfbericht, auch nachträglich</small></label>
+          <div class="nachtrag__zeile">
+            <input type="date" id="n-${id}" max="${heuteISO}" data-nachtrag="${id}">
+            <button class="knopf knopf--klein knopf--still" type="button" data-nachtragen="${id}">${ICON.haken}Eintragen</button>
+          </div>
+        </div>`;
 }
 
 // Frühere Erledigungen unter „Details“: neueste zuerst, jede einzeln streichbar,
@@ -511,7 +527,7 @@ function ansichtImpressum() {
 function fokusSchluessel(el) {
   if (!el || !inhalt.contains(el)) return null;
   if (el.dataset.verlauf !== undefined) return `[data-verlauf="${CSS.escape(el.dataset.verlauf)}"][data-datum="${CSS.escape(el.dataset.datum)}"]`;
-  for (const name of ['erledigt', 'details', 'exemplar', 'umschalten', 'entfernen', 'export']) {
+  for (const name of ['erledigt', 'details', 'nachtragen', 'nachtrag', 'exemplar', 'umschalten', 'entfernen', 'export']) {
     if (el.dataset[name] !== undefined) return `[data-${name}="${CSS.escape(el.dataset[name])}"]`;
   }
   if (el.dataset.feld) return `[data-feld="${el.dataset.feld}"][data-id="${CSS.escape(el.dataset.id)}"]`;
@@ -594,12 +610,15 @@ inhalt.addEventListener('click', (e) => {
     const id = d.erledigt;
     const p = zustand.pflichten.find((x) => x.id === id);
     if (!p) return;
-    const neu = erledigungEintragen(p, D.toISO(D.heute()), { neueErledigung: true });
+    const neu = erledigungEintragen(p, D.toISO(D.heute()));
+    if (neu.art === 'vorhanden') return melden('Heute ist bereits als Erledigung eingetragen.', false);
     const zuvor = neu.archiviert ? ` Die Erledigung vom ${D.formatDatum(D.parseISO(neu.archiviert))} steht unter „Details“ im Verlauf.` : '';
     return aendern((z) => {
       Object.assign(z.pflichten.find((x) => x.id === id), { zuletzt: neu.zuletzt, verlauf: neu.verlauf });
     }, `Erledigt. ${D.stichtagSatz({ ...p, zuletzt: neu.zuletzt })}${zuvor}`, { frisch: id });
   }
+
+  if (d.nachtragen !== undefined) return nachtragen(d.nachtragen);
 
   if (d.verlauf !== undefined) {
     const { verlauf: id, datum } = d;
@@ -677,6 +696,46 @@ inhalt.addEventListener('click', (e) => {
   }
 });
 
+// „Erledigung eintragen“ unter „Details“: per Knopf oder Eingabetaste im Datumsfeld.
+function nachtragen(id) {
+  const p = zustand.pflichten.find((x) => x.id === id);
+  const feld = inhalt.querySelector(`[data-nachtrag="${CSS.escape(id)}"]`);
+  if (!p || !feld) return;
+  const pruefung = D.pruefeErledigtAm(feld.value);
+  const hinweis = {
+    leer: 'Bitte wählen Sie zuerst das Datum der Erledigung.',
+    unfertig: 'Bitte geben Sie das Jahr vierstellig ein, etwa 2025.',
+    zukunft: 'Eine Erledigung kann nicht in der Zukunft liegen.',
+    ungueltig: 'Bitte geben Sie ein gültiges Datum ein.',
+  }[pruefung.art];
+  if (hinweis) {
+    melden(hinweis, false);
+    return feld.focus();
+  }
+  const datum = D.formatDatum(D.parseISO(pruefung.wert));
+  const neu = erledigungEintragen(p, pruefung.wert);
+  if (neu.art === 'vorhanden') return melden(`Die Erledigung vom ${datum} ist bereits eingetragen.`, false);
+  if (neu.art === 'zuAlt') return melden(`Der Verlauf hält die letzten 30 Erledigungen; der ${datum} liegt davor.`, false);
+  const text = neu.art === 'nachgetragen'
+    ? `Erledigung vom ${datum} unter „Frühere Erledigungen“ nachgetragen. Der Stichtag bleibt.`
+    : `Erledigung vom ${datum} eingetragen. ${D.stichtagSatz({ ...p, zuletzt: neu.zuletzt })}${neu.archiviert ? ` Die vom ${D.formatDatum(D.parseISO(neu.archiviert))} steht unter „Frühere Erledigungen“.` : ''}`;
+  aendern((z) => {
+    Object.assign(z.pflichten.find((x) => x.id === id), { zuletzt: neu.zuletzt, verlauf: neu.verlauf });
+  }, text, { frisch: neu.art === 'neu' ? id : null });
+  // Eine neue Erledigung kann die Zeile in eine andere Gruppe schieben: der Zeile folgen.
+  const zeile = document.getElementById(`p-${id}`);
+  const knopf = zeile?.querySelector('[data-nachtragen]');
+  const r = knopf?.getBoundingClientRect();
+  if (r && (r.top < 0 || r.bottom > window.innerHeight)) zeile.scrollIntoView({ block: 'center' });
+  knopf?.focus({ preventScroll: true });
+}
+
+inhalt.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || e.target.dataset?.nachtrag === undefined) return;
+  e.preventDefault();
+  nachtragen(e.target.dataset.nachtrag);
+});
+
 // Textfelder melden „change“ beim Verlassen, bevor der Fokus im nächsten Feld angekommen ist.
 // Würde sofort neu gezeichnet, ginge der Fokus verloren und landete auf der Seite. Deshalb erst
 // zeichnen, wenn der Browser den Fokus weitergegeben hat; zeichnen() stellt ihn dann wieder her.
@@ -715,10 +774,10 @@ inhalt.addEventListener('change', (e) => {
       const wert = pruefung.art === 'ok' ? pruefung.wert : null;
       if (wert === p.zuletzt) return;
       if (el.dataset.ort !== 'zeile') {
-        // Liegt das neue Datum deutlich später, ist es eine neue Erledigung; das bisherige wandert in den Verlauf.
-        const neu = erledigungEintragen(p, wert);
-        const text = neu.archiviert
-          ? `Als neue Erledigung eingetragen. Die vom ${D.formatDatum(D.parseISO(neu.archiviert))} steht jetzt unter „Frühere Erledigungen“.`
+        // Unter „Details“ korrigiert das Feld nur. Eine weitere Erledigung kommt über „Erledigung eintragen“.
+        const neu = datumKorrigieren(p, wert);
+        const text = wert && p.zuletzt && wert > p.zuletzt
+          ? `Datum korrigiert. ${D.stichtagSatz({ ...p, zuletzt: wert })} Eine weitere Erledigung tragen Sie darunter bei „Erledigung eintragen“ ein.`
           : '';
         return aendern((z) => {
           Object.assign(z.pflichten.find((x) => x.id === id), { zuletzt: neu.zuletzt, verlauf: neu.verlauf });
