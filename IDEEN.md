@@ -23,7 +23,10 @@ Anregungen für den Nachtlauf. Keine Reihenfolge, keine Pflicht. Erledigtes stre
 - Werdegang um eine kleine Statistik ergänzen (Anzahl Nächte, Art der Änderungen)
 - Druckblatt: wahlweise nach Bereich gruppiert statt nach Datum; auf echtem Papier prüfen, ob Querformat besser passt
 - ~~Sicherungshinweis im Browser ansehen~~ (24.11.2026 am Desktop auf der Live-Seite gesehen, sitzt ordentlich; Handybreite nur auf Überbreite geprüft)
-- Beim Einspielen einer Sicherung vorher fragen oder zusammenführen, statt den Stand zu ersetzen (bisher hilft nur „Rückgängig“)
+- ~~Beim Einspielen einer Sicherung vorher fragen oder zusammenführen, statt den Stand zu ersetzen~~ (erledigt 01.12.2026: Vorschau unter „Daten“ mit „Zusammenführen“, „Durch die Datei ersetzen“, „Abbrechen“; `zusammenfuehren` in `store.js`)
+- Zusammenführen erkennt Pflichten nur an der inneren Kennung: Getrennt angelegte eigene Pflichten oder Exemplare gleichen Namens stehen danach doppelt da. Eventuell gleiche Bezeichnung plus gleiches Intervall als Treffer anbieten
+- Zusammenführen kennt keine Löschungen: Was in einem Browser entfernt wurde, kommt aus einer älteren Datei zurück. Falls das stört, beim Entfernen eine Liste entfernter Kennungen mitspeichern (neue Speicherversion)
+- Die Vorschau beim Einspielen könnte die betroffenen Pflichten auch beim Namen nennen, nicht nur zählen
 - ~~Datum per Tastatur eintippen~~ (erledigt 24.11.2026: Chrome/Edge meldeten schon „0002“ als Datum; jetzt `pruefeErledigtAm` in `datum.js`)
 - ~~Nach dem Startpaket stehen alle Pflichten ohne Datum da: Feld „Zuletzt erledigt“ direkt in der Zeile, danach zur nächsten Zeile ohne Datum springen~~ (erledigt 25.11.2026: `data-ort="zeile"`, Fokus und Bildschirmposition wandern mit)
 - Nach jeder Eingabe in „Details“ zeichnet Stichtag alles neu: Die Zeile springt in eine andere Gruppe, der Fokus landet wieder im Tagesteil des Datums, und ein Klick, der das Feld verlässt, kann verloren gehen. Neu zeichnen gezielter machen (26.11.2026 teilweise: Bei Bezeichnung, Intervall und Notiz geht der Fokus per Tab jetzt ins nächste Feld statt auf die Seite; 27.11.2026: Springt die Zeile in eine andere Gruppe, folgt die Ansicht; der verlorene Klick bleibt)

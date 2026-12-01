@@ -344,3 +344,52 @@ test('Verlauf im Druckblatt: die Erledigung davor', async () => {
   assert.equal(zeilen.find((z) => z.id === 'a').zuvor, '27.02.2025');
   assert.equal(zeilen.find((z) => z.id === 'b').zuvor, '');
 });
+
+test('Sicherung zusammenführen: nichts von hier geht verloren, Erledigungen werden vereinigt', async () => {
+  const { zusammenfuehren } = await import('../assets/js/store.js');
+  const hier = normalisieren({
+    pflichten: [
+      { id: 'a', titel: 'Unterweisung Praxis', intervallMonate: 12, zuletzt: '2026-03-01', verlauf: ['2025-03-01'], notiz: '', vorlaufWochen: 6 },
+      { id: 'b', titel: 'Nur hier', intervallMonate: 24, zuletzt: null },
+      { id: 'c', titel: 'Gleich', intervallMonate: 12, zuletzt: '2026-01-10', notiz: 'hier' },
+    ],
+  }).pflichten;
+  const datei = normalisieren({
+    pflichten: [
+      { id: 'a', titel: 'Anderer Titel', intervallMonate: 6, zuletzt: '2026-09-15', verlauf: ['2024-03-01'], notiz: 'aus der Datei' },
+      { id: 'c', titel: 'Gleich', intervallMonate: 12, zuletzt: '2026-01-10', notiz: 'dort' },
+      { id: 'd', titel: 'Nur in der Datei', intervallMonate: 12, zuletzt: '2026-05-05' },
+    ],
+  }).pflichten;
+  const vorher = structuredClone(hier);
+  const m = zusammenfuehren(hier, datei);
+  assert.deepEqual(hier, vorher, 'Eingaben bleiben unverändert');
+  assert.equal(m.hinzu, 1);
+  assert.equal(m.aktualisiert, 1);
+  assert.equal(m.nurHier, 1);
+  assert.deepEqual(m.pflichten.map((p) => p.id), ['a', 'b', 'c', 'd']);
+  const a = m.pflichten[0];
+  assert.equal(a.zuletzt, '2026-09-15', 'späteste Erledigung gewinnt');
+  assert.deepEqual(a.verlauf, ['2026-03-01', '2025-03-01', '2024-03-01']);
+  assert.equal(a.titel, 'Unterweisung Praxis', 'Bezeichnung bleibt wie hier');
+  assert.equal(a.intervallMonate, 12);
+  assert.equal(a.vorlaufWochen, 6);
+  assert.equal(a.notiz, 'aus der Datei', 'leere Notiz übernimmt die aus der Datei');
+  assert.equal(m.pflichten[2].notiz, 'hier', 'vorhandene Notiz bleibt');
+  // Das Ergebnis ist ein gültiger Stand im aktuellen Format.
+  assert.deepEqual(normalisieren({ pflichten: m.pflichten }).pflichten, m.pflichten);
+});
+
+test('Sicherung zusammenführen: dieselbe Datei zweimal ändert nichts', async () => {
+  const { zusammenfuehren } = await import('../assets/js/store.js');
+  const stand = normalisieren({ pflichten: [{ id: 'a', titel: 'A', intervallMonate: 12, zuletzt: '2026-02-02', verlauf: ['2025-02-02'] }] }).pflichten;
+  const m = zusammenfuehren(stand, stand);
+  assert.equal(m.hinzu + m.aktualisiert + m.nurHier, 0);
+  assert.deepEqual(m.pflichten, stand);
+  // Ein Datum nur in der Datei, das früher liegt, landet im Verlauf.
+  const alt = normalisieren({ pflichten: [{ id: 'a', titel: 'A', intervallMonate: 12, zuletzt: '2023-02-02' }] }).pflichten;
+  const n = zusammenfuehren(stand, alt);
+  assert.equal(n.pflichten[0].zuletzt, '2026-02-02');
+  assert.deepEqual(n.pflichten[0].verlauf, ['2025-02-02', '2023-02-02']);
+  assert.equal(n.aktualisiert, 1);
+});

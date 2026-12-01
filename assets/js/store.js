@@ -50,6 +50,33 @@ export function datumKorrigieren(pflicht, datum) {
   return { zuletzt, verlauf: verlaufListe(pflicht.verlauf, zuletzt) };
 }
 
+// Führt eine eingespielte Sicherung mit dem Stand in diesem Browser zusammen, etwa wenn am
+// Empfang und im Sprechzimmer je ein Browser geführt wird. Nichts, was hier steht, geht verloren:
+// - Pflichten gleicher id: Alle Erledigungsdaten beider Seiten werden vereinigt, das späteste ist
+//   die letzte Erledigung. Bezeichnung, Intervall, Vorlauf und Notiz bleiben wie hier; nur eine
+//   leere Notiz übernimmt die aus der Datei.
+// - Pflichten nur in der Datei kommen hinzu, Pflichten nur hier bleiben.
+// Beide Stände müssen bereits normalisiert sein. Das Speicherformat ändert sich nicht.
+// Ergebnis: { pflichten, hinzu, aktualisiert, nurHier } mit den Anzahlen für die Vorschau.
+export function zusammenfuehren(hier, datei) {
+  const ausDatei = new Map(datei.map((p) => [p.id, p]));
+  const hierIds = new Set(hier.map((p) => p.id));
+  let aktualisiert = 0;
+  let nurHier = 0;
+  const pflichten = hier.map((p) => {
+    const d = ausDatei.get(p.id);
+    if (!d) { nurHier++; return structuredClone(p); }
+    const daten = [p.zuletzt, ...p.verlauf, d.zuletzt, ...d.verlauf].filter(istISO).sort();
+    const zuletzt = daten.length ? daten[daten.length - 1] : null;
+    const verlauf = verlaufListe(daten, zuletzt);
+    const neu = { ...structuredClone(p), zuletzt, verlauf, notiz: p.notiz || d.notiz };
+    if (zuletzt !== p.zuletzt || verlauf.join() !== p.verlauf.join() || neu.notiz !== p.notiz) aktualisiert++;
+    return neu;
+  });
+  const dazu = datei.filter((p) => !hierIds.has(p.id)).map((p) => structuredClone(p));
+  return { pflichten: [...pflichten, ...dazu], hinzu: dazu.length, aktualisiert, nurHier };
+}
+
 function vorlauf(wert) {
   const n = Math.round(Number(wert));
   return n >= 0 && n <= VORLAUF_MAX_WOCHEN ? n : 0;

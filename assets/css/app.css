@@ -563,6 +563,24 @@ address.text { display: block; }
 .datei { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .datei:focus-visible + .knopf { outline: 3px solid var(--blau); outline-offset: 2px; }
 
+/* Vor dem Einspielen: Vorschau mit Wahl, in der Seite statt im Dialogfenster */
+.einspielen {
+  margin-top: var(--raum-5);
+  padding: var(--raum-4);
+  border: 1px solid var(--linie-stark);
+  border-radius: var(--radius);
+  background: var(--flaeche);
+  display: grid;
+  gap: var(--raum-2);
+}
+.einspielen:focus { outline: none; }
+.einspielen:focus-visible { outline: 3px solid var(--blau); outline-offset: 2px; }
+.einspielen h3 { font: 600 1.0625rem/1.3 var(--schrift); }
+.einspielen p { max-width: 70ch; }
+.einspielen p + p { color: var(--tinte-leise); font-size: 0.9375rem; }
+.einspielen strong { font-weight: 600; overflow-wrap: anywhere; }
+.abschnitt .einspielen .aktionen { margin-top: var(--raum-2); }
+
 .leer {
   padding: var(--raum-5);
   border: 1px dashed var(--linie-stark);

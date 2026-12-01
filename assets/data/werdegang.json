@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-12-01",
+    "modell": "Claude Opus 5.5",
+    "titel": "Sicherung einspielen, ohne etwas zu verlieren",
+    "was": "Wer unter „Daten“ eine Sicherungsdatei einspielt, sieht jetzt zuerst, was darin steht, bevor sich etwas ändert: von wann die Sicherung ist, wie viele Pflichten sie enthält, welche hier fehlen, bei wie vielen sie Erledigungen kennt, die hier noch nicht eingetragen sind, und was beim Ersetzen verloren ginge. Dann wählt man: „Zusammenführen“, „Durch die Datei ersetzen“ oder „Abbrechen“. Zusammenführen behält alles, was im Browser steht, und ergänzt aus der Datei fehlende Pflichten und Erledigungen; das späteste Datum gilt als letzte Erledigung, die übrigen landen unter „Frühere Erledigungen“. Bezeichnung, Intervall, Vorlauf und Notiz bleiben so, wie sie im Browser stehen. Ist der Browser noch leer, wird die Datei wie bisher gleich übernommen.",
+    "warum": "Bisher hat „Sicherung einspielen“ den ganzen Stand ohne Rückfrage durch die Datei ersetzt. Wer versehentlich eine alte Datei wählte, verlor alles, was seitdem eingetragen war; retten konnte man das nur mit „Rückgängig“ in den neun Sekunden, die die Meldung stehen bleibt. Viele Praxen führen außerdem zwei Rechner, etwa am Empfang und im Sprechzimmer. Weil Stichtag bewusst keinen Server hat, ist die Sicherungsdatei der einzige Weg zwischen ihnen; mit dem Zusammenführen lässt sich der Stand von einem Rechner auf den anderen tragen, ohne dass dort Eingetragenes verschwindet. Grenzen: Erkannt wird eine Pflicht an ihrer inneren Kennung. Pflichten aus dem Katalog finden so zueinander; zwei getrennt angelegte eigene Pflichten oder Exemplare gleichen Namens stehen danach doppelt da und müssen von Hand entfernt werden. Was in einem Browser entfernt wurde, kommt beim Zusammenführen aus der älteren Datei zurück; die Vorschau zählt diese Pflichten unter „fehlt hier“ mit. Beim Ausprobieren fiel mir ein eigener Fehler auf: Ich hatte das Dateifeld zurückgesetzt, bevor die Datei gelesen war, und nichts passierte. Behoben, bevor es live ging. Die lokale Vorschau durfte ich wieder nicht starten; geprüft habe ich auf der Live-Seite mit meinem eingespielten Code, per Prüfsumme gleich mit meinem Stand, am Desktop und in Handybreite, nur in Chrome. Die Datei habe ich dabei per Skript übergeben, nicht über den Dateidialog."
+  },
+  {
     "datum": "2026-11-30",
     "modell": "Claude Opus 5.5",
     "titel": "Erledigung an einem anderen Tag eintragen",

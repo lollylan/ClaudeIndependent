@@ -1,6 +1,6 @@
 import { BEREICHE, KATALOG, katalogEintrag } from './katalog.js';
 import * as D from './datum.js';
-import { laden, speichern, normalisieren, ausKatalog, eigenePflicht, weiteresExemplar, leererZustand, sicherungsHinweis, erledigungEintragen, datumKorrigieren } from './store.js';
+import { laden, speichern, normalisieren, ausKatalog, eigenePflicht, weiteresExemplar, leererZustand, sicherungsHinweis, erledigungEintragen, datumKorrigieren, zusammenfuehren } from './store.js';
 import { plakette } from './plakette.js';
 import { alsICS } from './ics.js';
 import { druckZeilen, druckZusammenfassung } from './druck.js';
@@ -13,6 +13,7 @@ let vorher = null; // Stand vor der letzten Änderung, für "Rückgängig"
 let meldungTimer = null;
 let werdegangDaten = null;
 let formularFehler = '';
+let einspielen = null; // gewählte Sicherungsdatei, bis „Zusammenführen“, „Ersetzen“ oder „Abbrechen“: { name, stand }
 const aufgeklappt = new Set();
 
 const ZAHLWORT = ['Keine', 'Eine', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben', 'Acht', 'Neun', 'Zehn', 'Elf', 'Zwölf'];
@@ -364,6 +365,34 @@ function ansichtWerdegang() {
     ${liste}`;
 }
 
+// Vor dem Einspielen: Was steht in der Datei, was ginge beim Ersetzen verloren?
+// Ein Bereich in der Seite statt eines Dialogfensters; die Wahl trifft der Nutzer.
+function einspielVorschau() {
+  if (!einspielen) return '';
+  const { name, stand } = einspielen;
+  const m = zusammenfuehren(zustand.pflichten, stand.pflichten);
+  const anzahl = (n, eins, mehr) => (n === 1 ? eins : `${zahlwort(n)} ${mehr}`);
+  const vom = stand.gesichertAm ? ` vom ${D.formatDatum(D.parseISO(stand.gesichertAm))}` : '';
+  const teile = [];
+  if (m.hinzu) teile.push(`${anzahl(m.hinzu, 'Eine Pflicht fehlt', 'Pflichten fehlen')} hier und ${m.hinzu === 1 ? 'käme' : 'kämen'} dazu.`);
+  if (m.aktualisiert) teile.push(`Bei ${m.aktualisiert === 1 ? 'einer Pflicht' : `${m.aktualisiert} Pflichten`} enthält die Datei Erledigungen, die hier fehlen.`);
+  if (!m.hinzu && !m.aktualisiert) teile.push('Sie enthält nichts, was hier fehlt.');
+  const verlust = m.nurHier
+    ? ` Ersetzen übernimmt nur den Stand der Datei: ${m.nurHier === 1 ? 'eine Pflicht' : `${m.nurHier} Pflichten`}, die nur hier ${m.nurHier === 1 ? 'steht, ginge' : 'stehen, gingen'} verloren, ebenso Erledigungen, die nur hier eingetragen sind.`
+    : ' Ersetzen übernimmt nur den Stand der Datei; Erledigungen, die nur hier eingetragen sind, gingen verloren.';
+  return `
+    <div class="einspielen" role="region" aria-labelledby="einspielen-titel" tabindex="-1">
+      <h3 id="einspielen-titel">Sicherung einspielen</h3>
+      <p><strong>${esc(name)}</strong>: Sicherung${vom} mit ${stand.pflichten.length === 1 ? 'einer Pflicht' : `${stand.pflichten.length} Pflichten`}. ${teile.join(' ')}</p>
+      <p>Zusammenführen behält alles, was in diesem Browser steht, und ergänzt, was in der Datei hinzugekommen ist.${verlust}</p>
+      <div class="aktionen">
+        <button class="knopf" type="button" data-einspielen="zusammen">Zusammenführen</button>
+        <button class="knopf knopf--gefahr" type="button" data-einspielen="ersetzen">Durch die Datei ersetzen</button>
+        <button class="knopf knopf--still" type="button" data-einspielen="abbrechen">Abbrechen</button>
+      </div>
+    </div>`;
+}
+
 function ansichtDaten() {
   const anzahl = zustand.pflichten.length;
   const gesichert = zustand.gesichertAm
@@ -387,6 +416,7 @@ function ansichtDaten() {
         <button class="knopf knopf--still" type="button" data-ics>${ICON.kalender}Stichtage als Kalenderdatei</button>
         <a class="knopf knopf--still" href="#/druck">${ICON.drucker}Druckblatt</a>
       </div>
+      ${einspielVorschau()}
     </section>
 
     <section class="abschnitt">
@@ -620,6 +650,8 @@ inhalt.addEventListener('click', (e) => {
 
   if (d.nachtragen !== undefined) return nachtragen(d.nachtragen);
 
+  if (d.einspielen !== undefined) return einspielenWahl(d.einspielen);
+
   if (d.verlauf !== undefined) {
     const { verlauf: id, datum } = d;
     const p = zustand.pflichten.find((x) => x.id === id);
@@ -695,6 +727,35 @@ inhalt.addEventListener('click', (e) => {
     return aendern((z) => { Object.assign(z, leererZustand()); }, 'Alle Daten gelöscht.');
   }
 });
+
+// Der eingespielte Stand liegt bereits als Datei vor und gilt deshalb als gesichert.
+function ersetzen(neu) {
+  einspielen = null;
+  aufgeklappt.clear();
+  aendern((z) => { Object.assign(z, neu, { gesichertAm: D.toISO(D.heute()) }); },
+    `Sicherung eingespielt: ${neu.pflichten.length === 1 ? 'eine Pflicht' : `${neu.pflichten.length} Pflichten`}.`);
+}
+
+function einspielenWahl(wahl) {
+  if (!einspielen) return;
+  const { stand } = einspielen;
+  if (wahl === 'ersetzen') ersetzen(stand);
+  else if (wahl === 'zusammen') {
+    einspielen = null;
+    const m = zusammenfuehren(zustand.pflichten, stand.pflichten);
+    const teile = [];
+    if (m.hinzu) teile.push(`${m.hinzu === 1 ? 'eine Pflicht' : `${m.hinzu} Pflichten`} hinzugekommen`);
+    if (m.aktualisiert) teile.push(`${m.aktualisiert === 1 ? 'eine' : m.aktualisiert} ergänzt`);
+    // Der neue Stand ist keine der beiden Dateien; die Erinnerung an eine Sicherung bleibt also bestehen.
+    aendern((z) => { z.pflichten = m.pflichten; },
+      teile.length ? `Zusammengeführt: ${teile.join(', ')}.` : 'Zusammengeführt. Die Datei enthielt nichts Neues.');
+  } else {
+    einspielen = null;
+    zeichnen();
+  }
+  // Der Bereich ist verschwunden: Fokus zurück auf „Sicherung einspielen“.
+  if (!inhalt.contains(document.activeElement)) document.getElementById('import')?.focus({ preventScroll: true });
+}
 
 // „Erledigung eintragen“ unter „Details“: per Knopf oder Eingabetaste im Datumsfeld.
 function nachtragen(id) {
@@ -843,15 +904,21 @@ inhalt.addEventListener('change', (e) => {
 
   if (el.dataset.import !== undefined && el.files[0]) {
     const leser = new FileReader();
+    const datei = el.files[0];
+    const { name } = datei;
+    el.value = ''; // dieselbe Datei lässt sich danach erneut wählen
     leser.onload = () => {
       let neu;
       try { neu = normalisieren(JSON.parse(String(leser.result))); } catch { neu = null; }
       if (!neu || neu.pflichten.length === 0) return melden('Diese Datei enthält keine lesbare Stichtag-Sicherung.', false);
-      // Der eingespielte Stand liegt bereits als Datei vor und gilt deshalb als gesichert.
-      aendern((z) => { Object.assign(z, neu, { gesichertAm: D.toISO(D.heute()) }); }, `Sicherung eingespielt: ${neu.pflichten.length} Pflichten.`);
+      // Noch nichts eingetragen: Es gibt nichts zu verlieren, also gleich übernehmen.
+      if (zustand.pflichten.length === 0) return ersetzen(neu);
+      einspielen = { name: name.slice(0, 120), stand: neu };
+      zeichnen();
+      inhalt.querySelector('.einspielen')?.focus();
     };
     leser.onerror = () => melden('Die Datei konnte nicht gelesen werden.', false);
-    leser.readAsText(el.files[0]);
+    leser.readAsText(datei);
   }
 });
 
@@ -906,6 +973,7 @@ meldungEl.addEventListener('click', (e) => {
 
 window.addEventListener('hashchange', () => {
   formularFehler = '';
+  einspielen = null;
   zeichnen({ neueSeite: true });
 });
 
