@@ -16,6 +16,7 @@ Der Nutzer wählt aus einem Katalog, was für seine Praxis gilt, und trägt ein,
 
 - Katalog mit 25 Pflichten in fünf Bereichen, jeweils mit Quelle; Richtwerte sind als solche markiert; wo die Quelle im Wortlaut nachgelesen wurde, steht das Datum dabei
 - Startpaket „Typische Hausarztpraxis“
+- Fristende nach Quelle: Die STK ist laut MPBetreibV § 12 zum Monatsende fällig, bei der MTK beginnt die Frist laut § 15 Abs. 5 erst mit Ablauf des Jahres; hinter dem Takt steht „zum Monatsende“ bzw. „ab Jahresende“. Alles andere rechnet auf den Tag genau
 - Eigene Pflichten mit freiem Intervall
 - Mehrere Exemplare derselben Pflicht (etwa je Blutdruckmessgerät eine MTK), jedes mit eigener Bezeichnung und eigenem Datum
 - Verlauf je Pflicht: „Heute erledigt“ hebt das bisherige Datum unter „Frühere Erledigungen“ auf (bis zu 30, einzeln streichbar)

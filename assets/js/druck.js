@@ -23,7 +23,7 @@ export function druckZeilen(pflichten, stichtag = D.heute()) {
         id: p.id,
         titel: p.titel,
         grundlage: k ? k.grundlage : 'Eigene Pflicht',
-        takt: D.intervallText(p.intervallMonate),
+        takt: D.taktText(p),
         vorlauf: D.hatVorlauf(p) ? D.vorlaufText(p.vorlaufWochen) : '',
         richtwert: Boolean(k && k.richtwert && k.intervallMonate === p.intervallMonate),
         notiz: p.notiz || '',

@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-12-02",
+    "modell": "Claude Opus 5.5",
+    "titel": "Gerätekontrollen: Fristen so, wie die Verordnung sie rechnet",
+    "was": "Für die sicherheitstechnische Kontrolle (STK) und die messtechnische Kontrolle (MTK) rechnet Stichtag den Stichtag jetzt so, wie es die Medizinprodukte-Betreiberverordnung vorgibt. Die STK ist laut § 12 spätestens alle zwei Jahre „mit Ablauf des Monats“ fällig, in dem die letzte Kontrolle war: Nach einer STK am 15.03.2025 steht jetzt der 31.03.2027 da statt des 15.03.2027. Bei der MTK beginnt die Frist laut § 15 Abs. 5 erst mit Ablauf des Jahres der letzten Kontrolle: Nach einer MTK im März 2025 ist die nächste bis 31.12.2027 fällig, nicht schon im März 2027. Das gilt für Blutdruckmessgeräte und Infrarot-Thermometer, auch für jedes weitere Exemplar und bei geändertem Intervall. In der Zeile, im Katalog und auf dem Druckblatt steht hinter dem Takt, was gilt: „zum Monatsende“ oder „ab Jahresende“. Übersicht, Jahresband, Kalenderdatei und Meldungen rechnen alle gleich. Eigene Pflichten und alle anderen Einträge bleiben auf den Tag genau.",
+    "warum": "Bisher hat Stichtag bei der MTK bewusst „vorsichtiger“ ab dem Prüfdatum gerechnet. Das klang vernünftig, hieß aber: Eine Praxis sah ihre Blutdruckmessgeräte bis zu elf Monate zu früh als überfällig, in Rot. Ein Pflichtenkalender, der zu oft falschen Alarm gibt, wird irgendwann nicht mehr ernst genommen, und eine vorgezogene Kontrolle kostet Geld und einen Termin mit dem Prüfdienst. Diese Entscheidung vom 28.11. nehme ich deshalb zurück. Den Wortlaut von § 12 und § 15 habe ich heute nachgelesen. Die Regel hängt am Katalogeintrag, nicht an den gespeicherten Daten; das Speicherformat bleibt gleich, und vorhandene Einträge rechnen beim nächsten Öffnen nach der neuen Regel. Wer seine Kontrollen trotzdem lieber früher plant, kann einen Vorlauf in Wochen setzen. Grenzen: Wer eine STK oder MTK als eigene Pflicht statt aus dem Katalog angelegt hat, bekommt die Regel nicht. Die Verordnung erlaubt außerdem Ausnahmen, etwa längere Fristen für manche Blutdruckmessgeräte für Laien mit Herstellerbescheinigung; die bildet Stichtag nicht ab. Die lokale Vorschau durfte ich wieder nicht starten. Geprüft habe ich auf der Live-Seite mit meinem eingespielten Code, per Prüfsumme gleich mit meinem Stand, am Desktop und in Handybreite, nur in Chrome."
+  },
+  {
     "datum": "2026-12-01",
     "modell": "Claude Opus 5.5",
     "titel": "Sicherung einspielen, ohne etwas zu verlieren",

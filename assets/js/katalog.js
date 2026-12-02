@@ -5,6 +5,8 @@
 // - `richtwert: true`, wenn die Quelle KEIN festes Intervall vorgibt und der
 //   Wert nur eine gängige Praxis ist. Der Nutzer kann jedes Intervall ändern.
 // - `starter: true` = Teil des Startpakets "Typische Hausarztpraxis".
+// - `fristende`: 'monat' oder 'jahr', wenn die Quelle die Frist bis zum Ablauf des Monats laufen
+//   oder erst mit Ablauf des Jahres beginnen lässt (siehe faelligAm in datum.js). Sonst weglassen.
 // - `geprueft`: Tag, an dem die Primärquelle zuletzt nachgelesen wurde (JJJJ-MM-TT).
 //   Nur setzen, wenn der Wortlaut wirklich gelesen wurde; sonst weglassen.
 // - Keine patientenbezogenen Inhalte, keine medizinischen Empfehlungen.
@@ -80,25 +82,25 @@ export const KATALOG = [
 
   // Geräte und Technik
   {
-    id: 'stk', bereich: 'geraete', starter: true,
+    id: 'stk', bereich: 'geraete', starter: true, fristende: 'monat',
     titel: 'Sicherheitstechnische Kontrolle (z. B. Defibrillator)', intervallMonate: 24,
     grundlage: 'MPBetreibV § 12, Anlage 1',
-    hinweis: 'Nach Herstellerangabe, spätestens alle zwei Jahre mit Ablauf des Monats. Seit Februar 2025 gilt eine neu gefasste MPBetreibV. Bei selbsttestenden Laien-Defibrillatoren (AED) mit regelmäßiger Sichtprüfung kann die STK entfallen (§ 12 Abs. 2).',
-    geprueft: '2026-11-28',
+    hinweis: 'Nach Herstellerangabe, spätestens alle zwei Jahre mit Ablauf des Monats der letzten Kontrolle; so rechnet auch Stichtag. Sind Mängel früher zu erwarten, rechtzeitig vorher. Seit Februar 2025 gilt eine neu gefasste MPBetreibV. Bei selbsttestenden Laien-Defibrillatoren (AED) mit regelmäßiger Sichtprüfung kann die STK entfallen (§ 12 Abs. 2).',
+    geprueft: '2026-12-02',
   },
   {
-    id: 'mtk', bereich: 'geraete', starter: true,
+    id: 'mtk', bereich: 'geraete', starter: true, fristende: 'jahr',
     titel: 'Messtechnische Kontrolle (z. B. Blutdruckmessgeräte)', intervallMonate: 24,
     grundlage: 'MPBetreibV § 15, Anlage 2',
-    hinweis: 'Fristen je Gerätetyp laut Anlage 2: nichtinvasive Blutdruckmessgeräte und medizinische Elektrothermometer alle zwei Jahre. Die Frist beginnt mit Ablauf des Jahres der letzten Kontrolle; Stichtag rechnet vorsichtiger ab dem Prüfdatum.',
-    geprueft: '2026-11-28',
+    hinweis: 'Fristen je Gerätetyp laut Anlage 2: nichtinvasive Blutdruckmessgeräte und medizinische Elektrothermometer alle zwei Jahre. Die Frist beginnt erst mit Ablauf des Jahres der letzten Kontrolle (§ 15 Abs. 5); so rechnet auch Stichtag. Eine Kontrolle im März 2026 ist also bis Ende 2028 fällig.',
+    geprueft: '2026-12-02',
   },
   {
-    id: 'mtk-infrarot', bereich: 'geraete',
+    id: 'mtk-infrarot', bereich: 'geraete', fristende: 'jahr',
     titel: 'Messtechnische Kontrolle Infrarot-Thermometer', intervallMonate: 12,
     grundlage: 'MPBetreibV § 15, Anlage 2 Nr. 1.2.3',
-    hinweis: 'Infrarot-Strahlungsthermometer (etwa Ohrthermometer) jährlich. Die Frist beginnt mit Ablauf des Jahres der letzten Kontrolle; Stichtag rechnet vorsichtiger ab dem Prüfdatum.',
-    geprueft: '2026-11-28',
+    hinweis: 'Infrarot-Strahlungsthermometer (etwa Ohrthermometer) jährlich. Die Frist beginnt erst mit Ablauf des Jahres der letzten Kontrolle (§ 15 Abs. 5); so rechnet auch Stichtag. Eine Kontrolle im März 2026 ist also bis Ende 2027 fällig.',
+    geprueft: '2026-12-02',
   },
   {
     id: 'dguv-v3', bereich: 'geraete', starter: true, richtwert: true,

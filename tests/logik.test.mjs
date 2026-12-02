@@ -393,3 +393,32 @@ test('Sicherung zusammenführen: dieselbe Datei zweimal ändert nichts', async (
   assert.deepEqual(n.pflichten[0].verlauf, ['2025-02-02', '2023-02-02']);
   assert.equal(n.aktualisiert, 1);
 });
+
+test('Fristende laut MPBetreibV: STK bis Monatsende, MTK ab Jahresende', async () => {
+  const { druckZeilen } = await import('../assets/js/druck.js');
+  const p = (katalogId, zuletzt, intervallMonate = 24) => ({ id: katalogId || 'eigen-x', katalogId, titel: 'x', zuletzt, intervallMonate, verlauf: [] });
+  // § 12 Abs. 1: spätestens alle zwei Jahre mit Ablauf des Monats der letzten Kontrolle.
+  assert.equal(D.toISO(D.faelligAm(p('stk', '2025-03-15'))), '2027-03-31');
+  assert.equal(D.toISO(D.faelligAm(p('stk', '2024-02-29', 12))), '2025-02-28');
+  // § 15 Abs. 5: Die Frist beginnt mit Ablauf des Jahres der letzten Kontrolle.
+  assert.equal(D.toISO(D.faelligAm(p('mtk', '2025-03-15'))), '2027-12-31');
+  assert.equal(D.toISO(D.faelligAm(p('mtk', '2025-12-31'))), '2027-12-31');
+  assert.equal(D.toISO(D.faelligAm(p('mtk-infrarot', '2026-01-02', 12))), '2027-12-31');
+  // Ein geändertes Intervall rechnet weiter ab Jahresende.
+  assert.equal(D.toISO(D.faelligAm(p('mtk', '2025-03-15', 18))), '2027-06-30');
+  // Eigene Pflichten und andere Katalogeinträge bleiben auf den Tag genau.
+  assert.equal(D.toISO(D.faelligAm(p(null, '2025-03-15'))), '2027-03-15');
+  assert.equal(D.toISO(D.faelligAm(p('dguv-v3', '2025-03-15'))), '2027-03-15');
+  assert.equal(D.faelligAm(p('mtk', null)), null);
+  // Status, Takt und Druckblatt folgen derselben Rechnung.
+  assert.equal(D.status(p('mtk', '2024-06-01'), tag('2026-12-02')), 'bald');
+  assert.equal(D.status(p(null, '2024-06-01'), tag('2026-12-02')), 'ueberfaellig');
+  assert.equal(D.taktText(p('mtk', null)), 'alle 2 Jahre, ab Jahresende');
+  assert.equal(D.taktText(p('stk', null)), 'alle 2 Jahre, zum Monatsende');
+  assert.equal(D.taktText(p(null, null, 12)), 'jährlich');
+  const [z] = druckZeilen([p('mtk', '2025-03-15')], tag('2026-12-02'));
+  assert.equal(z.faellig, '31.12.2027');
+  assert.equal(z.takt, 'alle 2 Jahre, ab Jahresende');
+  // Nur bekannte Regeln zählen.
+  for (const k of KATALOG) assert.ok(k.fristende === undefined || ['monat', 'jahr'].includes(k.fristende), `fristende bei ${k.id}`);
+});

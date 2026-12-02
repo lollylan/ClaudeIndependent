@@ -1,5 +1,7 @@
 // Reine Datumslogik. Keine DOM-Zugriffe, damit sie mit `npm test` prüfbar bleibt.
 
+import { katalogEintrag } from './katalog.js';
+
 export const BALD_TAGE = 30;
 
 const MONATE_KURZ = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
@@ -60,9 +62,24 @@ export function pruefeErledigtAm(wert, stichtag = heute()) {
   return { art: 'ok', wert };
 }
 
+// Fristende laut Quelle, aus dem Katalogeintrag (Feld `fristende`):
+// - 'monat': Die Frist läuft bis zum Ablauf des Monats (MPBetreibV § 12 Abs. 1, STK).
+// - 'jahr': Die Frist beginnt erst mit Ablauf des Jahres der letzten Erledigung (MPBetreibV § 15 Abs. 5, MTK).
+// - null: auf den Tag genau, wie bei allen eigenen Pflichten.
+// Die Regel hängt am Katalog, nicht an der gespeicherten Pflicht; das Speicherformat ändert sich nicht.
+export function fristende(pflicht) {
+  const k = pflicht && pflicht.katalogId ? katalogEintrag(pflicht.katalogId) : null;
+  return k && (k.fristende === 'monat' || k.fristende === 'jahr') ? k.fristende : null;
+}
+
 export function faelligAm(pflicht) {
   if (!pflicht.zuletzt) return null;
-  return addMonate(parseISO(pflicht.zuletzt), pflicht.intervallMonate);
+  const regel = fristende(pflicht);
+  const d = parseISO(pflicht.zuletzt);
+  if (regel === 'jahr') return addMonate(new Date(d.getFullYear(), 11, 31), pflicht.intervallMonate);
+  const f = addMonate(d, pflicht.intervallMonate);
+  if (regel === 'monat') return new Date(f.getFullYear(), f.getMonth() + 1, 0);
+  return f;
 }
 
 // Vorlaufzeit je Pflicht in Wochen, etwa für einen Prüftermin, der Wochen vorher gebucht
@@ -134,6 +151,13 @@ export function intervallText(monate) {
   if (monate === 12) return 'jährlich';
   if (monate % 12 === 0) return `alle ${monate / 12} Jahre`;
   return `alle ${monate} Monate`;
+}
+
+// Takt mit Fristende, etwa „alle 2 Jahre, ab Jahresende“.
+export function taktText(pflicht) {
+  const regel = fristende(pflicht);
+  const zusatz = regel === 'monat' ? ', zum Monatsende' : regel === 'jahr' ? ', ab Jahresende' : '';
+  return intervallText(pflicht.intervallMonate) + zusatz;
 }
 
 export function quartal(d = heute()) {

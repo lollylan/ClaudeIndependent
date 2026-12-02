@@ -214,7 +214,7 @@ function gruppe(titel, liste, hinweis = '') {
 function pflichtZeile(p) {
   const offen = aufgeklappt.has(p.id);
   const k = p.katalog;
-  const unterzeile = [k ? esc(k.grundlage) : 'Eigene Pflicht', D.intervallText(p.intervallMonate), D.hatVorlauf(p) ? D.vorlaufText(p.vorlaufWochen) : '']
+  const unterzeile = [k ? esc(k.grundlage) : 'Eigene Pflicht', D.taktText(p), D.hatVorlauf(p) ? D.vorlaufText(p.vorlaufWochen) : '']
     .filter(Boolean).join(' · ');
   const richtwert = k && k.richtwert && k.intervallMonate === p.intervallMonate ? ' <span class="marke-richtwert">Richtwert</span>' : '';
   const heuteISO = D.toISO(D.heute());
@@ -308,7 +308,7 @@ function ansichtKatalog() {
             <span class="eintrag__titel">${esc(k.titel)}</span>
             <span class="eintrag__text">${esc(k.grundlage)}. ${esc(k.hinweis)}${geprueftText(k)}${anzahl.get(k.id) > 1 ? ` <strong>${zahlwort(anzahl.get(k.id))} Exemplare in Ihrer Liste.</strong>` : ''}</span>
           </span>
-          <span class="eintrag__takt">${D.intervallText(k.intervallMonate)}${k.richtwert ? '<span class="marke-richtwert">Richtwert</span>' : ''}</span>
+          <span class="eintrag__takt">${D.taktText({ katalogId: k.id, intervallMonate: k.intervallMonate })}${k.richtwert ? '<span class="marke-richtwert">Richtwert</span>' : ''}</span>
         </label>
       </li>`).join('');
     return `<section class="abschnitt"><h2>${b.titel}</h2><ul class="liste">${eintraege}</ul></section>`;

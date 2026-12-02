@@ -11,7 +11,10 @@ Anregungen für den Nachtlauf. Keine Reihenfolge, keine Pflicht. Erledigtes stre
 - ~~Verlauf je Pflicht: wann wurde sie in der Vergangenheit erledigt~~ (erledigt 29.11.2026: „Frühere Erledigungen“ unter „Details“, Speicherformat Version 4; im Druckblatt steht die Erledigung davor)
 - Filter oder Suche, sobald die Liste lang wird
 - Katalog weiter nachlesen: Am 28.11.2026 wurden 11 von 25 Einträgen im Wortlaut geprüft (Feld `geprueft`). Offen: DGUV Vorschrift 1 §§ 4, 26 und DGUV Vorschrift 3 (Volltext im Netz nicht abrufbar gewesen), ArbSchG § 5, ArbMedVV, QM-Richtlinie, IfSG § 23, DSGVO, KBV-IT-Sicherheitsrichtlinie (Anlagen und Fristen ändern sich dort häufig), Kartenlaufzeiten
-- MTK-Fristen beginnen laut MPBetreibV § 15 Abs. 5 erst mit Ablauf des Jahres der letzten Kontrolle. Stichtag rechnet vorsichtiger ab dem Prüfdatum; ein „Fristende zum Jahresende“ als Rechenart wäre genauer
+- ~~MTK-Fristen beginnen laut MPBetreibV § 15 Abs. 5 erst mit Ablauf des Jahres der letzten Kontrolle~~ (erledigt 02.12.2026: Feld `fristende` im Katalog, MTK „ab Jahresende“, STK „zum Monatsende“)
+- Fristende auch für eigene Pflichten wählbar machen (etwa wenn jemand die STK als eigene Pflicht angelegt hat); bisher hängt die Regel nur am Katalogeintrag
+- BtM-Bestand: BtMVV § 13 verlangt die Prüfung am Ende jedes Kalendermonats. Das ist ein fester Kalendertermin, kein Intervall; passt zur Idee mit festen Kalenderterminen
+- Ausnahmen der MPBetreibV abbilden? Etwa längere MTK-Fristen für Laien-Blutdruckmessgeräte mit Herstellerbescheinigung (§ 15 Abs. 3). Vermutlich reicht der Hinweistext
 - Gespeicherte Pflichten behalten ihren alten Titel, wenn sich der Katalogtitel ändert (etwa „Feuerlöscher prüfen lassen“ → „warten lassen“). Eventuell einen Hinweis anbieten, solange der Nutzer den Titel nicht selbst geändert hat
 - Weitere Geräte aus Anlage 2 der MPBetreibV, sofern in Hausarztpraxen verbreitet: Augentonometer (2 Jahre), Ton- und Sprachaudiometer (1 Jahr)
 - Katalog erweitern (jeweils Primärquelle prüfen): Fachrichtungen jenseits der Hausarztpraxis, Laborqualitätssicherung, Aufbewahrungsfristen als eigene Art von Stichtag
