@@ -1,7 +1,7 @@
 // Speicherung ausschließlich im localStorage dieses Browsers.
 // Es gibt keinen Server und keine Netzwerkübertragung der Nutzerdaten.
 
-import { istISO, parseISO, tageBis, heute, VORLAUF_MAX_WOCHEN } from './datum.js';
+import { istISO, parseISO, tageBis, heute, VORLAUF_MAX_WOCHEN, istAblauf, pruefeGueltigBis } from './datum.js';
 import { katalogEintrag } from './katalog.js';
 
 const SCHLUESSEL = 'stichtag.v1';
@@ -9,7 +9,10 @@ const SCHLUESSEL = 'stichtag.v1';
 // Ältere Stände haben beides nicht und bekommen null; die Pflichten bleiben unverändert.
 // Version 3: vorlaufWochen je Pflicht. Ältere Pflichten bekommen 0, also die bisherige 30-Tage-Grenze.
 // Version 4: verlauf je Pflicht, die früheren Erledigungsdaten. Ältere Pflichten bekommen eine leere Liste.
-export const VERSION = 4;
+// Version 5: gueltigBis je Pflicht, das Ablaufdatum bei Katalogeinträgen mit `ablauf` (eHBA, SMC-B).
+// Ältere Pflichten bekommen null; ein dort eingetragenes Ausstellungsdatum bleibt stehen und dient
+// weiter als Schätzung, bis das Ablaufdatum eingetragen ist.
+export const VERSION = 5;
 
 // So viele frühere Erledigungen behält Stichtag je Pflicht; die ältesten fallen heraus.
 export const VERLAUF_MAX = 30;
@@ -53,8 +56,8 @@ export function datumKorrigieren(pflicht, datum) {
 // Führt eine eingespielte Sicherung mit dem Stand in diesem Browser zusammen, etwa wenn am
 // Empfang und im Sprechzimmer je ein Browser geführt wird. Nichts, was hier steht, geht verloren:
 // - Pflichten gleicher id: Alle Erledigungsdaten beider Seiten werden vereinigt, das späteste ist
-//   die letzte Erledigung. Bezeichnung, Intervall, Vorlauf und Notiz bleiben wie hier; nur eine
-//   leere Notiz übernimmt die aus der Datei.
+//   die letzte Erledigung. Bezeichnung, Intervall, Vorlauf, Notiz und Ablaufdatum bleiben wie hier;
+//   nur eine leere Notiz und ein fehlendes Ablaufdatum übernehmen den Wert aus der Datei.
 // - Pflichten nur in der Datei kommen hinzu, Pflichten nur hier bleiben.
 // Beide Stände müssen bereits normalisiert sein. Das Speicherformat ändert sich nicht.
 // Ergebnis: { pflichten, hinzu, aktualisiert, nurHier } mit den Anzahlen für die Vorschau.
@@ -69,8 +72,8 @@ export function zusammenfuehren(hier, datei) {
     const daten = [p.zuletzt, ...p.verlauf, d.zuletzt, ...d.verlauf].filter(istISO).sort();
     const zuletzt = daten.length ? daten[daten.length - 1] : null;
     const verlauf = verlaufListe(daten, zuletzt);
-    const neu = { ...structuredClone(p), zuletzt, verlauf, notiz: p.notiz || d.notiz };
-    if (zuletzt !== p.zuletzt || verlauf.join() !== p.verlauf.join() || neu.notiz !== p.notiz) aktualisiert++;
+    const neu = { ...structuredClone(p), zuletzt, verlauf, notiz: p.notiz || d.notiz, gueltigBis: p.gueltigBis || d.gueltigBis };
+    if (zuletzt !== p.zuletzt || verlauf.join() !== p.verlauf.join() || neu.notiz !== p.notiz || neu.gueltigBis !== p.gueltigBis) aktualisiert++;
     return neu;
   });
   const dazu = datei.filter((p) => !hierIds.has(p.id)).map((p) => structuredClone(p));
@@ -106,15 +109,18 @@ export function normalisieren(roh) {
     const titel = typeof p.titel === 'string' ? p.titel.trim().slice(0, 120) : '';
     if (!titel) continue;
     gesehen.add(id);
+    const katalogId = typeof p.katalogId === 'string' && katalogEintrag(p.katalogId) ? p.katalogId : null;
     z.pflichten.push({
       id,
-      katalogId: typeof p.katalogId === 'string' && katalogEintrag(p.katalogId) ? p.katalogId : null,
+      katalogId,
       titel,
       intervallMonate: intervall,
       zuletzt: istISO(p.zuletzt) ? p.zuletzt : null,
       notiz: typeof p.notiz === 'string' ? p.notiz.slice(0, 500) : '',
       vorlaufWochen: vorlauf(p.vorlaufWochen),
       verlauf: verlaufListe(p.verlauf, istISO(p.zuletzt) ? p.zuletzt : null),
+      // Nur bei Pflichten mit Ablaufdatum; sonst hätte das Feld keine Wirkung.
+      gueltigBis: istAblauf({ katalogId }) && pruefeGueltigBis(p.gueltigBis).art === 'ok' ? p.gueltigBis : null,
     });
   }
   return z;
@@ -124,7 +130,7 @@ export function normalisieren(roh) {
 // also mindestens ein eingetragenes Datum. Ergebnis: null, { art: 'nie' } oder
 // { art: 'alt', seit: 'JJJJ-MM-TT', tage: n }.
 export function sicherungsHinweis(zustand, stichtag = heute()) {
-  if (!zustand.pflichten.some((p) => p.zuletzt)) return null;
+  if (!zustand.pflichten.some((p) => p.zuletzt || p.gueltigBis)) return null;
   if (!zustand.gesichertAm) return { art: 'nie' };
   const tage = tageBis(parseISO(zustand.gesichertAm), stichtag);
   const geaendert = !zustand.geaendertAm || zustand.geaendertAm > zustand.gesichertAm;
@@ -161,6 +167,7 @@ export function ausKatalog(eintrag) {
     notiz: '',
     vorlaufWochen: 0,
     verlauf: [],
+    gueltigBis: null,
   };
 }
 
@@ -190,6 +197,7 @@ export function weiteresExemplar(pflichten, quelleId) {
     notiz: '',
     vorlaufWochen: vorlauf(quelle.vorlaufWochen),
     verlauf: [],
+    gueltigBis: null,
   };
 }
 
@@ -203,5 +211,6 @@ export function eigenePflicht(titel, intervallMonate) {
     notiz: '',
     vorlaufWochen: 0,
     verlauf: [],
+    gueltigBis: null,
   };
 }

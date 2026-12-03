@@ -21,6 +21,7 @@ Der Nutzer wählt aus einem Katalog, was für seine Praxis gilt, und trägt ein,
 - Mehrere Exemplare derselben Pflicht (etwa je Blutdruckmessgerät eine MTK), jedes mit eigener Bezeichnung und eigenem Datum
 - Verlauf je Pflicht: „Heute erledigt“ hebt das bisherige Datum unter „Frühere Erledigungen“ auf (bis zu 30, einzeln streichbar)
 - „Erledigung eintragen“ unter „Details“: eine Erledigung an einem anderen Tag als heute. Liegt sie nach dem letzten Datum, ist sie die neue letzte Erledigung; liegt sie davor, wird sie im Verlauf nachgetragen. Das Feld „Zuletzt erledigt“ korrigiert nur noch
+- Karten mit Ablaufdatum: Bei eHBA und Praxisausweis (SMC-B) wird das Datum „gültig bis“ eingetragen und ist selbst der Stichtag; statt „Heute erledigt“ steht „Neue Karte“ in der Zeile. Ältere Stände mit Ausstellungsdatum rechnen weiter mit fünf Jahren und zeigen „geschätzt“, bis das Ablaufdatum eingetragen ist
 - Vorlaufzeit je Pflicht in Wochen: Die Pflicht wird so lange vor dem Stichtag gelb, sonst 30 Tage vorher; die Kalendererinnerung rückt mit
 - Übersicht nach Dringlichkeit: überfällig, in 30 Tagen (bzw. „Bald fällig“, wenn ein Vorlauf greift), ohne Datum, später; bei Pflichten ohne Datum steht das Datumsfeld direkt in der Zeile, nach der Eingabe geht es zur nächsten
 - Jahresband über zwölf Monate mit Quartalsgrenzen

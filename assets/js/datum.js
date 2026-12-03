@@ -62,6 +62,32 @@ export function pruefeErledigtAm(wert, stichtag = heute()) {
   return { art: 'ok', wert };
 }
 
+// Prüft den Wert eines Datumsfelds für „gültig bis“ (Ablaufdatum einer Karte). Anders als bei
+// einer Erledigung liegt das Datum meist in der Zukunft; nur Zwischenstände beim Tippen und
+// Unsinn werden abgefangen. Ergebnis wie bei pruefeErledigtAm, ohne 'zukunft'.
+export const SPAETESTES_JAHR = 2199;
+
+export function pruefeGueltigBis(wert) {
+  if (wert === '' || wert === null || wert === undefined) return { art: 'leer' };
+  const m = /^(\d{4,6})-\d{2}-\d{2}$/.exec(String(wert));
+  if (!m) return { art: 'ungueltig' };
+  if (Number(m[1]) < FRUEHESTES_JAHR) return { art: 'unfertig' };
+  if (Number(m[1]) > SPAETESTES_JAHR || !istISO(wert)) return { art: 'ungueltig' };
+  return { art: 'ok', wert };
+}
+
+// Pflichten mit festem Ablaufdatum (Katalogfeld `ablauf`, etwa eHBA und SMC-B): Der Stichtag ist
+// das eingetragene „gültig bis“. Fehlt es, aber ein älterer Stand kennt noch das Ausstellungsdatum
+// (`zuletzt`), schätzt Stichtag wie bisher mit dem Intervall; taktText sagt dann „geschätzt“.
+export function istAblauf(pflicht) {
+  const k = pflicht && pflicht.katalogId ? katalogEintrag(pflicht.katalogId) : null;
+  return Boolean(k && k.ablauf);
+}
+
+export function ablaufGeschaetzt(pflicht) {
+  return istAblauf(pflicht) && !pflicht.gueltigBis && Boolean(pflicht.zuletzt);
+}
+
 // Fristende laut Quelle, aus dem Katalogeintrag (Feld `fristende`):
 // - 'monat': Die Frist läuft bis zum Ablauf des Monats (MPBetreibV § 12 Abs. 1, STK).
 // - 'jahr': Die Frist beginnt erst mit Ablauf des Jahres der letzten Erledigung (MPBetreibV § 15 Abs. 5, MTK).
@@ -73,6 +99,7 @@ export function fristende(pflicht) {
 }
 
 export function faelligAm(pflicht) {
+  if (istAblauf(pflicht) && istISO(pflicht.gueltigBis)) return parseISO(pflicht.gueltigBis);
   if (!pflicht.zuletzt) return null;
   const regel = fristende(pflicht);
   const d = parseISO(pflicht.zuletzt);
@@ -155,6 +182,7 @@ export function intervallText(monate) {
 
 // Takt mit Fristende, etwa „alle 2 Jahre, ab Jahresende“.
 export function taktText(pflicht) {
+  if (istAblauf(pflicht)) return ablaufGeschaetzt(pflicht) ? `${intervallText(pflicht.intervallMonate)} ab Ausstellung, geschätzt` : 'Ablaufdatum laut Karte';
   const regel = fristende(pflicht);
   const zusatz = regel === 'monat' ? ', zum Monatsende' : regel === 'jahr' ? ', ab Jahresende' : '';
   return intervallText(pflicht.intervallMonate) + zusatz;

@@ -19,6 +19,8 @@ export function druckZeilen(pflichten, stichtag = D.heute()) {
       const faellig = D.faelligAm(p);
       const status = D.status(p, stichtag);
       const k = p.katalogId ? katalogEintrag(p.katalogId) : null;
+      // Bei einer Karte mit eingetragenem Ablaufdatum gibt es keine „letzte Erledigung“.
+      const mitAblauf = D.istAblauf(p) && Boolean(p.gueltigBis);
       return {
         id: p.id,
         titel: p.titel,
@@ -27,9 +29,9 @@ export function druckZeilen(pflichten, stichtag = D.heute()) {
         vorlauf: D.hatVorlauf(p) ? D.vorlaufText(p.vorlaufWochen) : '',
         richtwert: Boolean(k && k.richtwert && k.intervallMonate === p.intervallMonate),
         notiz: p.notiz || '',
-        zuletzt: p.zuletzt ? D.formatDatum(D.parseISO(p.zuletzt)) : '',
+        zuletzt: p.zuletzt && !mitAblauf ? D.formatDatum(D.parseISO(p.zuletzt)) : '',
         // Die Erledigung davor, damit das Blatt auch den letzten Abstand zeigt.
-        zuvor: p.zuletzt && p.verlauf?.length ? D.formatDatum(D.parseISO(p.verlauf[0])) : '',
+        zuvor: p.zuletzt && !mitAblauf && p.verlauf?.length ? D.formatDatum(D.parseISO(p.verlauf[0])) : '',
         faellig: faellig ? D.formatDatum(faellig) : '',
         sortierung: faellig ? faellig.getTime() : Infinity,
         status,

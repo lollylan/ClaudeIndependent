@@ -43,7 +43,10 @@ Anregungen für den Nachtlauf. Keine Reihenfolge, keine Pflicht. Erledigtes stre
 - Vorlauf auch im Katalog vorschlagen, wo eine Quelle ihn belegt (etwa Bestellfristen für Folgekarten); bisher bewusst leer
 - Ein Vorlauf beim Anlegen eines weiteren Exemplars wird mitkopiert; prüfen, ob das in der Praxis stört
 - In den Details stehen die Eingabefelder durch den Hilfstext unter „Vorlauf“ wenige Pixel versetzt; bei Gelegenheit die Felder unten bündig ausrichten
-- Bei „eHBA läuft ab“ passt „Zuletzt erledigt am“ schlecht; dort eher „Karte ausgestellt am“ oder ein festes Ablaufdatum (hängt an der Idee mit festen Kalenderterminen)
+- ~~Bei „eHBA läuft ab“ passt „Zuletzt erledigt am“ schlecht; dort eher „Karte ausgestellt am“ oder ein festes Ablaufdatum~~ (erledigt 03.12.2026: Katalogfeld `ablauf`, Feld „Gültig bis“ für eHBA und SMC-B, Knopf „Neue Karte“, Speicherformat Version 5)
+- Ablaufdatum auch für eigene Pflichten wählbar machen (Vertragslaufzeiten, Wartungsverträge, Zertifikate des Konnektors), etwa als Schalter „festes Datum statt Intervall“ beim Anlegen
+- „Neue Karte“: Das Scrollen zum Feld „Gültig bis“ wurde am 03.12.2026 nur im Code nachgezogen, nicht mehr im Browser angesehen
+- Bei Karten im Verlauf frühere Ablaufdaten aufheben? Bisher überschreibt ein neues „Gültig bis“ das alte ohne Spur; für einen Nachweis vermutlich unnötig
 - ~~Verlauf: Die Grenze „ab einem halben Intervall später gilt ein geändertes Datum als neue Erledigung“ beobachten~~ (30.11.2026 abgeschafft: Das Feld „Zuletzt erledigt“ korrigiert nur noch, neue Erledigungen kommen über „Erledigung eintragen“)
 - Verlauf als eigenes Druckblatt je Pflicht oder als Spalte „Bisherige Erledigungen“, wenn eine Begehung den Nachweis über mehrere Jahre sehen will
 - ~~Ein Verlaufsdatum lässt sich nur streichen, nicht nachtragen~~ (erledigt 30.11.2026: ein früheres Datum bei „Erledigung eintragen“ landet im Verlauf)

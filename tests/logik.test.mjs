@@ -284,7 +284,7 @@ test('Vorlaufzeit in Druckblatt und Kalenderdatei', async () => {
 
 test('Verlauf: Speicherformat Version 4, alte Stände bekommen eine leere Liste', async () => {
   const { VERSION, VERLAUF_MAX, weiteresExemplar, eigenePflicht } = await import('../assets/js/store.js');
-  assert.equal(VERSION, 4);
+  assert.ok(VERSION >= 4);
   const alt = normalisieren({ version: 3, pflichten: [{ ...ausKatalog(KATALOG[0]), zuletzt: '2026-01-15', verlauf: undefined, vorlaufWochen: 4 }] });
   assert.deepEqual(alt.pflichten[0].verlauf, []);
   assert.equal(alt.pflichten[0].zuletzt, '2026-01-15');
@@ -421,4 +421,88 @@ test('Fristende laut MPBetreibV: STK bis Monatsende, MTK ab Jahresende', async (
   assert.equal(z.takt, 'alle 2 Jahre, ab Jahresende');
   // Nur bekannte Regeln zählen.
   for (const k of KATALOG) assert.ok(k.fristende === undefined || ['monat', 'jahr'].includes(k.fristende), `fristende bei ${k.id}`);
+});
+
+test('Karten mit Ablaufdatum: Stichtag ist „gültig bis“, ältere Stände schätzen weiter', async () => {
+  const { druckZeilen } = await import('../assets/js/druck.js');
+  const heute = tag('2026-12-03');
+  const karte = { id: 'ehba', katalogId: 'ehba', titel: 'eHBA läuft ab', intervallMonate: 60, zuletzt: null, gueltigBis: null, notiz: '', vorlaufWochen: 0, verlauf: [] };
+  assert.equal(D.istAblauf(karte), true);
+  assert.equal(D.istAblauf({ katalogId: 'stk' }), false);
+  assert.equal(D.istAblauf({ katalogId: null }), false);
+  // Ohne Datum: offen.
+  assert.equal(D.status(karte, heute), 'offen');
+  assert.equal(D.taktText(karte), 'Ablaufdatum laut Karte');
+  // Ablaufdatum in der Zukunft ist der Stichtag, auf den Tag genau.
+  const mit = { ...karte, gueltigBis: '2029-03-31' };
+  assert.equal(D.toISO(D.faelligAm(mit)), '2029-03-31');
+  assert.equal(D.status(mit, heute), 'geplant');
+  assert.equal(D.status(mit, tag('2029-03-15')), 'bald');
+  assert.equal(D.status(mit, tag('2029-04-01')), 'ueberfaellig');
+  // Ein Vorlauf wirkt wie bei jeder Pflicht.
+  assert.equal(D.status({ ...mit, vorlaufWochen: 12 }, tag('2029-01-10')), 'bald');
+  // Älterer Stand mit Ausstellungsdatum: Schätzung über das Intervall, als solche benannt.
+  const alt = { ...karte, zuletzt: '2024-05-10' };
+  assert.equal(D.toISO(D.faelligAm(alt)), '2029-05-10');
+  assert.equal(D.ablaufGeschaetzt(alt), true);
+  assert.equal(D.taktText(alt), 'alle 5 Jahre ab Ausstellung, geschätzt');
+  // Sobald das Ablaufdatum steht, gilt es; das Ausstellungsdatum spielt keine Rolle mehr.
+  const beides = { ...alt, gueltigBis: '2029-02-28' };
+  assert.equal(D.toISO(D.faelligAm(beides)), '2029-02-28');
+  assert.equal(D.ablaufGeschaetzt(beides), false);
+  // Andere Pflichten ignorieren ein Ablaufdatum.
+  assert.equal(D.toISO(D.faelligAm({ katalogId: 'stk', intervallMonate: 24, zuletzt: '2025-03-15', gueltigBis: '2025-04-01' })), '2027-03-31');
+  // Druckblatt: Ablaufdatum als nächster Stichtag, keine „letzte Erledigung“.
+  const [z] = druckZeilen([{ ...beides, verlauf: ['2019-05-10'] }], heute);
+  assert.deepEqual([z.takt, z.zuletzt, z.zuvor, z.faellig, z.status], ['Ablaufdatum laut Karte', '', '', '28.02.2029', 'geplant']);
+  assert.ok(alsICS([mit]).includes('DTSTART;VALUE=DATE:20290331'));
+});
+
+test('Gültig bis: Eingabeprüfung erlaubt Daten in der Zukunft', () => {
+  assert.equal(D.pruefeGueltigBis('').art, 'leer');
+  assert.equal(D.pruefeGueltigBis('0002-03-31').art, 'unfertig');
+  assert.equal(D.pruefeGueltigBis('0202-03-31').art, 'unfertig');
+  assert.deepEqual(D.pruefeGueltigBis('2031-03-31'), { art: 'ok', wert: '2031-03-31' });
+  assert.equal(D.pruefeGueltigBis('2020-01-01').art, 'ok');
+  assert.equal(D.pruefeGueltigBis('2029-02-30').art, 'ungueltig');
+  assert.equal(D.pruefeGueltigBis('20290-01-01').art, 'ungueltig');
+  assert.equal(D.pruefeGueltigBis('morgen').art, 'ungueltig');
+});
+
+test('Ablaufdatum: Speicherformat Version 5, alte Stände bleiben erhalten', async () => {
+  const { VERSION, weiteresExemplar, eigenePflicht, zusammenfuehren, sicherungsHinweis } = await import('../assets/js/store.js');
+  assert.equal(VERSION, 5);
+  const alt = normalisieren({ version: 4, pflichten: [
+    { id: 'ehba', katalogId: 'ehba', titel: 'eHBA läuft ab', intervallMonate: 60, zuletzt: '2024-05-10', vorlaufWochen: 8, verlauf: [] },
+    { id: 'stk', katalogId: 'stk', titel: 'STK', intervallMonate: 24, zuletzt: '2025-03-15', gueltigBis: '2030-01-01' },
+    { id: 'smcb', katalogId: 'smcb', titel: 'SMC-B', intervallMonate: 60, gueltigBis: '2028-13-01' },
+  ] });
+  const [ehba, stk, smcb] = alt.pflichten;
+  // Das Ausstellungsdatum bleibt stehen, das Ablaufdatum fehlt noch.
+  assert.deepEqual([ehba.zuletzt, ehba.gueltigBis, ehba.vorlaufWochen], ['2024-05-10', null, 8]);
+  // Ablaufdatum nur bei Karten, nur gültige Daten.
+  assert.equal(stk.gueltigBis, null);
+  assert.equal(smcb.gueltigBis, null);
+  const neu = normalisieren({ pflichten: [{ ...ehba, gueltigBis: '2029-02-28' }] });
+  assert.equal(neu.pflichten[0].gueltigBis, '2029-02-28');
+  assert.equal(ausKatalog(KATALOG.find((k) => k.id === 'smcb')).gueltigBis, null);
+  assert.equal(eigenePflicht('Wartung', 12).gueltigBis, null);
+  assert.equal(weiteresExemplar(neu.pflichten, 'ehba').gueltigBis, null);
+  // Zusammenführen: ein fehlendes Ablaufdatum kommt aus der Datei, ein vorhandenes bleibt.
+  const m = zusammenfuehren([ehba], neu.pflichten);
+  assert.equal(m.pflichten[0].gueltigBis, '2029-02-28');
+  assert.equal(m.aktualisiert, 1);
+  assert.equal(zusammenfuehren(neu.pflichten, [{ ...ehba, gueltigBis: '2027-01-01' }]).pflichten[0].gueltigBis, '2029-02-28');
+  // Ein Ablaufdatum allein ist schon etwas, das sich zu sichern lohnt.
+  const nurKarte = normalisieren({ pflichten: [{ id: 'smcb', katalogId: 'smcb', titel: 'SMC-B', intervallMonate: 60, gueltigBis: '2028-06-30' }] });
+  assert.deepEqual(sicherungsHinweis(nurKarte, tag('2026-12-03')), { art: 'nie' });
+});
+
+test('Katalog: Ablaufdatum nur bei Karten, dort ohne Richtwert', () => {
+  const mit = KATALOG.filter((k) => k.ablauf).map((k) => k.id).sort();
+  assert.deepEqual(mit, ['ehba', 'smcb']);
+  for (const k of KATALOG.filter((x) => x.ablauf)) {
+    assert.ok(!k.richtwert && !k.fristende, k.id);
+    assert.equal(D.taktText({ katalogId: k.id, intervallMonate: k.intervallMonate }), 'Ablaufdatum laut Karte');
+  }
 });

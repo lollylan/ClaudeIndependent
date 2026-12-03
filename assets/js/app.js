@@ -218,12 +218,22 @@ function pflichtZeile(p) {
     .filter(Boolean).join(' · ');
   const richtwert = k && k.richtwert && k.intervallMonate === p.intervallMonate ? ' <span class="marke-richtwert">Richtwert</span>' : '';
   const heuteISO = D.toISO(D.heute());
+  // Karten (eHBA, SMC-B) haben ein festes Ablaufdatum statt einer letzten Erledigung.
+  const ablauf = D.istAblauf(p);
   // Ohne Datum steht das Feld gleich in der Zeile: Nach dem Startpaket ist das die erste Arbeit.
   const termin = p.faellig
     ? `<div class="pflicht__termin"><strong>${D.formatDatum(p.faellig)}</strong><span>${D.relativ(p.tage)}</span></div>`
-    : `<label class="pflicht__termin pflicht__eintrag"><span aria-hidden="true">Zuletzt erledigt am</span>
+    : ablauf
+      ? `<label class="pflicht__termin pflicht__eintrag"><span aria-hidden="true">Gültig bis</span>
+          <input type="date" min="${D.FRUEHESTES_JAHR}-01-01" data-feld="gueltigBis" data-ort="zeile" data-id="${esc(p.id)}" aria-label="${esc(p.titel)}: gültig bis">
+        </label>`
+      : `<label class="pflicht__termin pflicht__eintrag"><span aria-hidden="true">Zuletzt erledigt am</span>
           <input type="date" max="${heuteISO}" data-feld="zuletzt" data-ort="zeile" data-id="${esc(p.id)}" aria-label="${esc(p.titel)}: zuletzt erledigt am">
         </label>`;
+  // Eine Karte wird nicht „erledigt“, sondern ersetzt: „Neue Karte“ öffnet das Feld für das neue Ablaufdatum.
+  const hauptknopf = ablauf
+    ? `<button class="knopf knopf--klein" type="button" data-neuekarte="${esc(p.id)}">${ICON.plus}Neue Karte</button>`
+    : `<button class="knopf knopf--klein" type="button" data-erledigt="${esc(p.id)}">${ICON.haken}Heute erledigt</button>`;
 
   return `
     <li class="pflicht pflicht--${p.status}" id="p-${esc(p.id)}">
@@ -235,7 +245,7 @@ function pflichtZeile(p) {
         </div>
         ${termin}
         <div class="pflicht__aktionen">
-          <button class="knopf knopf--klein" type="button" data-erledigt="${esc(p.id)}">${ICON.haken}Heute erledigt</button>
+          ${hauptknopf}
           <button class="knopf knopf--klein knopf--still" type="button" data-details="${esc(p.id)}" aria-expanded="${offen}" aria-controls="d-${esc(p.id)}">Details</button>
         </div>
       </div>
@@ -244,19 +254,19 @@ function pflichtZeile(p) {
         <label class="feld feld--breit">Bezeichnung <small>Etwa Gerät oder Raum, keine Namen</small>
           <input type="text" maxlength="120" value="${esc(p.titel)}" data-feld="titel" data-id="${esc(p.id)}">
         </label>
-        ${p.zuletzt ? `<label class="feld">Zuletzt erledigt <small>Nur zum Korrigieren eines Tippfehlers</small>
+        ${ablauf ? gueltigFeld(p) : p.zuletzt ? `<label class="feld">Zuletzt erledigt <small>Nur zum Korrigieren eines Tippfehlers</small>
           <input type="date" value="${p.zuletzt}" max="${heuteISO}" data-feld="zuletzt" data-id="${esc(p.id)}">
         </label>` : ''}
-        <label class="feld">Intervall in Monaten
+        ${ablauf ? '' : `<label class="feld">Intervall in Monaten
           <input type="number" inputmode="numeric" min="1" max="240" step="1" value="${p.intervallMonate}" data-feld="intervallMonate" data-id="${esc(p.id)}">
-        </label>
+        </label>`}
         <label class="feld">Vorlauf in Wochen <small>Ohne Angabe gelb ab 30 Tagen vorher</small>
           <input type="number" inputmode="numeric" min="0" max="${D.VORLAUF_MAX_WOCHEN}" step="1" value="${p.vorlaufWochen || ''}" placeholder="z. B. 8" data-feld="vorlaufWochen" data-id="${esc(p.id)}">
         </label>
         <label class="feld">Notiz <small>Keine Namen, keine Patientendaten</small>
           <input type="text" maxlength="500" value="${esc(p.notiz)}" placeholder="z. B. Prüffirma, Raum, Gerät" data-feld="notiz" data-id="${esc(p.id)}">
         </label>
-        ${p.zuletzt ? nachtragBlock(p, heuteISO) : ''}
+        ${p.zuletzt && !ablauf ? nachtragBlock(p, heuteISO) : ''}
         ${verlaufBlock(p)}
         <div class="aktionen">
           <button class="knopf knopf--klein knopf--still" type="button" data-exemplar="${esc(p.id)}">${ICON.plus}Weiteres Exemplar</button>
@@ -264,6 +274,18 @@ function pflichtZeile(p) {
         </div>
       </div>
     </li>`;
+}
+
+// „Gültig bis“ unter „Details“, sobald ein Stichtag feststeht; ohne Datum steht das Feld in der Zeile.
+// Ältere Stände kennen nur das Ausstellungsdatum: Dann sagt der Hilfstext, dass bisher geschätzt wird.
+function gueltigFeld(p) {
+  if (!p.faellig) return '';
+  const hilfe = D.ablaufGeschaetzt(p)
+    ? `Bisher geschätzt aus dem Ausstellungsdatum ${D.formatDatum(D.parseISO(p.zuletzt))}. Bitte das Datum der Karte eintragen`
+    : 'Bei einer neuen Karte deren Datum eintragen';
+  return `<label class="feld">Gültig bis <small>${hilfe}</small>
+          <input type="date" value="${p.gueltigBis ?? ''}" min="${D.FRUEHESTES_JAHR}-01-01" data-feld="gueltigBis" data-id="${esc(p.id)}">
+        </label>`;
 }
 
 // Eine Erledigung an einem anderen Tag als heute: später als das letzte Datum zählt sie als neue
@@ -557,7 +579,7 @@ function ansichtImpressum() {
 function fokusSchluessel(el) {
   if (!el || !inhalt.contains(el)) return null;
   if (el.dataset.verlauf !== undefined) return `[data-verlauf="${CSS.escape(el.dataset.verlauf)}"][data-datum="${CSS.escape(el.dataset.datum)}"]`;
-  for (const name of ['erledigt', 'details', 'nachtragen', 'nachtrag', 'exemplar', 'umschalten', 'entfernen', 'export']) {
+  for (const name of ['erledigt', 'neuekarte', 'details', 'nachtragen', 'nachtrag', 'exemplar', 'umschalten', 'entfernen', 'export']) {
     if (el.dataset[name] !== undefined) return `[data-${name}="${CSS.escape(el.dataset[name])}"]`;
   }
   if (el.dataset.feld) return `[data-feld="${el.dataset.feld}"][data-id="${CSS.escape(el.dataset.id)}"]`;
@@ -650,6 +672,18 @@ inhalt.addEventListener('click', (e) => {
 
   if (d.nachtragen !== undefined) return nachtragen(d.nachtragen);
 
+  if (d.neuekarte !== undefined) {
+    const id = d.neuekarte;
+    aufgeklappt.add(id);
+    zeichnen();
+    // Ins Feld „Gültig bis“: unter „Details“ oder, solange noch kein Datum steht, in der Zeile.
+    const feld = inhalt.querySelector(`[data-feld="gueltigBis"][data-id="${CSS.escape(id)}"]`);
+    const r = feld?.getBoundingClientRect();
+    if (r && (r.top < 0 || r.bottom > window.innerHeight)) feld.scrollIntoView({ block: 'center' });
+    feld?.focus({ preventScroll: true });
+    return melden('Tragen Sie das Ablaufdatum der neuen Karte bei „Gültig bis“ ein.', false);
+  }
+
   if (d.einspielen !== undefined) return einspielenWahl(d.einspielen);
 
   if (d.verlauf !== undefined) {
@@ -713,7 +747,7 @@ inhalt.addEventListener('click', (e) => {
   }
 
   if (d.ics !== undefined) {
-    if (!zustand.pflichten.some((p) => p.zuletzt)) return melden('Noch kein Stichtag berechnet. Tragen Sie zuerst ein, wann eine Pflicht zuletzt erledigt wurde.', false);
+    if (!zustand.pflichten.some((p) => D.faelligAm(p))) return melden('Noch kein Stichtag berechnet. Tragen Sie zuerst ein, wann eine Pflicht zuletzt erledigt wurde.', false);
     return herunterladen('stichtag.ics', alsICS(zustand.pflichten), 'text/calendar');
   }
 
@@ -804,6 +838,25 @@ function nachFokuswechsel(fn) {
   setTimeout(fn, 0);
 }
 
+// Eingabe direkt in der Zeile: Die Zeile wandert in ihre neue Gruppe, der Fokus geht zur
+// nächsten Zeile ohne Datum, und die bleibt dabei an ihrer Stelle auf dem Bildschirm.
+function inZeileEingetragen(id, fn, text) {
+  const zeilenFelder = () => [...inhalt.querySelectorAll('[data-ort="zeile"]')];
+  const weiterId = D.nachfolger(zeilenFelder().map((f) => f.dataset.id), id);
+  const vorTop = weiterId ? zeilenFelder().find((f) => f.dataset.id === weiterId).getBoundingClientRect().top : 0;
+  aendern(fn, text, { frisch: id });
+  const weiter = weiterId && zeilenFelder().find((f) => f.dataset.id === weiterId);
+  if (weiter) {
+    window.scrollBy(0, weiter.getBoundingClientRect().top - vorTop);
+    weiter.focus({ preventScroll: true });
+  } else {
+    // Alle Daten eingetragen: Fokus zur eben bearbeiteten Zeile.
+    const zeile = document.getElementById(`p-${id}`);
+    zeile?.scrollIntoView({ block: 'center' });
+    zeile?.querySelector('[data-details]')?.focus({ preventScroll: true });
+  }
+}
+
 inhalt.addEventListener('change', (e) => {
   const el = e.target;
 
@@ -812,7 +865,7 @@ inhalt.addEventListener('change', (e) => {
     if (!k) return;
     if (el.checked) return aendern((z) => { z.pflichten.push(ausKatalog(k)); }, '');
     const betroffen = zustand.pflichten.filter((p) => p.katalogId === k.id);
-    const hatDaten = betroffen.some((p) => p.zuletzt || p.notiz);
+    const hatDaten = betroffen.some((p) => p.zuletzt || p.gueltigBis || p.notiz);
     const text = betroffen.length > 1 ? `${zahlwort(betroffen.length)} Exemplare entfernt.` : hatDaten ? 'Pflicht samt Datum entfernt.' : '';
     return aendern((z) => { z.pflichten = z.pflichten.filter((p) => p.katalogId !== k.id); }, text);
   }
@@ -821,6 +874,22 @@ inhalt.addEventListener('change', (e) => {
     const { feld, id } = el.dataset;
     const p = zustand.pflichten.find((x) => x.id === id);
     if (!p) return;
+    if (feld === 'gueltigBis') {
+      const pruefung = D.pruefeGueltigBis(el.value);
+      // Wie beim Erledigungsdatum: Zwischenstände beim Tippen nicht speichern, Leeren erst beim Verlassen.
+      if (pruefung.art === 'unfertig' || (pruefung.art === 'leer' && p.gueltigBis)) return;
+      if (pruefung.art === 'ungueltig') {
+        melden('Bitte geben Sie ein gültiges Datum ein.', false);
+        el.value = p.gueltigBis ?? '';
+        return;
+      }
+      const wert = pruefung.art === 'ok' ? pruefung.wert : null;
+      if (wert === p.gueltigBis) return;
+      const satz = D.stichtagSatz({ ...p, gueltigBis: wert });
+      const setzen = (z) => { z.pflichten.find((x) => x.id === id).gueltigBis = wert; };
+      if (el.dataset.ort === 'zeile') return inZeileEingetragen(id, setzen, `„${p.titel}“ eingetragen. ${satz}`);
+      return aendern(setzen, `Ablaufdatum gespeichert. ${satz}`, { frisch: id });
+    }
     if (feld === 'zuletzt') {
       const pruefung = D.pruefeErledigtAm(el.value);
       // Das Jahr wird noch getippt: nichts speichern, nichts neu zeichnen, sonst ginge die Eingabe verloren.
@@ -844,24 +913,8 @@ inhalt.addEventListener('change', (e) => {
           Object.assign(z.pflichten.find((x) => x.id === id), { zuletzt: neu.zuletzt, verlauf: neu.verlauf });
         }, text, { frisch: id });
       }
-      // Eingabe direkt in der Zeile: Die Zeile wandert in ihre neue Gruppe, der Fokus geht zur
-      // nächsten Zeile ohne Datum, und die bleibt dabei an ihrer Stelle auf dem Bildschirm.
-      const zeilenFelder = () => [...inhalt.querySelectorAll('[data-ort="zeile"]')];
-      const weiterId = D.nachfolger(zeilenFelder().map((f) => f.dataset.id), id);
-      const vorTop = weiterId ? zeilenFelder().find((f) => f.dataset.id === weiterId).getBoundingClientRect().top : 0;
-      aendern((z) => { z.pflichten.find((x) => x.id === id).zuletzt = wert; },
-        `„${p.titel}“ eingetragen. ${D.stichtagSatz({ ...p, zuletzt: wert })}`, { frisch: id });
-      const weiter = weiterId && zeilenFelder().find((f) => f.dataset.id === weiterId);
-      if (weiter) {
-        window.scrollBy(0, weiter.getBoundingClientRect().top - vorTop);
-        weiter.focus({ preventScroll: true });
-      } else {
-        // Alle Daten eingetragen: Fokus zur eben bearbeiteten Zeile.
-        const zeile = document.getElementById(`p-${id}`);
-        zeile?.scrollIntoView({ block: 'center' });
-        zeile?.querySelector('[data-details]')?.focus({ preventScroll: true });
-      }
-      return;
+      return inZeileEingetragen(id, (z) => { z.pflichten.find((x) => x.id === id).zuletzt = wert; },
+        `„${p.titel}“ eingetragen. ${D.stichtagSatz({ ...p, zuletzt: wert })}`);
     }
     if (feld === 'intervallMonate') {
       const n = Math.round(Number(el.value));
@@ -926,7 +979,21 @@ inhalt.addEventListener('change', (e) => {
 // stillschweigend verworfen zu werden; ein geleertes Feld entfernt das Datum (mit „Rückgängig“).
 inhalt.addEventListener('focusout', (e) => {
   const el = e.target;
-  if (el.dataset?.feld !== 'zuletzt' || !el.isConnected) return;
+  if (!el.isConnected) return;
+  if (el.dataset?.feld === 'gueltigBis') {
+    const id = el.dataset.id;
+    const p = zustand.pflichten.find((x) => x.id === id);
+    if (!p) return;
+    const art = D.pruefeGueltigBis(el.value).art;
+    if (art === 'unfertig') {
+      el.value = p.gueltigBis ?? '';
+      melden('Bitte geben Sie das Jahr vierstellig ein, etwa 2029. Das Datum wurde nicht übernommen.', false);
+    } else if (art === 'leer' && p.gueltigBis) {
+      aendern((z) => { z.pflichten.find((x) => x.id === id).gueltigBis = null; }, 'Ablaufdatum entfernt.');
+    }
+    return;
+  }
+  if (el.dataset?.feld !== 'zuletzt') return;
   const id = el.dataset.id;
   const p = zustand.pflichten.find((x) => x.id === id);
   if (!p) return;

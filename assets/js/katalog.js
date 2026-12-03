@@ -9,6 +9,9 @@
 //   oder erst mit Ablauf des Jahres beginnen lässt (siehe faelligAm in datum.js). Sonst weglassen.
 // - `geprueft`: Tag, an dem die Primärquelle zuletzt nachgelesen wurde (JJJJ-MM-TT).
 //   Nur setzen, wenn der Wortlaut wirklich gelesen wurde; sonst weglassen.
+// - `ablauf: true`: Der Stichtag ist ein festes Ablaufdatum (etwa einer Karte), das der Nutzer
+//   einträgt („gültig bis“), kein Intervall ab der letzten Erledigung. `intervallMonate` dient nur
+//   noch als Schätzung für Stände, in denen bisher das Ausstellungsdatum eingetragen ist.
 // - Keine patientenbezogenen Inhalte, keine medizinischen Empfehlungen.
 
 export const BEREICHE = [
@@ -173,16 +176,16 @@ export const KATALOG = [
 
   // Telematik und IT
   {
-    id: 'ehba', bereich: 'it', starter: true, richtwert: true,
+    id: 'ehba', bereich: 'it', starter: true, ablauf: true,
     titel: 'eHBA läuft ab', intervallMonate: 60,
     grundlage: 'Zertifikatslaufzeit der Karte',
-    hinweis: 'Ausstellungsdatum eintragen; die Laufzeit steht auf der Karte. Folgekarte früh bestellen.',
+    hinweis: 'Tragen Sie das Ablaufdatum der Karte ein („gültig bis“), etwa aus den Unterlagen Ihres Kartenanbieters. Die Folgekarte früh beantragen; mit einem Vorlauf in Wochen meldet sich Stichtag entsprechend früher.',
   },
   {
-    id: 'smcb', bereich: 'it', richtwert: true,
+    id: 'smcb', bereich: 'it', ablauf: true,
     titel: 'Praxisausweis (SMC-B) läuft ab', intervallMonate: 60,
     grundlage: 'Zertifikatslaufzeit der Karte',
-    hinweis: 'Ausstellungsdatum eintragen; die Laufzeit nennt Ihr Kartenanbieter.',
+    hinweis: 'Tragen Sie das Ablaufdatum der Karte ein („gültig bis“), etwa aus den Unterlagen Ihres Kartenanbieters. Die Folgekarte früh beantragen; mit einem Vorlauf in Wochen meldet sich Stichtag entsprechend früher.',
   },
   {
     id: 'ruecksicherung', bereich: 'it', starter: true, richtwert: true,
