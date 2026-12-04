@@ -12,7 +12,10 @@ const SCHLUESSEL = 'stichtag.v1';
 // Version 5: gueltigBis je Pflicht, das Ablaufdatum bei Katalogeinträgen mit `ablauf` (eHBA, SMC-B).
 // Ältere Pflichten bekommen null; ein dort eingetragenes Ausstellungsdatum bleibt stehen und dient
 // weiter als Schätzung, bis das Ablaufdatum eingetragen ist.
-export const VERSION = 5;
+// Version 6: ablauf je eigener Pflicht. true heißt: Stichtag ist ein fest eingetragenes Datum
+// (gueltigBis), kein Intervall ab der letzten Erledigung. Ältere Pflichten bekommen false und rechnen
+// wie bisher; bei Katalogpflichten bleibt das Feld false, dort entscheidet der Katalog.
+export const VERSION = 6;
 
 // So viele frühere Erledigungen behält Stichtag je Pflicht; die ältesten fallen heraus.
 export const VERLAUF_MAX = 30;
@@ -110,6 +113,7 @@ export function normalisieren(roh) {
     if (!titel) continue;
     gesehen.add(id);
     const katalogId = typeof p.katalogId === 'string' && katalogEintrag(p.katalogId) ? p.katalogId : null;
+    const ablauf = katalogId === null && p.ablauf === true;
     z.pflichten.push({
       id,
       katalogId,
@@ -120,7 +124,8 @@ export function normalisieren(roh) {
       vorlaufWochen: vorlauf(p.vorlaufWochen),
       verlauf: verlaufListe(p.verlauf, istISO(p.zuletzt) ? p.zuletzt : null),
       // Nur bei Pflichten mit Ablaufdatum; sonst hätte das Feld keine Wirkung.
-      gueltigBis: istAblauf({ katalogId }) && pruefeGueltigBis(p.gueltigBis).art === 'ok' ? p.gueltigBis : null,
+      gueltigBis: istAblauf({ katalogId, ablauf }) && pruefeGueltigBis(p.gueltigBis).art === 'ok' ? p.gueltigBis : null,
+      ablauf,
     });
   }
   return z;
@@ -168,6 +173,7 @@ export function ausKatalog(eintrag) {
     vorlaufWochen: 0,
     verlauf: [],
     gueltigBis: null,
+    ablauf: false,
   };
 }
 
@@ -198,10 +204,13 @@ export function weiteresExemplar(pflichten, quelleId) {
     vorlaufWochen: vorlauf(quelle.vorlaufWochen),
     verlauf: [],
     gueltigBis: null,
+    ablauf: quelle.ablauf === true,
   };
 }
 
-export function eigenePflicht(titel, intervallMonate) {
+// Eigene Pflicht. Mit { ablauf: true } hat sie ein festes Datum statt eines Intervalls, etwa ein
+// Vertragsende; das Intervall bleibt dann gespeichert, wirkt aber nicht.
+export function eigenePflicht(titel, intervallMonate, { ablauf = false } = {}) {
   return {
     id: `eigen-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
     katalogId: null,
@@ -212,5 +221,6 @@ export function eigenePflicht(titel, intervallMonate) {
     vorlaufWochen: 0,
     verlauf: [],
     gueltigBis: null,
+    ablauf: ablauf === true,
   };
 }

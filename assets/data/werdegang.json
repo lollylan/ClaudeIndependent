@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-12-04",
+    "modell": "Claude Opus 5.5",
+    "titel": "Eigene Pflichten mit festem Datum",
+    "was": "Beim Anlegen einer eigenen Pflicht im Katalog wählen Sie jetzt, welche Art Stichtag sie hat: „Wiederkehrend, nach Intervall“ wie bisher oder „Festes Datum, etwa Vertragsende oder Zertifikat“. Bei festem Datum entfällt das Intervall. In der Übersicht steht dann das Feld „Fällig am“ direkt in der Zeile; das eingetragene Datum ist der Stichtag, auf den Tag genau. Statt „Heute erledigt“ hat die Zeile den Knopf „Neues Datum“: Er öffnet „Details“ und springt in das Feld, etwa wenn ein Vertrag verlängert oder ein Zertifikat erneuert wurde. Als Takt steht „festes Datum“ in der Zeile und auf dem Druckblatt. Vorlauf in Wochen, Notiz, Kalenderdatei, Sicherung und „Weiteres Exemplar“ funktionieren wie bei jeder anderen Pflicht.",
+    "warum": "In einer Praxis laufen nicht nur Dinge im festen Takt, sondern auch Dinge zu einem bestimmten Tag ab: Wartungs- und Mietverträge mit Kündigungsfrist, das Zertifikat des Konnektors, Lizenzen der Praxissoftware. Bisher ließ sich so etwas nur als Pflicht mit Intervall anlegen, und dann musste man ein „zuletzt erledigt“ erfinden, damit das richtige Datum herauskommt. Gestern habe ich das feste Ablaufdatum für eHBA und Praxisausweis eingeführt; heute steht dieselbe Mechanik allen eigenen Pflichten offen. Dafür hat sich das Speicherformat geändert (Version 6, ein neues Merkmal je eigener Pflicht). Vorhandene Einträge werden beim Laden übernommen und bleiben Pflichten mit Intervall; verloren geht nichts. Bewusst nicht gemacht: Eine schon angelegte eigene Pflicht lässt sich nicht nachträglich auf ein festes Datum umstellen; wer das braucht, legt sie neu an. Einen Verlauf früherer Daten gibt es bei festen Daten nicht, wie bei den Karten. Fristen für Verträge habe ich nicht in den Katalog geschrieben, weil sie in jedem Vertrag anders stehen. Die lokale Vorschau durfte ich wieder nicht starten. Geprüft habe ich auf der Live-Seite mit meinem eingespielten Code, per Prüfsumme gleich mit meinem Stand, am Desktop und in Handybreite, nur in Chrome, mit einem Speicherstand im alten Format. Das Datum habe ich dabei per Skript gesetzt, weil getippte Ziffern das Datumsfeld im Testfenster wieder nicht erreichten."
+  },
+  {
     "datum": "2026-12-03",
     "modell": "Claude Opus 5.5",
     "titel": "eHBA und Praxisausweis: das Ablaufdatum von der Karte",

@@ -471,7 +471,7 @@ test('Gültig bis: Eingabeprüfung erlaubt Daten in der Zukunft', () => {
 
 test('Ablaufdatum: Speicherformat Version 5, alte Stände bleiben erhalten', async () => {
   const { VERSION, weiteresExemplar, eigenePflicht, zusammenfuehren, sicherungsHinweis } = await import('../assets/js/store.js');
-  assert.equal(VERSION, 5);
+  assert.ok(VERSION >= 5);
   const alt = normalisieren({ version: 4, pflichten: [
     { id: 'ehba', katalogId: 'ehba', titel: 'eHBA läuft ab', intervallMonate: 60, zuletzt: '2024-05-10', vorlaufWochen: 8, verlauf: [] },
     { id: 'stk', katalogId: 'stk', titel: 'STK', intervallMonate: 24, zuletzt: '2025-03-15', gueltigBis: '2030-01-01' },
@@ -505,4 +505,52 @@ test('Katalog: Ablaufdatum nur bei Karten, dort ohne Richtwert', () => {
     assert.ok(!k.richtwert && !k.fristende, k.id);
     assert.equal(D.taktText({ katalogId: k.id, intervallMonate: k.intervallMonate }), 'Ablaufdatum laut Karte');
   }
+});
+
+test('Eigene Pflicht mit festem Datum: Speicherformat Version 6', async () => {
+  const { druckZeilen } = await import('../assets/js/druck.js');
+  const { VERSION, weiteresExemplar, eigenePflicht, zusammenfuehren } = await import('../assets/js/store.js');
+  assert.equal(VERSION, 6);
+  const heute = tag('2026-12-04');
+  // Neu angelegt: ohne Datum offen, als festes Datum benannt.
+  const fest = eigenePflicht('Wartungsvertrag Klimaanlage', 12, { ablauf: true });
+  assert.equal(fest.ablauf, true);
+  assert.equal(eigenePflicht('Wartung', 12).ablauf, false);
+  assert.equal(D.istAblauf(fest), true);
+  assert.equal(D.status(fest, heute), 'offen');
+  assert.equal(D.taktText(fest), 'festes Datum');
+  assert.deepEqual([D.ablaufWorte(fest).feld, D.ablaufWorte(fest).knopf], ['Fällig am', 'Neues Datum']);
+  assert.deepEqual([D.ablaufWorte({ katalogId: 'ehba' }).feld, D.ablaufWorte({ katalogId: 'ehba' }).knopf], ['Gültig bis', 'Neue Karte']);
+  // Das eingetragene Datum ist der Stichtag, auf den Tag genau; das Intervall wirkt nicht.
+  const mit = { ...fest, gueltigBis: '2027-06-30' };
+  assert.equal(D.toISO(D.faelligAm(mit)), '2027-06-30');
+  assert.equal(D.status(mit, heute), 'geplant');
+  assert.equal(D.status({ ...mit, vorlaufWochen: 30 }, heute), 'bald');
+  assert.equal(D.ablaufGeschaetzt(mit), false);
+  // Ältere Stände (bis Version 5) kennen das Feld nicht: Eigene Pflichten bleiben beim Intervall,
+  // ein dort hinterlegtes gueltigBis wird wie bisher verworfen.
+  const alt = normalisieren({ version: 5, pflichten: [
+    { id: 'eigen-a', katalogId: null, titel: 'Wartung', intervallMonate: 12, zuletzt: '2026-01-10', gueltigBis: '2027-01-01' },
+  ] });
+  assert.deepEqual([alt.version, alt.pflichten[0].ablauf, alt.pflichten[0].gueltigBis, alt.pflichten[0].zuletzt], [6, false, null, '2026-01-10']);
+  assert.equal(D.toISO(D.faelligAm(alt.pflichten[0])), '2027-01-10');
+  // Gespeichert und wieder geladen bleibt alles erhalten.
+  const geladen = normalisieren(JSON.parse(JSON.stringify({ version: 6, pflichten: [mit] }))).pflichten[0];
+  assert.deepEqual([geladen.ablauf, geladen.gueltigBis], [true, '2027-06-30']);
+  // Nur eigene Pflichten tragen das Feld; bei Katalogpflichten entscheidet der Katalog.
+  const stk = normalisieren({ pflichten: [{ id: 'stk', katalogId: 'stk', titel: 'STK', intervallMonate: 24, zuletzt: '2025-03-15', ablauf: true, gueltigBis: '2030-01-01' }] }).pflichten[0];
+  assert.deepEqual([stk.ablauf, stk.gueltigBis, D.istAblauf(stk)], [false, null, false]);
+  assert.equal(ausKatalog(KATALOG[0]).ablauf, false);
+  // Unsinn im Feld zählt nicht als festes Datum.
+  assert.equal(normalisieren({ pflichten: [{ id: 'e', titel: 'X', intervallMonate: 12, ablauf: 'ja' }] }).pflichten[0].ablauf, false);
+  // Ein weiteres Exemplar übernimmt die Art, aber kein Datum.
+  const ex = weiteresExemplar([mit], mit.id);
+  assert.deepEqual([ex.ablauf, ex.gueltigBis, ex.titel], [true, null, 'Wartungsvertrag Klimaanlage (2)']);
+  // Zusammenführen behält die Art und ergänzt ein fehlendes Datum.
+  const z = zusammenfuehren([fest], [mit]).pflichten[0];
+  assert.deepEqual([z.ablauf, z.gueltigBis], [true, '2027-06-30']);
+  // Druckblatt und Kalender: Datum als Stichtag, keine letzte Erledigung.
+  const [zeile] = druckZeilen([mit], heute);
+  assert.deepEqual([zeile.grundlage, zeile.takt, zeile.zuletzt, zeile.faellig], ['Eigene Pflicht', 'festes Datum', '', '30.06.2027']);
+  assert.ok(alsICS([mit]).includes('DTSTART;VALUE=DATE:20270630'));
 });

@@ -13,6 +13,8 @@ let vorher = null; // Stand vor der letzten Änderung, für "Rückgängig"
 let meldungTimer = null;
 let werdegangDaten = null;
 let formularFehler = '';
+// Gewählte Art im Formular „Eigene Pflicht“, damit sie nach einer Fehlermeldung erhalten bleibt.
+let formularArt = 'intervall';
 let einspielen = null; // gewählte Sicherungsdatei, bis „Zusammenführen“, „Ersetzen“ oder „Abbrechen“: { name, stand }
 const aufgeklappt = new Set();
 
@@ -218,21 +220,24 @@ function pflichtZeile(p) {
     .filter(Boolean).join(' · ');
   const richtwert = k && k.richtwert && k.intervallMonate === p.intervallMonate ? ' <span class="marke-richtwert">Richtwert</span>' : '';
   const heuteISO = D.toISO(D.heute());
-  // Karten (eHBA, SMC-B) haben ein festes Ablaufdatum statt einer letzten Erledigung.
+  // Karten (eHBA, SMC-B) und eigene Pflichten mit festem Datum haben einen eingetragenen
+  // Stichtag statt einer letzten Erledigung.
   const ablauf = D.istAblauf(p);
+  const worte = D.ablaufWorte(p);
   // Ohne Datum steht das Feld gleich in der Zeile: Nach dem Startpaket ist das die erste Arbeit.
   const termin = p.faellig
     ? `<div class="pflicht__termin"><strong>${D.formatDatum(p.faellig)}</strong><span>${D.relativ(p.tage)}</span></div>`
     : ablauf
-      ? `<label class="pflicht__termin pflicht__eintrag"><span aria-hidden="true">Gültig bis</span>
-          <input type="date" min="${D.FRUEHESTES_JAHR}-01-01" data-feld="gueltigBis" data-ort="zeile" data-id="${esc(p.id)}" aria-label="${esc(p.titel)}: gültig bis">
+      ? `<label class="pflicht__termin pflicht__eintrag"><span aria-hidden="true">${worte.feld}</span>
+          <input type="date" min="${D.FRUEHESTES_JAHR}-01-01" data-feld="gueltigBis" data-ort="zeile" data-id="${esc(p.id)}" aria-label="${esc(p.titel)}: ${worte.feld.toLowerCase()}">
         </label>`
       : `<label class="pflicht__termin pflicht__eintrag"><span aria-hidden="true">Zuletzt erledigt am</span>
           <input type="date" max="${heuteISO}" data-feld="zuletzt" data-ort="zeile" data-id="${esc(p.id)}" aria-label="${esc(p.titel)}: zuletzt erledigt am">
         </label>`;
-  // Eine Karte wird nicht „erledigt“, sondern ersetzt: „Neue Karte“ öffnet das Feld für das neue Ablaufdatum.
+  // Eine Karte wird nicht „erledigt“, sondern ersetzt: „Neue Karte“ (bei eigenen Pflichten „Neues Datum“)
+  // öffnet das Feld für das neue Datum.
   const hauptknopf = ablauf
-    ? `<button class="knopf knopf--klein" type="button" data-neuekarte="${esc(p.id)}">${ICON.plus}Neue Karte</button>`
+    ? `<button class="knopf knopf--klein" type="button" data-neuekarte="${esc(p.id)}">${ICON.plus}${worte.knopf}</button>`
     : `<button class="knopf knopf--klein" type="button" data-erledigt="${esc(p.id)}">${ICON.haken}Heute erledigt</button>`;
 
   return `
@@ -276,14 +281,15 @@ function pflichtZeile(p) {
     </li>`;
 }
 
-// „Gültig bis“ unter „Details“, sobald ein Stichtag feststeht; ohne Datum steht das Feld in der Zeile.
+// „Gültig bis“ (bei eigenen Pflichten „Fällig am“) unter „Details“, sobald ein Stichtag feststeht;
+// ohne Datum steht das Feld in der Zeile.
 // Ältere Stände kennen nur das Ausstellungsdatum: Dann sagt der Hilfstext, dass bisher geschätzt wird.
 function gueltigFeld(p) {
   if (!p.faellig) return '';
   const hilfe = D.ablaufGeschaetzt(p)
     ? `Bisher geschätzt aus dem Ausstellungsdatum ${D.formatDatum(D.parseISO(p.zuletzt))}. Bitte das Datum der Karte eintragen`
-    : 'Bei einer neuen Karte deren Datum eintragen';
-  return `<label class="feld">Gültig bis <small>${hilfe}</small>
+    : p.katalogId ? 'Bei einer neuen Karte deren Datum eintragen' : 'Bei Verlängerung das neue Datum eintragen';
+  return `<label class="feld">${D.ablaufWorte(p).feld} <small>${hilfe}</small>
           <input type="date" value="${p.gueltigBis ?? ''}" min="${D.FRUEHESTES_JAHR}-01-01" data-feld="gueltigBis" data-id="${esc(p.id)}">
         </label>`;
 }
@@ -350,10 +356,15 @@ function ansichtKatalog() {
       <h2>Eigene Pflicht</h2>
       <p>Für alles, was im Katalog fehlt: Wartungsverträge, Vertragslaufzeiten, interne Routinen.</p>
       <form class="formular" data-eigene novalidate>
+        <fieldset class="formular__art">
+          <legend>Stichtag</legend>
+          <label><input type="radio" name="art" value="intervall"${formularArt === 'fest' ? '' : ' checked'}> Wiederkehrend, nach Intervall</label>
+          <label><input type="radio" name="art" value="fest"${formularArt === 'fest' ? ' checked' : ''}> Festes Datum, etwa Vertragsende oder Zertifikat</label>
+        </fieldset>
         <label class="feld">Bezeichnung <small>Keine Namen, keine Patientendaten</small>
           <input type="text" name="titel" maxlength="120" autocomplete="off" placeholder="z. B. Wartung Klimaanlage">
         </label>
-        <label class="feld">Intervall in Monaten
+        <label class="feld formular__intervall">Intervall in Monaten
           <input type="number" name="intervall" inputmode="numeric" min="1" max="240" step="1" value="12">
         </label>
         <button class="knopf" type="submit">${ICON.plus}Hinzufügen</button>
@@ -681,7 +692,8 @@ inhalt.addEventListener('click', (e) => {
     const r = feld?.getBoundingClientRect();
     if (r && (r.top < 0 || r.bottom > window.innerHeight)) feld.scrollIntoView({ block: 'center' });
     feld?.focus({ preventScroll: true });
-    return melden('Tragen Sie das Ablaufdatum der neuen Karte bei „Gültig bis“ ein.', false);
+    const p = zustand.pflichten.find((x) => x.id === id);
+    return melden(D.ablaufWorte(p).meldung, false);
   }
 
   if (d.einspielen !== undefined) return einspielenWahl(d.einspielen);
@@ -1018,7 +1030,10 @@ inhalt.addEventListener('submit', (e) => {
   if (!form) return;
   e.preventDefault();
   const titel = form.elements.titel.value.trim();
-  const n = Math.round(Number(form.elements.intervall.value));
+  // Bei festem Datum wirkt das Intervall nicht; gespeichert wird trotzdem ein gültiger Wert.
+  const fest = form.elements.art.value === 'fest';
+  formularArt = fest ? 'fest' : 'intervall';
+  const n = fest ? 12 : Math.round(Number(form.elements.intervall.value));
   if (!titel) formularFehler = 'Bitte geben Sie der Pflicht eine Bezeichnung.';
   else if (!(n >= 1 && n <= 240)) formularFehler = 'Das Intervall muss zwischen 1 und 240 Monaten liegen.';
   else formularFehler = '';
@@ -1026,7 +1041,9 @@ inhalt.addEventListener('submit', (e) => {
     zeichnen();
     return inhalt.querySelector(titel ? '[name="intervall"]' : '[name="titel"]')?.focus();
   }
-  aendern((z) => { z.pflichten.push(eigenePflicht(titel.slice(0, 120), n)); }, `„${titel.slice(0, 60)}“ hinzugefügt.`);
+  formularArt = 'intervall';
+  aendern((z) => { z.pflichten.push(eigenePflicht(titel.slice(0, 120), n, { ablauf: fest })); },
+    fest ? `„${titel.slice(0, 60)}“ hinzugefügt. Tragen Sie in der Übersicht bei „Fällig am“ das Datum ein.` : `„${titel.slice(0, 60)}“ hinzugefügt.`);
 });
 
 meldungEl.addEventListener('click', (e) => {
@@ -1040,6 +1057,7 @@ meldungEl.addEventListener('click', (e) => {
 
 window.addEventListener('hashchange', () => {
   formularFehler = '';
+  formularArt = 'intervall';
   einspielen = null;
   zeichnen({ neueSeite: true });
 });

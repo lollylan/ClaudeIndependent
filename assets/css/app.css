@@ -540,6 +540,22 @@ input:hover { border-color: var(--tinte); }
   border: 1px solid var(--linie);
   border-radius: var(--radius);
 }
+/* Wahl zwischen Intervall und festem Datum; bei festem Datum entfällt das Intervallfeld. */
+.formular__art {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--raum-1) var(--raum-5);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 0.9375rem;
+}
+.formular__art legend { padding: 0; margin-bottom: var(--raum-1); font-weight: 500; }
+.formular__art label { display: inline-flex; align-items: center; gap: var(--raum-2); min-height: 2.75rem; cursor: pointer; }
+.formular__art input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--tinte); }
+.formular:has([name="art"][value="fest"]:checked) { grid-template-columns: minmax(0, 1fr) auto; }
+.formular:has([name="art"][value="fest"]:checked) .formular__intervall { display: none; }
 .formular__fehler { grid-column: 1 / -1; color: var(--rot-text); font-weight: 500; }
 
 /* Werdegang */
@@ -752,7 +768,7 @@ address.text { display: block; }
 
   .pflicht__kopf { grid-template-columns: auto minmax(0, 1fr); gap: var(--raum-3); }
   .pflicht__termin { grid-column: 2; }
-  .pflicht__details, .formular { grid-template-columns: minmax(0, 1fr); }
+  .pflicht__details, .formular, .formular:has([name="art"][value="fest"]:checked) { grid-template-columns: minmax(0, 1fr); }
   .eintrag { grid-template-columns: auto minmax(0, 1fr); }
   .eintrag__takt { grid-column: 2; justify-items: start; text-align: left; display: flex; flex-wrap: wrap; gap: var(--raum-2); }
   .werdegang li { grid-template-columns: minmax(0, 1fr); gap: var(--raum-1); }

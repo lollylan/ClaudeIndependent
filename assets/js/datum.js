@@ -79,9 +79,23 @@ export function pruefeGueltigBis(wert) {
 // Pflichten mit festem Ablaufdatum (Katalogfeld `ablauf`, etwa eHBA und SMC-B): Der Stichtag ist
 // das eingetragene „gültig bis“. Fehlt es, aber ein älterer Stand kennt noch das Ausstellungsdatum
 // (`zuletzt`), schätzt Stichtag wie bisher mit dem Intervall; taktText sagt dann „geschätzt“.
+// Eigene Pflichten (ohne katalogId) können seit Speicherformat 6 ebenfalls ein festes Datum haben
+// (Feld `ablauf: true` an der Pflicht), etwa ein Vertragsende oder den Ablauf eines Zertifikats.
 export function istAblauf(pflicht) {
-  const k = pflicht && pflicht.katalogId ? katalogEintrag(pflicht.katalogId) : null;
+  if (!pflicht) return false;
+  if (!pflicht.katalogId) return pflicht.ablauf === true;
+  const k = katalogEintrag(pflicht.katalogId);
   return Boolean(k && k.ablauf);
+}
+
+// Beschriftungen für Pflichten mit festem Datum: Bei Karten aus dem Katalog geht es um das
+// Ablaufdatum der Karte, bei eigenen Pflichten um irgendein festes Datum (Vertragsende,
+// Kündigungsfrist, Zertifikat). Ergebnis: { feld, knopf, takt, meldung }.
+export function ablaufWorte(pflicht) {
+  if (pflicht && pflicht.katalogId) {
+    return { feld: 'Gültig bis', knopf: 'Neue Karte', takt: 'Ablaufdatum laut Karte', meldung: 'Tragen Sie das Ablaufdatum der neuen Karte bei „Gültig bis“ ein.' };
+  }
+  return { feld: 'Fällig am', knopf: 'Neues Datum', takt: 'festes Datum', meldung: 'Tragen Sie das nächste Datum bei „Fällig am“ ein.' };
 }
 
 export function ablaufGeschaetzt(pflicht) {
@@ -182,7 +196,7 @@ export function intervallText(monate) {
 
 // Takt mit Fristende, etwa „alle 2 Jahre, ab Jahresende“.
 export function taktText(pflicht) {
-  if (istAblauf(pflicht)) return ablaufGeschaetzt(pflicht) ? `${intervallText(pflicht.intervallMonate)} ab Ausstellung, geschätzt` : 'Ablaufdatum laut Karte';
+  if (istAblauf(pflicht)) return ablaufGeschaetzt(pflicht) ? `${intervallText(pflicht.intervallMonate)} ab Ausstellung, geschätzt` : ablaufWorte(pflicht).takt;
   const regel = fristende(pflicht);
   const zusatz = regel === 'monat' ? ', zum Monatsende' : regel === 'jahr' ? ', ab Jahresende' : '';
   return intervallText(pflicht.intervallMonate) + zusatz;
