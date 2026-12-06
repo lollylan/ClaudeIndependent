@@ -73,6 +73,22 @@ test('Katalog folgt der MPBetreibV von 2025 und der ASR A2.2', () => {
   assert.ok(k('brandschutzhelfer').richtwert);
 });
 
+test('Katalog: am 06.12.2026 nachgelesene Fundstellen', () => {
+  const k = (id) => KATALOG.find((x) => x.id === id);
+  // DGUV Vorschrift 1 nennt feste Intervalle: jährliche Unterweisung, Ersthelfer alle zwei Jahre.
+  assert.match(k('arbeitsschutz-unterweisung').grundlage, /DGUV Vorschrift 1 § 4 Abs\. 1/);
+  assert.ok(!k('arbeitsschutz-unterweisung').richtwert);
+  assert.match(k('ersthelfer').grundlage, /§ 26 Abs\. 3/);
+  assert.equal(k('ersthelfer').intervallMonate, 24);
+  // Ohne festes Intervall in der Quelle bleibt es ein Richtwert.
+  for (const id of ['gefaehrdungsbeurteilung', 'notfalltraining', 'arbmed-vorsorge', 'dguv-v3', 'notfallausruestung', 'qm-selbstbewertung', 'ruecksicherung', 'hygieneplan']) {
+    assert.ok(k(id).richtwert, `${id} sollte Richtwert sein`);
+  }
+  // Die TRBA 250 war nicht abrufbar: Der Hygieneplan trägt deshalb kein Prüfdatum.
+  assert.equal(k('hygieneplan').geprueft, undefined);
+  assert.match(k('hygieneplan').grundlage, /IfSG § 23 Abs\. 5/);
+});
+
 test('normalisieren verwirft Unbrauchbares und behält Gültiges', () => {
   const z = normalisieren({
     pflichten: [

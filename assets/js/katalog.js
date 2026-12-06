@@ -28,8 +28,9 @@ export const KATALOG = [
   {
     id: 'arbeitsschutz-unterweisung', bereich: 'team', starter: true,
     titel: 'Arbeitsschutz-Unterweisung des Teams', intervallMonate: 12,
-    grundlage: 'ArbSchG § 12, DGUV Vorschrift 1 § 4',
-    hinweis: 'Mindestens einmal jährlich, mit Dokumentation.',
+    grundlage: 'ArbSchG § 12, DGUV Vorschrift 1 § 4 Abs. 1',
+    hinweis: 'Bei der Einstellung, bei Veränderungen im Aufgabenbereich und bei neuen Arbeitsmitteln vor Aufnahme der Tätigkeit (ArbSchG § 12). Danach erforderlichenfalls wiederholen, laut DGUV Vorschrift 1 mindestens einmal jährlich; die Unterweisung ist zu dokumentieren.',
+    geprueft: '2026-12-06',
   },
   {
     id: 'biostoff-unterweisung', bereich: 'team', starter: true,
@@ -48,8 +49,9 @@ export const KATALOG = [
   {
     id: 'gefaehrdungsbeurteilung', bereich: 'team', starter: true, richtwert: true,
     titel: 'Gefährdungsbeurteilung überprüfen', intervallMonate: 12,
-    grundlage: 'ArbSchG § 5',
-    hinweis: 'Keine feste Frist; regelmäßig und bei jeder Änderung der Arbeitsbedingungen.',
+    grundlage: 'ArbSchG §§ 3, 5, 6',
+    hinweis: 'Das Gesetz nennt keine Frist. Die Maßnahmen sind auf ihre Wirksamkeit zu überprüfen und sich ändernden Gegebenheiten anzupassen (§ 3); Ergebnis der Beurteilung und der Überprüfung gehören in die Unterlagen (§ 6). Jährlich ist ein Richtwert, dazu bei jeder Änderung der Arbeitsbedingungen.',
+    geprueft: '2026-12-06',
   },
   {
     id: 'brandschutz-unterweisung', bereich: 'team',
@@ -68,20 +70,23 @@ export const KATALOG = [
   {
     id: 'ersthelfer', bereich: 'team',
     titel: 'Fortbildung der betrieblichen Ersthelfer', intervallMonate: 24,
-    grundlage: 'DGUV Vorschrift 1 § 26',
-    hinweis: 'In der Regel alle zwei Jahre.',
+    grundlage: 'DGUV Vorschrift 1 § 26 Abs. 3',
+    hinweis: 'Ersthelfer sind in der Regel alle zwei Jahre fortzubilden; Nachweise lassen Sie sich vorlegen. Bei 2 bis 20 anwesenden Versicherten ist mindestens ein Ersthelfer nötig (§ 26 Abs. 1). Wer eine abgeschlossene Ausbildung in einem Gesundheitsberuf hat, gilt als fortgebildet, wenn er regelmäßig an vergleichbaren Fortbildungen teilnimmt oder beruflich regelmäßig Erste Hilfe leistet.',
+    geprueft: '2026-12-06',
   },
   {
     id: 'notfalltraining', bereich: 'team', starter: true, richtwert: true,
     titel: 'Notfalltraining im Team', intervallMonate: 12,
-    grundlage: 'QM-Richtlinie des G-BA (Notfallmanagement)',
-    hinweis: 'Die Richtlinie verlangt regelmäßiges Training, nennt aber kein Intervall.',
+    grundlage: 'QM-Richtlinie des G-BA, Teil A § 4 Abs. 2 (Notfallmanagement)',
+    hinweis: 'Die Notfallkompetenz wird durch regelmäßiges Notfalltraining aktualisiert, und das Team ist im Erkennen von und Handeln bei Notfällen geschult. Ein Intervall nennt die Richtlinie nicht.',
+    geprueft: '2026-12-06',
   },
   {
     id: 'arbmed-vorsorge', bereich: 'team', richtwert: true,
     titel: 'Arbeitsmedizinische Vorsorge anbieten', intervallMonate: 36,
-    grundlage: 'ArbMedVV',
-    hinweis: 'Die Fristen legt die Betriebsärztin oder der Betriebsarzt fest.',
+    grundlage: 'ArbMedVV §§ 4, 5 mit Anhang',
+    hinweis: 'Pflichtvorsorge veranlassen und Angebotsvorsorge anbieten, jeweils vor Aufnahme der Tätigkeit und danach in regelmäßigen Abständen; welche Vorsorge gilt, steht im Anhang. Feste Abstände nennt die Verordnung selbst nicht; stimmen Sie sie mit Ihrer Betriebsärztin oder Ihrem Betriebsarzt ab. Wer ein Angebot ausschlägt, bekommt es trotzdem weiter angeboten.',
+    geprueft: '2026-12-06',
   },
 
   // Geräte und Technik
@@ -109,8 +114,9 @@ export const KATALOG = [
   {
     id: 'dguv-v3', bereich: 'geraete', starter: true, richtwert: true,
     titel: 'Prüfung elektrischer Geräte', intervallMonate: 24,
-    grundlage: 'DGUV Vorschrift 3',
-    hinweis: 'Frist nach Gefährdungsbeurteilung; für ortsveränderliche Geräte in Büroumgebung häufig 24 Monate.',
+    grundlage: 'DGUV Vorschrift 3 § 5',
+    hinweis: 'Vor der ersten Inbetriebnahme und danach in bestimmten Zeitabständen, so bemessen, dass Mängel rechtzeitig auffallen. Die Durchführungsanweisungen nennen für ortsveränderliche Geräte einen Richtwert von 6 Monaten, der sich bei geringer Fehlerquote verlängern lässt, in Büros oder unter ähnlichen Bedingungen bis höchstens zwei Jahre. Die Frist legt die Elektrofachkraft fest.',
+    geprueft: '2026-12-06',
   },
   {
     id: 'feuerloescher', bereich: 'geraete', starter: true,
@@ -124,8 +130,8 @@ export const KATALOG = [
   {
     id: 'hygieneplan', bereich: 'hygiene', starter: true, richtwert: true,
     titel: 'Hygieneplan überprüfen und aktualisieren', intervallMonate: 12,
-    grundlage: 'IfSG § 23, TRBA 250',
-    hinweis: 'Jährliche Durchsicht ist gängige Praxis; zusätzlich bei jeder Änderung der Abläufe.',
+    grundlage: 'IfSG § 23 Abs. 5, Hygieneverordnung Ihres Landes, TRBA 250',
+    hinweis: 'IfSG § 23 Abs. 5 verlangt Hygienepläne ausdrücklich etwa von Einrichtungen für ambulantes Operieren; für Arztpraxen, in denen invasive Eingriffe vorgenommen werden, können die Länder sie per Verordnung vorschreiben. Ein Intervall für die Durchsicht nennt das Gesetz nicht; jährlich ist gängige Praxis, zusätzlich bei jeder Änderung der Abläufe.',
   },
   {
     id: 'aufbereitung-validierung', bereich: 'hygiene', richtwert: true,
@@ -137,8 +143,9 @@ export const KATALOG = [
   {
     id: 'notfallausruestung', bereich: 'hygiene', starter: true, richtwert: true,
     titel: 'Notfallausrüstung und Verfalldaten prüfen', intervallMonate: 3,
-    grundlage: 'QM-Richtlinie des G-BA (Notfallmanagement)',
-    hinweis: 'Intervall selbst festlegen; vierteljährlich ist verbreitet.',
+    grundlage: 'QM-Richtlinie des G-BA, Teil A § 4 Abs. 2 und Anlage 1',
+    hinweis: 'Die Richtlinie verlangt eine dem Patienten- und Leistungsspektrum entsprechende Notfallausstattung; die Befragung in Anlage 1 fragt nach Vollständigkeit und Aktualität, etwa der Verfalldaten. Ein Intervall nennt sie nicht; vierteljährlich ist verbreitet.',
+    geprueft: '2026-12-06',
   },
   {
     id: 'btm-bestand', bereich: 'hygiene', fristende: 'kalendermonat',
@@ -159,8 +166,9 @@ export const KATALOG = [
   {
     id: 'qm-selbstbewertung', bereich: 'orga', starter: true, richtwert: true,
     titel: 'QM-Selbstbewertung und Zielplanung', intervallMonate: 12,
-    grundlage: 'QM-Richtlinie des G-BA',
-    hinweis: 'Regelmäßig verlangt, ohne festes Intervall; jährlich ist üblich.',
+    grundlage: 'QM-Richtlinie des G-BA, Teil A §§ 4, 5',
+    hinweis: 'Umsetzung und Weiterentwicklung des QM sind im Sinne einer Selbstbewertung regelmäßig zu überprüfen, das Ergebnis für interne Zwecke zu dokumentieren (§ 5); Qualitätsziele werden regelmäßig ausgewertet (§ 4). Ein festes Intervall nennt die Richtlinie nicht; jährlich ist üblich.',
+    geprueft: '2026-12-06',
   },
   {
     id: 'datenschutz-schulung', bereich: 'orga', starter: true, richtwert: true,
@@ -191,8 +199,9 @@ export const KATALOG = [
   {
     id: 'ruecksicherung', bereich: 'it', starter: true, richtwert: true,
     titel: 'Datensicherung: Rücksicherung testen', intervallMonate: 3,
-    grundlage: 'IT-Sicherheitsrichtlinie der KBV',
-    hinweis: 'Eine Sicherung zählt erst, wenn die Wiederherstellung geklappt hat.',
+    grundlage: 'IT-Sicherheitsrichtlinie der KBV, Anlage 1 Nr. 21 und 25',
+    hinweis: 'Die Richtlinie verlangt, alle relevanten Daten regelmäßig zu sichern und die Intervalle festzulegen (Nr. 21), und empfiehlt zu testen, ob die gesicherten Daten vollständig und funktionsfähig zurückgespielt werden können (Nr. 25). Ein Intervall für den Test nennt sie nicht. Eine Sicherung zählt erst, wenn die Wiederherstellung geklappt hat.',
+    geprueft: '2026-12-06',
   },
 ];
 
