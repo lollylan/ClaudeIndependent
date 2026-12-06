@@ -420,7 +420,7 @@ test('Fristende laut MPBetreibV: STK bis Monatsende, MTK ab Jahresende', async (
   assert.equal(z.faellig, '31.12.2027');
   assert.equal(z.takt, 'alle 2 Jahre, ab Jahresende');
   // Nur bekannte Regeln zählen.
-  for (const k of KATALOG) assert.ok(k.fristende === undefined || ['monat', 'jahr'].includes(k.fristende), `fristende bei ${k.id}`);
+  for (const k of KATALOG) assert.ok(k.fristende === undefined || D.FRISTENDEN.includes(k.fristende), `fristende bei ${k.id}`);
 });
 
 test('Karten mit Ablaufdatum: Stichtag ist „gültig bis“, ältere Stände schätzen weiter', async () => {
@@ -553,4 +553,59 @@ test('Eigene Pflicht mit festem Datum: Speicherformat Version 6', async () => {
   const [zeile] = druckZeilen([mit], heute);
   assert.deepEqual([zeile.grundlage, zeile.takt, zeile.zuletzt, zeile.faellig], ['Eigene Pflicht', 'festes Datum', '', '30.06.2027']);
   assert.ok(alsICS([mit]).includes('DTSTART;VALUE=DATE:20270630'));
+});
+
+test('BtM-Bestand: Stichtag am Ende jedes Kalendermonats (BtMVV § 13 Abs. 2)', async () => {
+  const { druckZeilen } = await import('../assets/js/druck.js');
+  const btm = (zuletzt, intervallMonate = 1) => ({ id: 'btm-bestand', katalogId: 'btm-bestand', titel: 'BtM', zuletzt, intervallMonate, vorlaufWochen: 0, verlauf: [] });
+  const f = (zuletzt, n) => D.toISO(D.faelligAm(btm(zuletzt, n)));
+  // Geprüft am Monatsende oder in den letzten Tagen davor: nächstes Monatsende.
+  assert.equal(f('2026-11-30'), '2026-12-31');
+  assert.equal(f('2026-11-27'), '2026-12-31');
+  // Am Anfang des Folgemonats nachgeholt: zählt für den Vormonat, nicht für den laufenden.
+  assert.equal(f('2026-12-02'), '2026-12-31');
+  assert.equal(f('2026-12-15'), '2026-12-31');
+  assert.equal(f('2026-12-16'), '2027-01-31');
+  // Über den Jahreswechsel und in den Februar.
+  assert.equal(f('2026-12-31'), '2027-01-31');
+  assert.equal(f('2027-01-05'), '2027-01-31');
+  assert.equal(f('2027-01-31'), '2027-02-28');
+  assert.equal(f('2028-01-20'), '2028-02-29');
+  // Wer das Intervall ändert, bleibt beim Monatsende.
+  assert.equal(f('2026-11-30', 3), '2027-02-28');
+  assert.equal(D.taktText(btm(null)), 'monatlich, zum Monatsende');
+  const [z] = druckZeilen([btm('2026-12-02')], tag('2026-12-06'));
+  assert.equal(z.faellig, '31.12.2026');
+  assert.equal(z.takt, 'monatlich, zum Monatsende');
+});
+
+test('Kurze Takte: gelb höchstens ein Viertel des Intervalls vorher', () => {
+  const p = (intervallMonate, vorlaufWochen = 0) => ({ zuletzt: '2026-11-30', intervallMonate, vorlaufWochen });
+  assert.equal(D.grundWarnTage(p(1)), 7);
+  assert.equal(D.grundWarnTage(p(2)), 15);
+  assert.equal(D.grundWarnTage(p(3)), 22);
+  assert.equal(D.grundWarnTage(p(4)), D.BALD_TAGE);
+  assert.equal(D.grundWarnTage(p(12)), D.BALD_TAGE);
+  // Feste Daten und unbrauchbare Intervalle bleiben bei 30 Tagen.
+  assert.equal(D.grundWarnTage({ katalogId: 'ehba', intervallMonate: 60 }), D.BALD_TAGE);
+  assert.equal(D.grundWarnTage({ ablauf: true, intervallMonate: 1 }), D.BALD_TAGE);
+  assert.equal(D.grundWarnTage({ intervallMonate: 'x' }), D.BALD_TAGE);
+  // Monatlich, fällig am 30.12.2026: am 06.12. noch geplant, ab 23.12. gelb.
+  assert.equal(D.status(p(1), tag('2026-12-06')), 'geplant');
+  assert.equal(D.status(p(1), tag('2026-12-22')), 'geplant');
+  assert.equal(D.status(p(1), tag('2026-12-23')), 'bald');
+  assert.equal(D.status(p(1), tag('2026-12-31')), 'ueberfaellig');
+  // Ein Vorlauf verlängert auch hier; eine Woche ändert bei monatlich nichts.
+  assert.equal(D.hatVorlauf(p(1, 1)), false);
+  assert.equal(D.hatVorlauf(p(1, 2)), true);
+  assert.equal(D.status(p(1, 2), tag('2026-12-16')), 'bald');
+  // Ab vier Monaten wie bisher 30 Tage.
+  assert.equal(D.status({ zuletzt: '2026-08-06', intervallMonate: 4 }, tag('2026-11-06')), 'bald');
+  // Die Kalendererinnerung rückt mit: monatlich 7 Tage vorher, sonst 14.
+  const ics = alsICS([
+    { id: 'm', titel: 'Monatlich', zuletzt: '2026-11-30', intervallMonate: 1, vorlaufWochen: 0 },
+    { id: 'j', titel: 'Jährlich', zuletzt: '2026-11-30', intervallMonate: 12, vorlaufWochen: 0 },
+  ]);
+  assert.ok(ics.includes('TRIGGER:-P7D'));
+  assert.ok(ics.includes('TRIGGER:-P14D'));
 });

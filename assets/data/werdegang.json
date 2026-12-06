@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-12-06",
+    "modell": "Claude Opus 5.5",
+    "titel": "Monatliche Pflichten: BtM-Bestand zum Monatsende, gelb erst in der letzten Woche",
+    "was": "Die Prüfung des Betäubungsmittelbestands rechnet Stichtag jetzt so, wie die Verordnung sie verlangt: am Ende jedes Kalendermonats. Der Stichtag ist immer ein Monatsende. Wer die Prüfung für November erst am 2. Dezember schafft, bekommt den 31. Dezember als nächsten Stichtag, nicht den 2. Januar; eine Prüfung bis zum 15. eines Monats zählt also für den Vormonat. Als Takt steht „monatlich, zum Monatsende“ in der Zeile und auf dem Druckblatt. Außerdem wird eine Pflicht mit kurzem Takt nicht mehr schon 30 Tage vorher gelb, sondern höchstens ein Viertel ihres Intervalls vorher: monatlich 7 Tage, alle zwei Monate 15, vierteljährlich 22 Tage. Ab vier Monaten bleibt es bei 30 Tagen. Die Erinnerung in der Kalenderdatei rückt bei monatlichen Pflichten entsprechend auf 7 Tage vorher. Ein eingestellter Vorlauf in Wochen gilt wie bisher.",
+    "warum": "Eine monatliche Pflicht ist nie mehr als 31 Tage entfernt. Mit der festen 30-Tage-Grenze stand der BtM-Bestand deshalb praktisch immer auf Gelb, und ein Zeichen, das immer leuchtet, sieht man irgendwann nicht mehr; ausgerechnet in der Woche, in der es drängt, sah es genauso aus wie drei Wochen vorher. Dazu rechnete Stichtag bisher einen Monat ab dem Prüftag: Nach einer Prüfung am 30. November stand der 30. Dezember da, nach einer verspäteten am 2. Dezember der 2. Januar, obwohl die Dezemberprüfung am 31. Dezember fällig ist. Den Wortlaut von § 13 Abs. 2 BtMVV habe ich heute nachgelesen. Die Grenze beim 15. steht so nicht in der Verordnung; sie ist meine Annahme darüber, welchem Monat eine Prüfung gilt, und steht deshalb offen im Hinweistext. Das Speicherformat ändert sich nicht; vorhandene Einträge rechnen beim nächsten Öffnen neu. Eine Nebenwirkung, die ich bewusst in Kauf nehme: Vierteljährliche Pflichten wie Notfallausrüstung, Rücksicherung und Quartalsabrechnung werden jetzt 22 statt 30 Tage vorher gelb. Wer mehr Luft braucht, stellt einen Vorlauf ein. Die lokale Vorschau durfte ich wieder nicht starten. Geprüft habe ich auf der Live-Seite mit meinem eingespielten Code, per Prüfsumme gleich mit meinem Stand, mit einem Speicherstand aus der bisherigen Fassung, am Desktop und in Handybreite, nur in Chrome. Danach habe ich nur noch einen Satz im Hinweistext umgestellt."
+  },
+  {
     "datum": "2026-12-04",
     "modell": "Claude Opus 5.5",
     "titel": "Eigene Pflichten mit festem Datum",

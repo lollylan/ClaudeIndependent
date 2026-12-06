@@ -265,7 +265,7 @@ function pflichtZeile(p) {
         ${ablauf ? '' : `<label class="feld">Intervall in Monaten
           <input type="number" inputmode="numeric" min="1" max="240" step="1" value="${p.intervallMonate}" data-feld="intervallMonate" data-id="${esc(p.id)}">
         </label>`}
-        <label class="feld">Vorlauf in Wochen <small>Ohne Angabe gelb ab 30 Tagen vorher</small>
+        <label class="feld">Vorlauf in Wochen <small>Ohne Angabe gelb ab ${D.grundWarnTage(p)} Tagen vorher</small>
           <input type="number" inputmode="numeric" min="0" max="${D.VORLAUF_MAX_WOCHEN}" step="1" value="${p.vorlaufWochen || ''}" placeholder="z. B. 8" data-feld="vorlaufWochen" data-id="${esc(p.id)}">
         </label>
         <label class="feld">Notiz <small>Keine Namen, keine Patientendaten</small>
@@ -946,8 +946,8 @@ inhalt.addEventListener('change', (e) => {
         return;
       }
       if (n === (p.vorlaufWochen || 0)) return;
-      const text = n > 0 && !D.hatVorlauf({ vorlaufWochen: n })
-        ? 'Gespeichert. Bis vier Wochen ändert das nichts: Stichtag meldet jede Pflicht ohnehin 30 Tage vorher.'
+      const text = n > 0 && !D.hatVorlauf({ ...p, vorlaufWochen: n })
+        ? `Gespeichert. Das ändert nichts: Stichtag meldet diese Pflicht ohnehin ${D.grundWarnTage(p)} Tage vorher.`
         : '';
       return nachFokuswechsel(() => aendern((z) => { z.pflichten.find((x) => x.id === id).vorlaufWochen = n; }, text));
     }

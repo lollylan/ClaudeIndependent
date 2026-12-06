@@ -20,7 +20,7 @@ Zurückhaltend: zwei Neutrale plus Tinte. Farbe tragen ausschließlich die drei 
 | `--tinte-leise` | `oklch(0.44 0.03 240)` | Nebentext (mind. 4.5:1 auf Grund) |
 | `--linie` / `--linie-stark` | `oklch(0.885 0.012 230)` / `oklch(0.6 0.02 235)` | Trennlinien / Feldränder, Quartalsgrenzen |
 | `--rot` / `--rot-text` | `oklch(0.57 0.21 27)` / `oklch(0.47 0.19 27)` | überfällig |
-| `--gelb` / `--gelb-text` | `oklch(0.86 0.17 92)` / `oklch(0.44 0.09 75)` | fällig in 30 Tagen oder Vorlaufzeit begonnen |
+| `--gelb` / `--gelb-text` | `oklch(0.86 0.17 92)` / `oklch(0.44 0.09 75)` | fällig in 30 Tagen (bei kurzen Takten ein Viertel des Intervalls) oder Vorlaufzeit begonnen |
 | `--gruen` / `--gruen-text` | `oklch(0.56 0.13 158)` / `oklch(0.41 0.1 158)` | geplant |
 | `--blau` | `oklch(0.52 0.16 255)` | nur Fokusring |
 

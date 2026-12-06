@@ -6,7 +6,8 @@
 //   Wert nur eine gängige Praxis ist. Der Nutzer kann jedes Intervall ändern.
 // - `starter: true` = Teil des Startpakets "Typische Hausarztpraxis".
 // - `fristende`: 'monat' oder 'jahr', wenn die Quelle die Frist bis zum Ablauf des Monats laufen
-//   oder erst mit Ablauf des Jahres beginnen lässt (siehe faelligAm in datum.js). Sonst weglassen.
+//   oder erst mit Ablauf des Jahres beginnen lässt; 'kalendermonat', wenn sie eine Pflicht am Ende
+//   jedes Kalendermonats verlangt (siehe faelligAm in datum.js). Sonst weglassen.
 // - `geprueft`: Tag, an dem die Primärquelle zuletzt nachgelesen wurde (JJJJ-MM-TT).
 //   Nur setzen, wenn der Wortlaut wirklich gelesen wurde; sonst weglassen.
 // - `ablauf: true`: Der Stichtag ist ein festes Ablaufdatum (etwa einer Karte), das der Nutzer
@@ -140,11 +141,11 @@ export const KATALOG = [
     hinweis: 'Intervall selbst festlegen; vierteljährlich ist verbreitet.',
   },
   {
-    id: 'btm-bestand', bereich: 'hygiene',
+    id: 'btm-bestand', bereich: 'hygiene', fristende: 'kalendermonat',
     titel: 'BtM-Bestand prüfen und abzeichnen', intervallMonate: 1,
     grundlage: 'BtMVV § 13 Abs. 2',
-    hinweis: 'Am Ende jedes Kalendermonats prüfen; hat sich der Bestand geändert, mit Namenszeichen und Prüfdatum bestätigen. Nur, sofern ein BtM-Bestand geführt wird.',
-    geprueft: '2026-11-28',
+    hinweis: 'Am Ende jedes Kalendermonats prüfen; hat sich der Bestand geändert, mit Namenszeichen und Prüfdatum bestätigen. Bei elektronischer Nachweisführung auf Grundlage eines Ausdrucks zum Monatsende. Nur, sofern ein BtM-Bestand geführt wird. Als Stichtag steht hier immer das Monatsende; eine Prüfung bis zum 15. zählt für den Vormonat.',
+    geprueft: '2026-12-06',
   },
 
   // Organisation und Qualität

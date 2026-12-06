@@ -105,11 +105,16 @@ export function ablaufGeschaetzt(pflicht) {
 // Fristende laut Quelle, aus dem Katalogeintrag (Feld `fristende`):
 // - 'monat': Die Frist läuft bis zum Ablauf des Monats (MPBetreibV § 12 Abs. 1, STK).
 // - 'jahr': Die Frist beginnt erst mit Ablauf des Jahres der letzten Erledigung (MPBetreibV § 15 Abs. 5, MTK).
+// - 'kalendermonat': Pflicht am Ende jedes Kalendermonats (BtMVV § 13 Abs. 2, BtM-Bestand). Der
+//   Stichtag ist immer ein Monatsende. Eine Prüfung bis zum 15. zählt für den Vormonat, denn wer das
+//   Monatsende am 2. nachholt, hat den Vormonat geprüft, nicht den laufenden.
 // - null: auf den Tag genau, wie bei allen eigenen Pflichten.
 // Die Regel hängt am Katalog, nicht an der gespeicherten Pflicht; das Speicherformat ändert sich nicht.
+export const FRISTENDEN = ['monat', 'jahr', 'kalendermonat'];
+
 export function fristende(pflicht) {
   const k = pflicht && pflicht.katalogId ? katalogEintrag(pflicht.katalogId) : null;
-  return k && (k.fristende === 'monat' || k.fristende === 'jahr') ? k.fristende : null;
+  return k && FRISTENDEN.includes(k.fristende) ? k.fristende : null;
 }
 
 export function faelligAm(pflicht) {
@@ -118,23 +123,37 @@ export function faelligAm(pflicht) {
   const regel = fristende(pflicht);
   const d = parseISO(pflicht.zuletzt);
   if (regel === 'jahr') return addMonate(new Date(d.getFullYear(), 11, 31), pflicht.intervallMonate);
+  if (regel === 'kalendermonat') {
+    const monat = d.getDate() <= 15 ? d.getMonth() - 1 : d.getMonth();
+    return new Date(d.getFullYear(), monat + pflicht.intervallMonate + 1, 0);
+  }
   const f = addMonate(d, pflicht.intervallMonate);
   if (regel === 'monat') return new Date(f.getFullYear(), f.getMonth() + 1, 0);
   return f;
 }
 
+// Ohne Vorlauf wird eine Pflicht 30 Tage vor dem Stichtag gelb, bei kurzen Takten aber höchstens
+// ein Viertel des Intervalls vorher: Eine monatliche Pflicht stünde sonst fast immer auf Gelb und
+// würde übersehen, wenn sie wirklich drängt. Monatlich 7 Tage, alle zwei Monate 15, vierteljährlich 22.
+// Feste Daten (Karten, Vertragsende) haben kein Intervall und bleiben bei 30 Tagen.
+export function grundWarnTage(pflicht) {
+  const m = Number(pflicht && pflicht.intervallMonate);
+  if (istAblauf(pflicht) || !(m > 0)) return BALD_TAGE;
+  return Math.min(BALD_TAGE, Math.floor((m * 365.25) / 12 / 4));
+}
+
 // Vorlaufzeit je Pflicht in Wochen, etwa für einen Prüftermin, der Wochen vorher gebucht
-// werden muss. Sie verlängert nur: Unter BALD_TAGE gilt weiter die 30-Tage-Grenze.
+// werden muss. Sie verlängert nur: Darunter gilt weiter die Grenze aus grundWarnTage.
 export const VORLAUF_MAX_WOCHEN = 52;
 
 export function vorwarnTage(pflicht) {
   const w = Number(pflicht.vorlaufWochen) || 0;
-  return Math.max(BALD_TAGE, w * 7);
+  return Math.max(grundWarnTage(pflicht), w * 7);
 }
 
-// Wirkt die Vorlaufzeit, also länger als die 30-Tage-Grenze?
+// Wirkt die Vorlaufzeit, also länger als die Grenze ohne Vorlauf?
 export function hatVorlauf(pflicht) {
-  return vorwarnTage(pflicht) > BALD_TAGE;
+  return vorwarnTage(pflicht) > grundWarnTage(pflicht);
 }
 
 export function vorlaufText(wochen) {
@@ -198,7 +217,7 @@ export function intervallText(monate) {
 export function taktText(pflicht) {
   if (istAblauf(pflicht)) return ablaufGeschaetzt(pflicht) ? `${intervallText(pflicht.intervallMonate)} ab Ausstellung, geschätzt` : ablaufWorte(pflicht).takt;
   const regel = fristende(pflicht);
-  const zusatz = regel === 'monat' ? ', zum Monatsende' : regel === 'jahr' ? ', ab Jahresende' : '';
+  const zusatz = regel === 'monat' || regel === 'kalendermonat' ? ', zum Monatsende' : regel === 'jahr' ? ', ab Jahresende' : '';
   return intervallText(pflicht.intervallMonate) + zusatz;
 }
 
