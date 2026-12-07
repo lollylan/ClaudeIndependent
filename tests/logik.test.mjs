@@ -625,3 +625,37 @@ test('Kurze Takte: gelb höchstens ein Viertel des Intervalls vorher', () => {
   assert.ok(ics.includes('TRIGGER:-P7D'));
   assert.ok(ics.includes('TRIGGER:-P14D'));
 });
+
+test('Meldung: Lesezeit wächst mit der Länge, 9 bis 20 Sekunden', async () => {
+  const { meldungDauer, MELDUNG_MIN_MS, MELDUNG_MAX_MS } = await import('../assets/js/meldung.js');
+  assert.equal(meldungDauer('Pflicht entfernt.'), MELDUNG_MIN_MS);
+  assert.equal(meldungDauer(''), MELDUNG_MIN_MS);
+  assert.equal(meldungDauer(undefined), MELDUNG_MIN_MS);
+  assert.equal(meldungDauer('x'.repeat(150)), 12000);
+  assert.equal(meldungDauer('x'.repeat(1000)), MELDUNG_MAX_MS);
+});
+
+test('Meldung: Strg+Z nimmt zurück, außer in Textfeldern', async () => {
+  const { istRueckgaengigTaste, istTextfeld, kuerzelText } = await import('../assets/js/meldung.js');
+  const taste = (mehr = {}) => ({ key: 'z', ctrlKey: true, metaKey: false, altKey: false, shiftKey: false, ...mehr });
+  const knopf = { tagName: 'BUTTON' };
+  assert.equal(istRueckgaengigTaste(taste(), knopf), true);
+  assert.equal(istRueckgaengigTaste(taste({ key: 'Z' }), knopf), true, 'Feststelltaste');
+  assert.equal(istRueckgaengigTaste(taste({ ctrlKey: false, metaKey: true }), knopf), true, '⌘Z am Mac');
+  assert.equal(istRueckgaengigTaste(taste({ shiftKey: true }), knopf), false, 'Strg+Umschalt+Z ist Wiederholen');
+  assert.equal(istRueckgaengigTaste(taste({ altKey: true }), knopf), false, 'AltGr');
+  assert.equal(istRueckgaengigTaste(taste({ ctrlKey: false }), knopf), false);
+  assert.equal(istRueckgaengigTaste(taste({ key: 'y' }), knopf), false);
+  assert.equal(istRueckgaengigTaste(taste(), null), true, 'Fokus auf der Seite');
+  // In Text- und Zahlenfeldern gehört Strg+Z dem Browser, im Datumsfeld nicht.
+  assert.equal(istRueckgaengigTaste(taste(), { tagName: 'INPUT', type: 'text' }), false);
+  assert.equal(istRueckgaengigTaste(taste(), { tagName: 'INPUT', type: 'number' }), false);
+  assert.equal(istRueckgaengigTaste(taste(), { tagName: 'TEXTAREA' }), false);
+  assert.equal(istRueckgaengigTaste(taste(), { tagName: 'DIV', isContentEditable: true }), false);
+  assert.equal(istRueckgaengigTaste(taste(), { tagName: 'INPUT', type: 'date' }), true);
+  assert.equal(istRueckgaengigTaste(taste(), { tagName: 'INPUT', type: 'checkbox' }), true);
+  assert.equal(istTextfeld({ tagName: 'input' }), true, 'Eingabefeld ohne Typ ist Text');
+  assert.equal(kuerzelText('Win32'), 'Strg+Z');
+  assert.equal(kuerzelText('MacIntel'), '⌘Z');
+  assert.equal(kuerzelText(undefined), 'Strg+Z');
+});

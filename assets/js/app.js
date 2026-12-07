@@ -4,6 +4,7 @@ import { laden, speichern, normalisieren, ausKatalog, eigenePflicht, weiteresExe
 import { plakette } from './plakette.js';
 import { alsICS } from './ics.js';
 import { druckZeilen, druckZusammenfassung } from './druck.js';
+import { meldungDauer, istRueckgaengigTaste, kuerzelText, istApple, MELDUNG_NACHLAUF_MS } from './meldung.js';
 
 const inhalt = document.getElementById('inhalt');
 const meldungEl = document.getElementById('meldung');
@@ -11,6 +12,7 @@ const meldungEl = document.getElementById('meldung');
 let zustand = laden();
 let vorher = null; // Stand vor der letzten Änderung, für "Rückgängig"
 let meldungTimer = null;
+let meldungFokus = null; // wo der Fokus stand, als die Meldung erschien; dorthin nach „Rückgängig“
 let werdegangDaten = null;
 let formularFehler = '';
 // Gewählte Art im Formular „Eigene Pflicht“, damit sie nach einer Fehlermeldung erhalten bleibt.
@@ -65,13 +67,66 @@ function aendern(fn, text, { frisch = null } = {}) {
   zeichnen({ frisch });
   if (!gespeichert) melden('Speichern nicht möglich. Ihr Browser blockiert den lokalen Speicher, etwa im privaten Modus.', false);
   else if (text) melden(text, true);
+  // Eine Änderung ohne eigene Meldung (Bezeichnung, Notiz, Intervall …): „Rückgängig“ in einer noch
+  // stehenden Meldung würde jetzt diese Änderung zurücknehmen, nicht die genannte. Also schließen.
+  else if (rueckgaengigMoeglich()) meldungSchliessen();
 }
 
+// ---------- Meldung ----------
+// Steht, solange Maus oder Fokus darauf liegen; Strg+Z nimmt zurück, Escape schließt.
+
+const KUERZEL_APPLE = istApple(navigator.userAgentData?.platform || navigator.platform);
+
 function melden(text, mitRueckgaengig) {
-  clearTimeout(meldungTimer);
-  meldungEl.innerHTML = `<span>${esc(text)}</span>${mitRueckgaengig ? '<button type="button" data-rueckgaengig>Rückgängig</button>' : ''}`;
+  const knopf = mitRueckgaengig
+    ? `<button type="button" data-rueckgaengig aria-keyshortcuts="${KUERZEL_APPLE ? 'Meta+Z' : 'Control+Z'}">Rückgängig<kbd>${kuerzelText(KUERZEL_APPLE ? 'Mac' : '')}</kbd></button>`
+    : '';
+  if (inhalt.contains(document.activeElement)) meldungFokus = fokusSchluessel(document.activeElement);
+  meldungEl.innerHTML = `<span>${esc(text)}</span>${knopf}`;
   meldungEl.hidden = false;
-  meldungTimer = setTimeout(() => { meldungEl.hidden = true; }, 9000);
+  meldungUhr(meldungDauer(text));
+}
+
+function meldungUhr(ms) {
+  clearTimeout(meldungTimer);
+  meldungTimer = setTimeout(() => {
+    // Wer gerade darauf zeigt oder mit der Tastatur darin steht, liest noch.
+    if (meldungFestgehalten()) return;
+    meldungSchliessen();
+  }, ms);
+}
+
+function meldungFestgehalten() {
+  return !meldungEl.hidden && (meldungEl.matches(':hover') || meldungEl.contains(document.activeElement));
+}
+
+function rueckgaengigMoeglich() {
+  return Boolean(vorher) && !meldungEl.hidden && Boolean(meldungEl.querySelector('[data-rueckgaengig]'));
+}
+
+// Lag der Fokus in der Meldung, kehrt er an seine Stelle im Inhalt zurück, statt auf der Seite zu landen.
+function meldungSchliessen() {
+  clearTimeout(meldungTimer);
+  const fokusDrin = meldungEl.contains(document.activeElement);
+  meldungEl.hidden = true;
+  if (fokusDrin) fokusZurueck();
+}
+
+function fokusZurueck() {
+  const ziel = (meldungFokus && inhalt.querySelector(meldungFokus)) || inhalt.querySelector('h1') || inhalt;
+  ziel.focus({ preventScroll: true });
+}
+
+function rueckgaengig() {
+  if (!vorher) return;
+  zustand = vorher;
+  vorher = null;
+  const gespeichert = speichern(zustand);
+  const fokusDrin = meldungEl.contains(document.activeElement);
+  meldungEl.hidden = true;
+  zeichnen();
+  if (fokusDrin || !inhalt.contains(document.activeElement)) fokusZurueck();
+  melden(gespeichert ? 'Zurückgenommen.' : 'Zurückgenommen, aber Speichern nicht möglich. Ihr Browser blockiert den lokalen Speicher.', false);
 }
 
 // ---------- Ansichten ----------
@@ -1047,12 +1102,26 @@ inhalt.addEventListener('submit', (e) => {
 });
 
 meldungEl.addEventListener('click', (e) => {
-  if (!e.target.closest('[data-rueckgaengig]') || !vorher) return;
-  zustand = vorher;
-  vorher = null;
-  speichern(zustand);
-  meldungEl.hidden = true;
-  zeichnen();
+  if (e.target.closest('[data-rueckgaengig]')) rueckgaengig();
+});
+
+// Maus oder Fokus verlassen die Meldung: Sie bleibt noch kurz stehen und verschwindet dann.
+const meldungLoslassen = () => setTimeout(() => {
+  if (!meldungEl.hidden && !meldungFestgehalten()) meldungUhr(MELDUNG_NACHLAUF_MS);
+}, 0);
+meldungEl.addEventListener('pointerleave', meldungLoslassen);
+meldungEl.addEventListener('focusout', meldungLoslassen);
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !meldungEl.hidden) {
+    meldungSchliessen();
+    return;
+  }
+  // Strg+Z wirkt, solange die Meldung mit „Rückgängig“ steht; in Textfeldern bleibt es beim Browser.
+  if (rueckgaengigMoeglich() && istRueckgaengigTaste(e, e.target)) {
+    e.preventDefault();
+    rueckgaengig();
+  }
 });
 
 window.addEventListener('hashchange', () => {

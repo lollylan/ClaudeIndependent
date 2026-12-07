@@ -721,6 +721,16 @@ address.text { display: block; }
   font: 600 0.9375rem/1 var(--schrift);
   cursor: pointer;
 }
+.meldung button { display: inline-flex; align-items: center; gap: var(--raum-2); flex-shrink: 0; white-space: nowrap; }
+/* Das Tastenkürzel steht leise im Knopf; auf Geräten ohne Maus (meist ohne Tastatur) entfällt es. */
+.meldung kbd {
+  font: 500 0.8125rem/1 var(--schrift);
+  font-variant-numeric: tabular-nums;
+  color: oklch(0.84 0.02 235);
+}
+@media (hover: none) {
+  .meldung kbd { display: none; }
+}
 .meldung button:hover { background: oklch(0.34 0.045 240); }
 .meldung button:focus-visible { outline-color: var(--gelb); }
 @keyframes herein {

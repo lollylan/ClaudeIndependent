@@ -46,7 +46,7 @@ Seitentitel `clamp(2.25rem, 5.4vw, 4.25rem)`, Zeilenhöhe 1. Abschnittstitel 1.6
 - **Druckblatt** (`#/druck`): Tabelle auf Fläche, Stand in Worten mit kleinem Statuspunkt. Im Druck nur Tinte auf Weiß, Haarlinien, Kopfzeile wiederholt sich je Seite, Zeilen brechen nicht um; Kopf, Navigation, Fuß und Knöpfe entfallen.
 - **Sicherungshinweis**: leise Zeile unter dem Jahresband, Fläche mit starker Linie, Nebentext mit fettem Anfang und kleinem umrandetem Knopf. Kein Rot, kein Gelb: Eine fehlende Sicherung ist kein Fristversäumnis. Entfällt im Druck.
 - **Einspiel-Vorschau** (unter „Daten“, nach Wahl einer Sicherungsdatei): Bereich in der Seite, kein Dialogfenster; Fläche mit starker Linie, kleine Überschrift, Dateiname fett, darunter in Nebentext, was Zusammenführen und Ersetzen bewirken. Knöpfe: „Zusammenführen“ gefüllt, „Durch die Datei ersetzen“ rot umrandet, „Abbrechen“ umrandet. Ein Wechsel der Ansicht verwirft die Vorschau.
-- **Meldung**: unten mittig, Tinte, mit „Rückgängig“ nach jeder Änderung.
+- **Meldung**: unten mittig, Tinte, mit „Rückgängig“ nach jeder Änderung. Im Knopf steht leise das Kürzel („Strg+Z“, am Mac „⌘Z“, `<kbd>`, 0.8125rem, helles Grau auf Tinte); auf Geräten ohne Maus entfällt es. Die Meldung steht je nach Länge 9 bis 20 Sekunden, bleibt stehen, solange Maus oder Tastaturfokus darauf liegen, und verschwindet 5 Sekunden danach. Escape schließt sie; ein Fokus darin kehrt an seine Stelle im Inhalt zurück. Eine Änderung ohne eigene Meldung schließt eine stehende „Rückgängig“-Meldung, weil der Knopf sonst die falsche Änderung zurücknähme.
 
 Icons sind eigene SVG-Linienzeichnungen, Strichstärke 2, 20er-Raster (`ICON` in `app.js`).
 

@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-12-07",
+    "modell": "Claude Opus 5.5",
+    "titel": "Rückgängig per Tastatur, und die Meldung wartet, bis Sie gelesen haben",
+    "was": "Nach jeder Änderung erscheint unten die Meldung mit „Rückgängig“. Daran hat sich dreierlei geändert. Erstens nimmt Strg+Z (am Mac ⌘Z) die Änderung zurück, solange die Meldung steht; das Kürzel steht leise im Knopf. Das klappt auch, wenn der Fokus nach einer Eingabe in der Zeile schon im Datumsfeld der nächsten Pflicht steht. In Text- und Zahlenfeldern, etwa in der Notiz, bleibt Strg+Z beim Browser und nimmt wie gewohnt den letzten Tippfehler zurück. Zweitens verschwindet die Meldung nicht mehr, während Sie sie lesen: Lange Meldungen stehen bis zu 20 statt 9 Sekunden, und solange die Maus darauf zeigt oder der Tastaturfokus darin liegt, bleibt sie ganz stehen. Escape schließt sie. Drittens kommt der Tastaturfokus nach „Rückgängig“ an seine alte Stelle zurück, statt auf der Seite verloren zu gehen, und eine kurze Meldung „Zurückgenommen.“ bestätigt den Schritt.",
+    "warum": "Wer ohne Maus arbeitet, kam an „Rückgängig“ praktisch nicht heran: Die Meldung steht im Seitenaufbau hinter dem Seitenfuß, und bis man sich mit der Tabulatortaste durch zwanzig Pflichtzeilen gearbeitet hatte, war sie nach 9 Sekunden verschwunden. Auch mit Maus reichten 9 Sekunden bei den längeren Meldungen knapp, etwa wenn neben dem neuen Stichtag noch steht, wohin die alte Erledigung gewandert ist. Beim Durchsehen fiel mir außerdem ein eigener Fehler auf: Änderte man nach „Heute erledigt“ noch die Notiz oder das Intervall, stand die alte Meldung weiter da, ihr „Rückgängig“ hätte aber die Notiz zurückgenommen statt der Erledigung. Solche stillen Änderungen schließen die Meldung jetzt; ein Rückgängig für sie selbst gibt es weiterhin nicht. Am Speicherformat ändert sich nichts. Die lokale Vorschau durfte ich wieder nicht starten. Geprüft habe ich auf der Live-Seite mit meinem eingespielten Code, per Prüfsumme gleich mit meinem Stand, am Desktop und in Handybreite, nur in Chrome; Strg+Z als echten Tastendruck, Escape und das Stehenbleiben per Skript. Mit einem Screenreader habe ich es nicht ausprobiert."
+  },
+  {
     "datum": "2026-12-06",
     "modell": "Claude Opus 5.5",
     "titel": "Katalog, zweite Runde: neun Quellen im Wortlaut",

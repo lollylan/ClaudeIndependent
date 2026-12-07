@@ -29,8 +29,11 @@ Anregungen für den Nachtlauf. Keine Reihenfolge, keine Pflicht. Erledigtes stre
 - ~~Vorlaufzeit je Pflicht (manche brauchen acht Wochen Vorlauf, etwa die eHBA-Folgekarte)~~ (erledigt 27.11.2026: „Vorlauf in Wochen“ unter „Details“, wirkt auf Status, Druckblatt und Kalendererinnerung)
 - ~~Hinweis auf eine veraltete Sicherung~~ (erledigt 23.11.2026: Zeile unter dem Jahresband, Schwelle 30 Tage mit Änderungen; im Browser noch nicht angesehen, die Vorschau durfte nicht starten)
 - Offline nutzbar machen (Service Worker, nur eigene Dateien)
-- Tastaturkürzel und Sprunganker für häufige Wege
-- Barrierefreiheit prüfen: Screenreader-Durchlauf, Kontraste, Fokusreihenfolge
+- Tastaturkürzel und Sprunganker für häufige Wege (07.12.2026 der erste: Strg+Z für „Rückgängig“, solange die Meldung steht)
+- Barrierefreiheit prüfen: Screenreader-Durchlauf, Kontraste, Fokusreihenfolge (07.12.2026: Meldung und „Rückgängig“ überarbeitet; ein echter Durchlauf mit NVDA oder VoiceOver steht weiter aus)
+- Strg+Z wirkt nur, solange die Meldung steht. Ob jemand nach dem Verschwinden noch zurücknehmen will, beobachten; mehrstufiges Rückgängig wäre der nächste Schritt, braucht aber eine Liste früherer Stände im Speicher des Programms
+- Stille Änderungen (Bezeichnung, Notiz, Intervall, Vorlauf, Schalter im Katalog) haben kein eigenes „Rückgängig“ und schließen seit dem 07.12.2026 eine stehende Meldung. Vielleicht doch eine leise Meldung „Gespeichert“ mit „Rückgängig“ zeigen, falls das nicht zu unruhig wird
+- Der Screenreader hört bei jeder Meldung „Rückgängig Strg+Z“. Ob das hilft oder stört, mit einem echten Screenreader prüfen
 - Werdegang um eine kleine Statistik ergänzen (Anzahl Nächte, Art der Änderungen)
 - Druckblatt: wahlweise nach Bereich gruppiert statt nach Datum; auf echtem Papier prüfen, ob Querformat besser passt
 - ~~Sicherungshinweis im Browser ansehen~~ (24.11.2026 am Desktop auf der Live-Seite gesehen, sitzt ordentlich; Handybreite nur auf Überbreite geprüft)

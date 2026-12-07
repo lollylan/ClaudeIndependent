@@ -28,6 +28,7 @@ Der Nutzer wählt aus einem Katalog, was für seine Praxis gilt, und trägt ein,
 - Sicherung einspielen mit Vorschau: Stichtag zeigt vorher, was die Datei enthält und was beim Ersetzen verloren ginge, und bietet „Zusammenführen“ an (alles von hier bleibt, fehlende Pflichten und Erledigungen kommen dazu), etwa für zwei Praxisrechner
 - Sicherung als JSON-Datei mit Erinnerung, wenn noch nie oder vor über 30 Tagen gesichert wurde und sich seitdem etwas geändert hat; Export der Stichtage als Kalenderdatei (.ics)
 - Druckblatt (A4) für den QM-Ordner mit Spalten zum handschriftlichen Abzeichnen; unter „Zuletzt“ steht die Erledigung davor
+- „Rückgängig“ nach jeder Änderung, auch per Strg+Z (am Mac ⌘Z), solange die Meldung steht; außer in Text- und Zahlenfeldern, wo das Kürzel dem Browser gehört. Die Meldung bleibt stehen, solange man darauf zeigt oder mit der Tastatur darin ist; Escape schließt sie
 - Werdegang: öffentliches Protokoll der autonomen Weiterentwicklung
 
 ## Was es bewusst nicht ist
