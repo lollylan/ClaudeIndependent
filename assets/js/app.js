@@ -17,6 +17,7 @@ let werdegangDaten = null;
 let formularFehler = '';
 // Gewählte Art im Formular „Eigene Pflicht“, damit sie nach einer Fehlermeldung erhalten bleibt.
 let formularArt = 'intervall';
+let nachSeitenwechsel = null; // einmalig nach dem nächsten Wechsel der Ansicht, etwa Fokus setzen
 let einspielen = null; // gewählte Sicherungsdatei, bis „Zusammenführen“, „Ersetzen“ oder „Abbrechen“: { name, stand }
 const aufgeklappt = new Set();
 
@@ -196,7 +197,7 @@ function ansichtUebersicht() {
     ${baldWeiter
     ? gruppe('Bald fällig', bald, 'Fällig in den nächsten 30 Tagen, oder die eingestellte Vorlaufzeit hat begonnen.')
     : gruppe('In den nächsten 30 Tagen', bald)}
-    ${gruppe('Noch ohne Datum', offen, 'Sobald das letzte Datum eingetragen ist, erscheint die Pflicht im Kalender.')}
+    ${gruppe('Noch ohne Datum', offen, D.ohneDatumHinweis(offen))}
     ${gruppe('Später', geplant)}`;
 }
 
@@ -709,8 +710,26 @@ function startpaketLaden() {
   const vorhanden = new Set(zustand.pflichten.map((p) => p.katalogId).filter(Boolean));
   const neu = KATALOG.filter((k) => k.starter && !vorhanden.has(k.id));
   if (neu.length === 0) return melden('Das Startpaket ist bereits vollständig in Ihrer Liste.', false);
-  aendern((z) => { z.pflichten.push(...neu.map(ausKatalog)); }, `${neu.length} Pflichten hinzugefügt.`);
-  if (route() !== '') location.hash = '#/';
+  aendern((z) => { z.pflichten.push(...neu.map(ausKatalog)); }, `${neu.length === 1 ? 'Eine Pflicht' : `${neu.length} Pflichten`} hinzugefügt.`);
+  // „Rückgängig“ bringt den Fokus zurück auf den Knopf, sofern es ihn dann wieder gibt.
+  meldungFokus = '[data-startpaket]';
+  if (route() !== '') {
+    nachSeitenwechsel = ersteLueckeFokussieren;
+    location.hash = '#/';
+  } else {
+    ersteLueckeFokussieren();
+  }
+}
+
+// Nach dem Startpaket ist die erste Arbeit, die Daten einzutragen: Fokus ins erste Datumsfeld einer
+// Zeile ohne Datum. Gescrollt wird nur, wenn das Feld nicht ohnehin im Bild ist; dann so, dass die
+// Überschrift „Noch ohne Datum“ mit ihrem Hinweis oben steht.
+function ersteLueckeFokussieren() {
+  const feld = inhalt.querySelector('[data-ort="zeile"]');
+  if (!feld) return;
+  const r = feld.getBoundingClientRect();
+  if (r.top < 0 || r.bottom > window.innerHeight) feld.closest('.gruppe')?.scrollIntoView({ block: 'start' });
+  feld.focus({ preventScroll: true });
 }
 
 // ---------- Ereignisse ----------
@@ -1129,6 +1148,9 @@ window.addEventListener('hashchange', () => {
   formularArt = 'intervall';
   einspielen = null;
   zeichnen({ neueSeite: true });
+  const danach = nachSeitenwechsel;
+  nachSeitenwechsel = null;
+  danach?.();
 });
 
 // Ein anderes Fenster hat gespeichert: Stand übernehmen.

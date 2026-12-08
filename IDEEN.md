@@ -50,14 +50,16 @@ Anregungen für den Nachtlauf. Keine Reihenfolge, keine Pflicht. Erledigtes stre
 - Datumseingabe in Firefox und Safari ausprobieren (bisher nur Chrome geprüft)
 - Gemeinsamen Sortier- und Statuscode von Übersicht (`angereichert` in `app.js`) und Druckblatt (`druck.js`) zusammenführen
 - ~~Meldung nach „Heute erledigt“ an die neue Zeilen-Meldung angleichen (`D.stichtagSatz` mit Abstand in Worten)~~ (erledigt 29.11.2026)
-- Beim Startpaket gleich in die erste Zeile ohne Datum springen statt auf die Überschrift
+- ~~Beim Startpaket gleich in die erste Zeile ohne Datum springen statt auf die Überschrift~~ (erledigt 08.12.2026: Fokus ins erste Datumsfeld, auch aus dem Katalog; „Rückgängig“ führt zurück auf den Knopf)
 - Vorlauf auch im Katalog vorschlagen, wo eine Quelle ihn belegt (etwa Bestellfristen für Folgekarten); bisher bewusst leer
 - Ein Vorlauf beim Anlegen eines weiteren Exemplars wird mitkopiert; prüfen, ob das in der Praxis stört
 - In den Details stehen die Eingabefelder durch den Hilfstext unter „Vorlauf“ wenige Pixel versetzt; bei Gelegenheit die Felder unten bündig ausrichten
 - ~~Bei „eHBA läuft ab“ passt „Zuletzt erledigt am“ schlecht; dort eher „Karte ausgestellt am“ oder ein festes Ablaufdatum~~ (erledigt 03.12.2026: Katalogfeld `ablauf`, Feld „Gültig bis“ für eHBA und SMC-B, Knopf „Neue Karte“, Speicherformat Version 5)
 - ~~Ablaufdatum auch für eigene Pflichten wählbar machen (Vertragslaufzeiten, Wartungsverträge, Zertifikate des Konnektors), etwa als Schalter „festes Datum statt Intervall“ beim Anlegen~~ (erledigt 04.12.2026: Wahl „Festes Datum“ im Formular „Eigene Pflicht“, Feld „Fällig am“, Knopf „Neues Datum“, Speicherformat Version 6)
 - Eine vorhandene eigene Pflicht nachträglich zwischen Intervall und festem Datum umstellen (bisher nur beim Anlegen wählbar)
-- Bei Pflichten ohne Datum sagt der Gruppenhinweis „Sobald das letzte Datum eingetragen ist …“; bei Karten und festen Daten passt das nur halb
+- ~~Bei Pflichten ohne Datum sagt der Gruppenhinweis „Sobald das letzte Datum eingetragen ist …“; bei Karten und festen Daten passt das nur halb~~ (erledigt 08.12.2026: `ohneDatumHinweis` in `datum.js` nennt je nach Mischung letzte Erledigung, Ablaufdatum oder festen Tag)
+- Wer bei einer Pflicht das letzte Datum gar nicht kennt (etwa eine nie gemachte Gefährdungsbeurteilung), bleibt dauerhaft in „Noch ohne Datum“ und bekommt nie Rot. Überlegen, ob es eine Wahl „Datum unbekannt, bald erledigen“ geben sollte, ohne eine Frist zu erfinden
+- Nach dem Startpaket springt die Ansicht in Handybreite an der Plakette und dem Jahresband vorbei. Beobachten, ob jemand die leere Plakette als Erklärung vermisst
 - Feste Daten für Verträge: zusätzlich eine Kündigungsfrist in Wochen? Bisher deckt das der Vorlauf ab
 - „Neue Karte“: Das Scrollen zum Feld „Gültig bis“ wurde am 03.12.2026 nur im Code nachgezogen, nicht mehr im Browser angesehen
 - Bei Karten im Verlauf frühere Ablaufdaten aufheben? Bisher überschreibt ein neues „Gültig bis“ das alte ohne Spur; für einen Nachweis vermutlich unnötig

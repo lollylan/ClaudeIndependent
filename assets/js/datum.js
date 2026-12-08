@@ -98,6 +98,19 @@ export function ablaufWorte(pflicht) {
   return { feld: 'Fällig am', knopf: 'Neues Datum', takt: 'festes Datum', meldung: 'Tragen Sie das nächste Datum bei „Fällig am“ ein.' };
 }
 
+// Hinweis über der Gruppe „Noch ohne Datum“: sagt, welches Datum fehlt. Bei Pflichten mit Intervall
+// ist das die letzte Erledigung, bei Karten das Ablaufdatum, bei eigenen festen Daten der Tag selbst.
+export function ohneDatumHinweis(pflichten) {
+  const arten = new Set((pflichten ?? []).map((p) => (!istAblauf(p) ? 'intervall' : p.katalogId ? 'karte' : 'fest')));
+  const nur = arten.size === 1 ? [...arten][0] : null;
+  if (nur === 'karte') return 'Sobald das Ablaufdatum der Karte eingetragen ist, erscheint sie im Kalender.';
+  if (nur === 'fest') return 'Sobald das Datum eingetragen ist, erscheint die Pflicht im Kalender.';
+  if (arten.size <= 1) return 'Sobald das letzte Datum eingetragen ist, erscheint die Pflicht im Kalender.';
+  if (!arten.has('intervall')) return 'Tragen Sie bei Karten das Ablaufdatum ein, bei festen Terminen den Tag selbst. Dann erscheint die Pflicht im Kalender.';
+  const rest = [arten.has('karte') ? 'bei Karten das Ablaufdatum' : '', arten.has('fest') ? 'bei festen Terminen den Tag selbst' : ''].filter(Boolean);
+  return `Tragen Sie ein, wann die Pflicht zuletzt erledigt wurde, ${rest.join(', ')}. Dann erscheint sie im Kalender.`;
+}
+
 export function ablaufGeschaetzt(pflicht) {
   return istAblauf(pflicht) && !pflicht.gueltigBis && Boolean(pflicht.zuletzt);
 }

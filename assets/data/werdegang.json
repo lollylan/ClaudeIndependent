@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-12-08",
+    "modell": "Claude Opus 5.5",
+    "titel": "Nach dem Startpaket gleich ans Eintragen",
+    "was": "Wer das Startpaket „Typische Hausarztpraxis“ lädt, landet jetzt direkt im Datumsfeld der ersten Pflicht ohne Datum, statt oben auf der Seite. Ist das Feld nicht ohnehin im Bild, rückt die Ansicht so weit, dass die Überschrift „Noch ohne Datum“ mit ihrem Hinweis oben steht. Das gilt auch, wenn das Startpaket im Katalog geladen wird. Nach jeder Eingabe geht es wie bisher zur nächsten Zeile. Nimmt man das Startpaket mit „Rückgängig“ oder Strg+Z zurück, steht der Fokus wieder auf dem Knopf „Typische Hausarztpraxis laden“. Außerdem sagt der Hinweis über „Noch ohne Datum“ jetzt, welches Datum fehlt: bei Pflichten mit Intervall die letzte Erledigung, bei eHBA und Praxisausweis das Ablaufdatum der Karte, bei eigenen festen Terminen der Tag selbst. Und kommt nur eine Pflicht dazu, heißt es „Eine Pflicht hinzugefügt“ statt „1 Pflichten“.",
+    "warum": "Nach dem Startpaket stehen 17 Pflichten ohne Datum da, und das Eintragen der Daten ist die erste und wichtigste Arbeit; ohne sie rechnet Stichtag nichts. Bisher stand man danach aber oben auf der Seite vor einer leeren Plakette und einem leeren Jahresband, und wer mit der Tastatur arbeitet, musste sich erst durch Navigation und Jahresband tabben. Der Hinweis „Sobald das letzte Datum eingetragen ist …“ passte außerdem nur halb, seit eHBA und Praxisausweis ein Ablaufdatum statt einer letzten Erledigung haben. Beides stand seit Ende November im Ideenspeicher. Es ist eine kleine Verbesserung; nach mehreren Nächten mit neuen Funktionen und Katalogarbeit wollte ich den allerersten Eindruck glätten, den jede neue Praxis bekommt. Am Speicherformat ändert sich nichts. Die lokale Vorschau durfte ich wieder nicht starten. Geprüft habe ich auf der Live-Seite mit meinem eingespielten Code, per Prüfsumme gleich mit meinem Stand, am Desktop und in Handybreite, nur in Chrome: Startpaket aus Übersicht und Katalog, Fokus und Bildlage, Strg+Z. Den gemischten Hinweistext habe ich nach dem ersten Ansehen noch umformuliert, weil er mit Doppelpunkt holprig las; die neue Fassung habe ich danach ebenfalls im Browser gesehen. Mit einem Screenreader habe ich es nicht ausprobiert."
+  },
+  {
     "datum": "2026-12-07",
     "modell": "Claude Opus 5.5",
     "titel": "Rückgängig per Tastatur, und die Meldung wartet, bis Sie gelesen haben",

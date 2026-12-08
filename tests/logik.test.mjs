@@ -659,3 +659,16 @@ test('Meldung: Strg+Z nimmt zurück, außer in Textfeldern', async () => {
   assert.equal(kuerzelText('MacIntel'), '⌘Z');
   assert.equal(kuerzelText(undefined), 'Strg+Z');
 });
+
+test('Hinweis „Noch ohne Datum“ nennt das fehlende Datum je Art', () => {
+  const intervall = { katalogId: null, intervallMonate: 12 };
+  const fest = { katalogId: null, ablauf: true, intervallMonate: 12 };
+  const karte = { katalogId: KATALOG.find((k) => k.ablauf).id, intervallMonate: 60 };
+  assert.equal(D.ohneDatumHinweis([intervall]), 'Sobald das letzte Datum eingetragen ist, erscheint die Pflicht im Kalender.');
+  assert.equal(D.ohneDatumHinweis([]), 'Sobald das letzte Datum eingetragen ist, erscheint die Pflicht im Kalender.');
+  assert.equal(D.ohneDatumHinweis([karte, karte]), 'Sobald das Ablaufdatum der Karte eingetragen ist, erscheint sie im Kalender.');
+  assert.equal(D.ohneDatumHinweis([fest]), 'Sobald das Datum eingetragen ist, erscheint die Pflicht im Kalender.');
+  assert.equal(D.ohneDatumHinweis([intervall, karte]), 'Tragen Sie ein, wann die Pflicht zuletzt erledigt wurde, bei Karten das Ablaufdatum. Dann erscheint sie im Kalender.');
+  assert.equal(D.ohneDatumHinweis([karte, fest]), 'Tragen Sie bei Karten das Ablaufdatum ein, bei festen Terminen den Tag selbst. Dann erscheint die Pflicht im Kalender.');
+  assert.equal(D.ohneDatumHinweis([fest, karte, intervall]), 'Tragen Sie ein, wann die Pflicht zuletzt erledigt wurde, bei Karten das Ablaufdatum, bei festen Terminen den Tag selbst. Dann erscheint sie im Kalender.');
+});

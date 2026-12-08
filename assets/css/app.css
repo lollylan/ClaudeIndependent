@@ -378,7 +378,7 @@ input:hover { border-color: var(--tinte); }
 
 /* Gruppen und Pflichtenliste */
 
-.gruppe { margin-top: var(--raum-6); }
+.gruppe { margin-top: var(--raum-6); scroll-margin-top: var(--raum-4); }
 .gruppe > h2, .abschnitt > h2 {
   display: flex;
   align-items: baseline;
