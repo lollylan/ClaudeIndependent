@@ -183,6 +183,24 @@ export function status(pflicht, stichtag = heute()) {
   return 'geplant';
 }
 
+// Gemeinsame Reihenfolge für Übersicht und Druckblatt, damit beide nie auseinanderlaufen.
+// Je Pflicht: Stichtag, Status und Abstand in Tagen. Pflichten mit Stichtag zuerst (früheste oben),
+// bei gleichem Tag und bei denen ohne Datum alphabetisch.
+export function ordnen(pflichten, stichtag = heute()) {
+  return pflichten
+    .map((pflicht) => {
+      const faellig = faelligAm(pflicht);
+      return { pflicht, faellig, status: status(pflicht, stichtag), tage: faellig ? tageBis(stichtag, faellig) : null };
+    })
+    .sort(vergleicheGeordnet);
+}
+
+function vergleicheGeordnet(a, b) {
+  if (a.faellig && b.faellig && a.faellig.getTime() !== b.faellig.getTime()) return a.faellig - b.faellig;
+  if (Boolean(a.faellig) !== Boolean(b.faellig)) return a.faellig ? -1 : 1;
+  return String(a.pflicht.titel ?? '').localeCompare(String(b.pflicht.titel ?? ''), 'de');
+}
+
 export function relativ(tage) {
   if (tage === 0) return 'heute';
   if (tage === 1) return 'morgen';

@@ -11,13 +11,11 @@ const STAND = {
   offen: 'ohne Datum',
 };
 
-// Liefert eine Zeile je Pflicht. Pflichten mit Stichtag zuerst (früheste oben),
-// danach die ohne Datum alphabetisch.
+// Liefert eine Zeile je Pflicht, in derselben Reihenfolge wie die Übersicht (D.ordnen):
+// Pflichten mit Stichtag zuerst (früheste oben), danach die ohne Datum alphabetisch.
 export function druckZeilen(pflichten, stichtag = D.heute()) {
-  return pflichten
-    .map((p) => {
-      const faellig = D.faelligAm(p);
-      const status = D.status(p, stichtag);
+  return D.ordnen(pflichten, stichtag)
+    .map(({ pflicht: p, faellig, status }) => {
       const k = p.katalogId ? katalogEintrag(p.katalogId) : null;
       // Bei einer Karte mit eingetragenem Ablaufdatum gibt es keine „letzte Erledigung“.
       const mitAblauf = D.istAblauf(p) && Boolean(p.gueltigBis);
@@ -33,12 +31,10 @@ export function druckZeilen(pflichten, stichtag = D.heute()) {
         // Die Erledigung davor, damit das Blatt auch den letzten Abstand zeigt.
         zuvor: p.zuletzt && !mitAblauf && p.verlauf?.length ? D.formatDatum(D.parseISO(p.verlauf[0])) : '',
         faellig: faellig ? D.formatDatum(faellig) : '',
-        sortierung: faellig ? faellig.getTime() : Infinity,
         status,
         stand: STAND[status],
       };
-    })
-    .sort((a, b) => a.sortierung - b.sortierung || a.titel.localeCompare(b.titel, 'de'));
+    });
 }
 
 // Kurze Zusammenfassung für den Kopf des Blattes.

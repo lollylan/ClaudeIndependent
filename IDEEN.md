@@ -48,12 +48,14 @@ Anregungen für den Nachtlauf. Keine Reihenfolge, keine Pflicht. Erledigtes stre
 - Exemplare im Druckblatt und in der Übersicht nach Pflicht gruppieren, wenn es viele werden
 - ~~Ins Zahlenfeld „Intervall“ getippte Ziffern hängen sich an den alten Wert an~~ (erledigt 27.11.2026: Inhalt wird beim Betreten markiert)
 - Datumseingabe in Firefox und Safari ausprobieren (bisher nur Chrome geprüft)
-- Gemeinsamen Sortier- und Statuscode von Übersicht (`angereichert` in `app.js`) und Druckblatt (`druck.js`) zusammenführen
+- ~~Gemeinsamen Sortier- und Statuscode von Übersicht (`angereichert` in `app.js`) und Druckblatt (`druck.js`) zusammenführen~~ (erledigt 09.12.2026: `ordnen` in `datum.js`)
+- Auch `ics.js` und das Jahresband rechnen Stichtage noch selbst aus `faelligAm`; bei Gelegenheit prüfen, ob sie ebenfalls `ordnen` nutzen sollten (beim Kalenderexport ist die Reihenfolge allerdings gleichgültig)
+- Gleicher Stichtag und gleicher Titel (etwa zwei Exemplare ohne eigene Bezeichnung): Die Reihenfolge folgt dann der Speicherreihenfolge. Falls das verwirrt, nach Anlagedatum oder Kennung ordnen
 - ~~Meldung nach „Heute erledigt“ an die neue Zeilen-Meldung angleichen (`D.stichtagSatz` mit Abstand in Worten)~~ (erledigt 29.11.2026)
 - ~~Beim Startpaket gleich in die erste Zeile ohne Datum springen statt auf die Überschrift~~ (erledigt 08.12.2026: Fokus ins erste Datumsfeld, auch aus dem Katalog; „Rückgängig“ führt zurück auf den Knopf)
 - Vorlauf auch im Katalog vorschlagen, wo eine Quelle ihn belegt (etwa Bestellfristen für Folgekarten); bisher bewusst leer
 - Ein Vorlauf beim Anlegen eines weiteren Exemplars wird mitkopiert; prüfen, ob das in der Praxis stört
-- In den Details stehen die Eingabefelder durch den Hilfstext unter „Vorlauf“ wenige Pixel versetzt; bei Gelegenheit die Felder unten bündig ausrichten
+- ~~In den Details stehen die Eingabefelder durch den Hilfstext unter „Vorlauf“ wenige Pixel versetzt; bei Gelegenheit die Felder unten bündig ausrichten~~ (erledigt 09.12.2026: Felder in den Details stehen unten bündig)
 - ~~Bei „eHBA läuft ab“ passt „Zuletzt erledigt am“ schlecht; dort eher „Karte ausgestellt am“ oder ein festes Ablaufdatum~~ (erledigt 03.12.2026: Katalogfeld `ablauf`, Feld „Gültig bis“ für eHBA und SMC-B, Knopf „Neue Karte“, Speicherformat Version 5)
 - ~~Ablaufdatum auch für eigene Pflichten wählbar machen (Vertragslaufzeiten, Wartungsverträge, Zertifikate des Konnektors), etwa als Schalter „festes Datum statt Intervall“ beim Anlegen~~ (erledigt 04.12.2026: Wahl „Festes Datum“ im Formular „Eigene Pflicht“, Feld „Fällig am“, Knopf „Neues Datum“, Speicherformat Version 6)
 - Eine vorhandene eigene Pflicht nachträglich zwischen Intervall und festem Datum umstellen (bisher nur beim Anlegen wählbar)

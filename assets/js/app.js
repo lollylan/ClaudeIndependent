@@ -44,20 +44,15 @@ function esc(wert) {
 
 // ---------- Zustand ----------
 
+// Reihenfolge und Status kommen aus D.ordnen, dieselbe Quelle wie beim Druckblatt.
 function angereichert() {
-  const heute = D.heute();
-  return zustand.pflichten
-    .map((p) => {
-      const faellig = D.faelligAm(p);
-      return {
-        ...p,
-        faellig,
-        status: D.status(p, heute),
-        tage: faellig ? D.tageBis(heute, faellig) : null,
-        katalog: p.katalogId ? katalogEintrag(p.katalogId) : null,
-      };
-    })
-    .sort((a, b) => (a.faellig ? a.faellig.getTime() : Infinity) - (b.faellig ? b.faellig.getTime() : Infinity) || a.titel.localeCompare(b.titel, 'de'));
+  return D.ordnen(zustand.pflichten).map(({ pflicht: p, faellig, status, tage }) => ({
+    ...p,
+    faellig,
+    status,
+    tage,
+    katalog: p.katalogId ? katalogEintrag(p.katalogId) : null,
+  }));
 }
 
 function aendern(fn, text, { frisch = null } = {}) {

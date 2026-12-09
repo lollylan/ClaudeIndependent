@@ -435,6 +435,9 @@ input:hover { border-color: var(--tinte); }
 .pflicht__hinweis { grid-column: 1 / -1; max-width: 72ch; color: var(--tinte-leise); }
 .pflicht__hinweis strong { color: var(--tinte); font-weight: 600; }
 .pflicht__details .feld--breit { grid-column: 1 / -1; }
+/* Felder einer Reihe unten bündig, auch wenn nur manche einen Hilfstext haben (etwa „Intervall“). */
+.pflicht__details > .feld { display: flex; flex-direction: column; gap: var(--raum-1); }
+.pflicht__details > .feld > input { margin-block-start: auto; }
 .pflicht__details .aktionen { grid-column: 1 / -1; }
 
 /* Erledigung eintragen: Datum und Knopf in einer Reihe, über dem Verlauf. */

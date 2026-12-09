@@ -672,3 +672,31 @@ test('Hinweis „Noch ohne Datum“ nennt das fehlende Datum je Art', () => {
   assert.equal(D.ohneDatumHinweis([karte, fest]), 'Tragen Sie bei Karten das Ablaufdatum ein, bei festen Terminen den Tag selbst. Dann erscheint die Pflicht im Kalender.');
   assert.equal(D.ohneDatumHinweis([fest, karte, intervall]), 'Tragen Sie ein, wann die Pflicht zuletzt erledigt wurde, bei Karten das Ablaufdatum, bei festen Terminen den Tag selbst. Dann erscheint sie im Kalender.');
 });
+
+test('Übersicht und Druckblatt ordnen gleich: Stichtag, dann Titel, ohne Datum zuletzt', async () => {
+  const { druckZeilen } = await import('../assets/js/druck.js');
+  const heute = tag('2026-12-09');
+  const pflichten = [
+    { id: 'o2', katalogId: null, titel: 'Zeta ohne Datum', intervallMonate: 12, zuletzt: null, notiz: '' },
+    { id: 's2', katalogId: null, titel: 'Beta', intervallMonate: 12, zuletzt: '2026-03-01', notiz: '' },
+    { id: 'o1', katalogId: null, titel: 'Äpfel ohne Datum', intervallMonate: 12, zuletzt: null, notiz: '' },
+    { id: 's1', katalogId: null, titel: 'Alpha', intervallMonate: 12, zuletzt: '2026-03-01', notiz: '' },
+    { id: 'ue', katalogId: null, titel: 'Überfällig', intervallMonate: 12, zuletzt: '2025-12-01', notiz: '' },
+    { id: 'fest', katalogId: null, titel: 'Vertrag', intervallMonate: 0, ablauf: true, gueltigBis: '2026-12-20', zuletzt: null, notiz: '' },
+  ];
+  const geordnet = D.ordnen(pflichten, heute);
+  assert.deepEqual(geordnet.map((e) => e.pflicht.id), ['ue', 'fest', 's1', 's2', 'o1', 'o2']);
+  assert.equal(geordnet[0].status, 'ueberfaellig');
+  assert.equal(geordnet[0].tage, -8);
+  assert.equal(geordnet[1].tage, 11);
+  assert.equal(geordnet[4].faellig, null);
+  assert.equal(geordnet[4].tage, null);
+  assert.equal(geordnet[4].status, 'offen');
+  // Das Druckblatt nimmt dieselbe Reihenfolge und denselben Status.
+  const zeilen = druckZeilen(pflichten, heute);
+  assert.deepEqual(zeilen.map((z) => z.id), geordnet.map((e) => e.pflicht.id));
+  assert.deepEqual(zeilen.map((z) => z.status), geordnet.map((e) => e.status));
+  // Die Eingabe bleibt unverändert.
+  assert.deepEqual(pflichten.map((p) => p.id), ['o2', 's2', 'o1', 's1', 'ue', 'fest']);
+  assert.deepEqual(D.ordnen([], heute), []);
+});
