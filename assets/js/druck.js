@@ -12,7 +12,7 @@ const STAND = {
 };
 
 // Liefert eine Zeile je Pflicht, in derselben Reihenfolge wie die Übersicht (D.ordnen):
-// Pflichten mit Stichtag zuerst (früheste oben), danach die ohne Datum alphabetisch.
+// unbekanntes Datum zuerst, dann Pflichten mit Stichtag (früheste oben), danach die ohne Datum alphabetisch.
 export function druckZeilen(pflichten, stichtag = D.heute()) {
   return D.ordnen(pflichten, stichtag)
     .map(({ pflicht: p, faellig, status }) => {
@@ -27,7 +27,7 @@ export function druckZeilen(pflichten, stichtag = D.heute()) {
         vorlauf: D.hatVorlauf(p) ? D.vorlaufText(p.vorlaufWochen) : '',
         richtwert: Boolean(k && k.richtwert && k.intervallMonate === p.intervallMonate),
         notiz: p.notiz || '',
-        zuletzt: p.zuletzt && !mitAblauf ? D.formatDatum(D.parseISO(p.zuletzt)) : '',
+        zuletzt: p.zuletzt && !mitAblauf ? D.formatDatum(D.parseISO(p.zuletzt)) : D.istUnbekannt(p) ? 'unbekannt' : '',
         // Die Erledigung davor, damit das Blatt auch den letzten Abstand zeigt.
         zuvor: p.zuletzt && !mitAblauf && p.verlauf?.length ? D.formatDatum(D.parseISO(p.verlauf[0])) : '',
         faellig: faellig ? D.formatDatum(faellig) : '',

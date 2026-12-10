@@ -1,7 +1,7 @@
 // Speicherung ausschließlich im localStorage dieses Browsers.
 // Es gibt keinen Server und keine Netzwerkübertragung der Nutzerdaten.
 
-import { istISO, parseISO, tageBis, heute, VORLAUF_MAX_WOCHEN, istAblauf, pruefeGueltigBis } from './datum.js';
+import { istISO, parseISO, tageBis, heute, VORLAUF_MAX_WOCHEN, istAblauf, pruefeGueltigBis, istUnbekannt } from './datum.js';
 import { katalogEintrag } from './katalog.js';
 
 const SCHLUESSEL = 'stichtag.v1';
@@ -15,7 +15,10 @@ const SCHLUESSEL = 'stichtag.v1';
 // Version 6: ablauf je eigener Pflicht. true heißt: Stichtag ist ein fest eingetragenes Datum
 // (gueltigBis), kein Intervall ab der letzten Erledigung. Ältere Pflichten bekommen false und rechnen
 // wie bisher; bei Katalogpflichten bleibt das Feld false, dort entscheidet der Katalog.
-export const VERSION = 6;
+// Version 7: unbekannt je Pflicht. true heißt: Das letzte Datum ist unbekannt oder die Pflicht wurde
+// nie erledigt; sie gilt als fällig, bis ein Datum eingetragen ist. Ältere Pflichten bekommen false.
+// Das Feld gilt nur ohne letztes Datum und nur bei Pflichten mit Intervall; sonst wird es false.
+export const VERSION = 7;
 
 // So viele frühere Erledigungen behält Stichtag je Pflicht; die ältesten fallen heraus.
 export const VERLAUF_MAX = 30;
@@ -59,7 +62,8 @@ export function datumKorrigieren(pflicht, datum) {
 // Führt eine eingespielte Sicherung mit dem Stand in diesem Browser zusammen, etwa wenn am
 // Empfang und im Sprechzimmer je ein Browser geführt wird. Nichts, was hier steht, geht verloren:
 // - Pflichten gleicher id: Alle Erledigungsdaten beider Seiten werden vereinigt, das späteste ist
-//   die letzte Erledigung. Bezeichnung, Intervall, Vorlauf, Notiz und Ablaufdatum bleiben wie hier;
+//   die letzte Erledigung; „Datum unbekannt“ bleibt nur, solange keine Seite ein Datum kennt.
+//   Bezeichnung, Intervall, Vorlauf, Notiz und Ablaufdatum bleiben wie hier;
 //   nur eine leere Notiz und ein fehlendes Ablaufdatum übernehmen den Wert aus der Datei.
 // - Pflichten nur in der Datei kommen hinzu, Pflichten nur hier bleiben.
 // Beide Stände müssen bereits normalisiert sein. Das Speicherformat ändert sich nicht.
@@ -75,8 +79,10 @@ export function zusammenfuehren(hier, datei) {
     const daten = [p.zuletzt, ...p.verlauf, d.zuletzt, ...d.verlauf].filter(istISO).sort();
     const zuletzt = daten.length ? daten[daten.length - 1] : null;
     const verlauf = verlaufListe(daten, zuletzt);
-    const neu = { ...structuredClone(p), zuletzt, verlauf, notiz: p.notiz || d.notiz, gueltigBis: p.gueltigBis || d.gueltigBis };
-    if (zuletzt !== p.zuletzt || verlauf.join() !== p.verlauf.join() || neu.notiz !== p.notiz || neu.gueltigBis !== p.gueltigBis) aktualisiert++;
+    // „Datum unbekannt“ aus einem der beiden Stände bleibt, solange keiner ein Datum kennt.
+    const unbekannt = !zuletzt && (p.unbekannt === true || d.unbekannt === true);
+    const neu = { ...structuredClone(p), zuletzt, verlauf, notiz: p.notiz || d.notiz, gueltigBis: p.gueltigBis || d.gueltigBis, unbekannt };
+    if (zuletzt !== p.zuletzt || verlauf.join() !== p.verlauf.join() || neu.notiz !== p.notiz || neu.gueltigBis !== p.gueltigBis || unbekannt !== (p.unbekannt === true)) aktualisiert++;
     return neu;
   });
   const dazu = datei.filter((p) => !hierIds.has(p.id)).map((p) => structuredClone(p));
@@ -114,6 +120,7 @@ export function normalisieren(roh) {
     gesehen.add(id);
     const katalogId = typeof p.katalogId === 'string' && katalogEintrag(p.katalogId) ? p.katalogId : null;
     const ablauf = katalogId === null && p.ablauf === true;
+    const zuletzt = istISO(p.zuletzt) ? p.zuletzt : null;
     z.pflichten.push({
       id,
       katalogId,
@@ -126,16 +133,17 @@ export function normalisieren(roh) {
       // Nur bei Pflichten mit Ablaufdatum; sonst hätte das Feld keine Wirkung.
       gueltigBis: istAblauf({ katalogId, ablauf }) && pruefeGueltigBis(p.gueltigBis).art === 'ok' ? p.gueltigBis : null,
       ablauf,
+      unbekannt: istUnbekannt({ katalogId, ablauf, zuletzt, unbekannt: p.unbekannt }),
     });
   }
   return z;
 }
 
 // Soll Stichtag an eine Sicherungsdatei erinnern? Nur wenn es etwas zu verlieren gibt,
-// also mindestens ein eingetragenes Datum. Ergebnis: null, { art: 'nie' } oder
+// also mindestens ein eingetragenes Datum oder ein „Datum unbekannt“. Ergebnis: null, { art: 'nie' } oder
 // { art: 'alt', seit: 'JJJJ-MM-TT', tage: n }.
 export function sicherungsHinweis(zustand, stichtag = heute()) {
-  if (!zustand.pflichten.some((p) => p.zuletzt || p.gueltigBis)) return null;
+  if (!zustand.pflichten.some((p) => p.zuletzt || p.gueltigBis || p.unbekannt)) return null;
   if (!zustand.gesichertAm) return { art: 'nie' };
   const tage = tageBis(parseISO(zustand.gesichertAm), stichtag);
   const geaendert = !zustand.geaendertAm || zustand.geaendertAm > zustand.gesichertAm;
@@ -174,6 +182,7 @@ export function ausKatalog(eintrag) {
     verlauf: [],
     gueltigBis: null,
     ablauf: false,
+    unbekannt: false,
   };
 }
 
@@ -205,6 +214,7 @@ export function weiteresExemplar(pflichten, quelleId) {
     verlauf: [],
     gueltigBis: null,
     ablauf: quelle.ablauf === true,
+    unbekannt: false,
   };
 }
 
@@ -222,5 +232,6 @@ export function eigenePflicht(titel, intervallMonate, { ablauf = false } = {}) {
     verlauf: [],
     gueltigBis: null,
     ablauf: ablauf === true,
+    unbekannt: false,
   };
 }

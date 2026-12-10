@@ -173,10 +173,18 @@ export function vorlaufText(wochen) {
   return wochen === 1 ? '1 Woche Vorlauf' : `${wochen} Wochen Vorlauf`;
 }
 
-// 'offen' = noch kein Datum hinterlegt.
+// „Datum unbekannt“: Niemand weiß, wann die Pflicht zuletzt erledigt wurde, oder sie wurde nie
+// erledigt (Speicherformat 7, Feld `unbekannt` an der Pflicht). Ohne Nachweis gilt sie als fällig,
+// bis sie erledigt ist; einen Stichtag erfindet Stichtag dafür nicht. Nur bei Pflichten mit Intervall:
+// Ein Ablaufdatum steht auf der Karte oder im Vertrag und lässt sich nachsehen.
+export function istUnbekannt(pflicht) {
+  return Boolean(pflicht) && pflicht.unbekannt === true && !pflicht.zuletzt && !istAblauf(pflicht);
+}
+
+// 'offen' = noch kein Datum hinterlegt. Mit „Datum unbekannt“ 'ueberfaellig', ohne Stichtag.
 export function status(pflicht, stichtag = heute()) {
   const f = faelligAm(pflicht);
-  if (!f) return 'offen';
+  if (!f) return istUnbekannt(pflicht) ? 'ueberfaellig' : 'offen';
   const t = tageBis(stichtag, f);
   if (t < 0) return 'ueberfaellig';
   if (t <= vorwarnTage(pflicht)) return 'bald';
@@ -184,8 +192,9 @@ export function status(pflicht, stichtag = heute()) {
 }
 
 // Gemeinsame Reihenfolge für Übersicht und Druckblatt, damit beide nie auseinanderlaufen.
-// Je Pflicht: Stichtag, Status und Abstand in Tagen. Pflichten mit Stichtag zuerst (früheste oben),
-// bei gleichem Tag und bei denen ohne Datum alphabetisch.
+// Je Pflicht: Stichtag, Status und Abstand in Tagen. Pflichten mit unbekanntem Datum ganz oben (sie
+// sind am längsten offen), dann die mit Stichtag (früheste oben), zuletzt die ohne Datum; bei gleichem
+// Tag und innerhalb der beiden anderen Gruppen alphabetisch.
 export function ordnen(pflichten, stichtag = heute()) {
   return pflichten
     .map((pflicht) => {
@@ -195,9 +204,14 @@ export function ordnen(pflichten, stichtag = heute()) {
     .sort(vergleicheGeordnet);
 }
 
+function rang(e) {
+  if (e.faellig) return 1;
+  return istUnbekannt(e.pflicht) ? 0 : 2;
+}
+
 function vergleicheGeordnet(a, b) {
+  if (rang(a) !== rang(b)) return rang(a) - rang(b);
   if (a.faellig && b.faellig && a.faellig.getTime() !== b.faellig.getTime()) return a.faellig - b.faellig;
-  if (Boolean(a.faellig) !== Boolean(b.faellig)) return a.faellig ? -1 : 1;
   return String(a.pflicht.titel ?? '').localeCompare(String(b.pflicht.titel ?? ''), 'de');
 }
 

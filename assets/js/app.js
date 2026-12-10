@@ -167,9 +167,18 @@ function ansichtUebersicht() {
   else if (!naechste) titel = 'Wann war es zuletzt so weit?';
   else titel = 'Alles im Takt.';
 
-  let lead;
+  // Pflichten mit „Datum unbekannt“ stehen ganz oben, haben aber keinen Stichtag für „Als Nächstes“.
+  const unbekannte = ueberfaellig.filter((p) => D.istUnbekannt(p));
+  let lead = '';
+  if (unbekannte.length) {
+    lead = unbekannte.length === 1
+      ? `Bei <strong>${esc(unbekannte[0].titel)}</strong> ist das letzte Datum unbekannt; die Pflicht gilt als fällig.`
+      : `Bei ${unbekannte.length} Pflichten ist das letzte Datum unbekannt; sie gelten als fällig.`;
+  }
   if (naechste) {
-    lead = `Als Nächstes: <strong>${esc(naechste.titel)}</strong>, ${naechste.tage < 0 ? 'fällig seit dem' : 'fällig am'} ${D.formatDatum(naechste.faellig)}.`;
+    lead += `${lead ? ' Der nächste Stichtag' : 'Als Nächstes'}: <strong>${esc(naechste.titel)}</strong>, ${naechste.tage < 0 ? 'fällig seit dem' : 'fällig am'} ${D.formatDatum(naechste.faellig)}.`;
+  }
+  if (naechste || unbekannte.length) {
     if (offen.length) lead += ` ${offen.length === 1 ? 'Bei einer Pflicht' : `Bei ${offen.length} Pflichten`} fehlt noch das letzte Datum.`;
   } else {
     lead = 'Tragen Sie bei jeder Pflicht ein, wann sie zuletzt erledigt wurde. Stichtag rechnet daraus den nächsten Termin.';
@@ -188,7 +197,7 @@ function ansichtUebersicht() {
     </section>
     ${jahresband(liste)}
     ${sicherungsZeile()}
-    ${gruppe('Überfällig', ueberfaellig)}
+    ${gruppe('Überfällig', ueberfaellig, ueberfaellig.some((p) => D.istUnbekannt(p)) ? 'Ist das letzte Datum unbekannt, gilt eine Pflicht als fällig, bis sie erledigt oder ein Datum eingetragen ist.' : '')}
     ${baldWeiter
     ? gruppe('Bald fällig', bald, 'Fällig in den nächsten 30 Tagen, oder die eingestellte Vorlaufzeit hat begonnen.')
     : gruppe('In den nächsten 30 Tagen', bald)}
@@ -276,15 +285,22 @@ function pflichtZeile(p) {
   const ablauf = D.istAblauf(p);
   const worte = D.ablaufWorte(p);
   // Ohne Datum steht das Feld gleich in der Zeile: Nach dem Startpaket ist das die erste Arbeit.
+  // Darunter „Datum unbekannt“, für Pflichten, deren letzte Erledigung sich nicht mehr finden lässt.
+  const unbekannt = D.istUnbekannt(p);
   const termin = p.faellig
     ? `<div class="pflicht__termin"><strong>${D.formatDatum(p.faellig)}</strong><span>${D.relativ(p.tage)}</span></div>`
+    : unbekannt
+      ? '<div class="pflicht__termin"><strong>Datum unbekannt</strong><span>gilt als fällig</span></div>'
     : ablauf
       ? `<label class="pflicht__termin pflicht__eintrag"><span aria-hidden="true">${worte.feld}</span>
           <input type="date" min="${D.FRUEHESTES_JAHR}-01-01" data-feld="gueltigBis" data-ort="zeile" data-id="${esc(p.id)}" aria-label="${esc(p.titel)}: ${worte.feld.toLowerCase()}">
         </label>`
-      : `<label class="pflicht__termin pflicht__eintrag"><span aria-hidden="true">Zuletzt erledigt am</span>
-          <input type="date" max="${heuteISO}" data-feld="zuletzt" data-ort="zeile" data-id="${esc(p.id)}" aria-label="${esc(p.titel)}: zuletzt erledigt am">
-        </label>`;
+      : `<div class="pflicht__termin pflicht__eintrag">
+          <label><span aria-hidden="true">Zuletzt erledigt am</span>
+            <input type="date" max="${heuteISO}" data-feld="zuletzt" data-ort="zeile" data-id="${esc(p.id)}" aria-label="${esc(p.titel)}: zuletzt erledigt am">
+          </label>
+          <button class="pflicht__unbekannt" type="button" data-unbekannt="${esc(p.id)}" aria-label="${esc(p.titel)}: Datum unbekannt">Datum unbekannt</button>
+        </div>`;
   // Eine Karte wird nicht „erledigt“, sondern ersetzt: „Neue Karte“ (bei eigenen Pflichten „Neues Datum“)
   // öffnet das Feld für das neue Datum.
   const hauptknopf = ablauf
@@ -322,7 +338,8 @@ function pflichtZeile(p) {
         <label class="feld">Notiz <small>Keine Namen, keine Patientendaten</small>
           <input type="text" maxlength="500" value="${esc(p.notiz)}" placeholder="z. B. Prüffirma, Raum, Gerät" data-feld="notiz" data-id="${esc(p.id)}">
         </label>
-        ${p.zuletzt && !ablauf ? nachtragBlock(p, heuteISO) : ''}
+        ${(p.zuletzt || unbekannt) && !ablauf ? nachtragBlock(p, heuteISO) : ''}
+        ${unbekannt ? `<p class="pflicht__zurueck">Doch ein Datum zur Hand? Tragen Sie es darüber bei „Erledigung eintragen“ ein, oder <button type="button" data-bekannt="${esc(p.id)}">zurück zu „Noch ohne Datum“</button>.</p>` : ''}
         ${verlaufBlock(p)}
         <div class="aktionen">
           <button class="knopf knopf--klein knopf--still" type="button" data-exemplar="${esc(p.id)}">${ICON.plus}Weiteres Exemplar</button>
@@ -346,8 +363,8 @@ function gueltigFeld(p) {
 }
 
 // Eine Erledigung an einem anderen Tag als heute: später als das letzte Datum zählt sie als neue
-// Erledigung, früher wird sie unter „Frühere Erledigungen“ nachgetragen. Nur bei Pflichten mit Datum;
-// ohne Datum steht das Feld ohnehin in der Zeile.
+// Erledigung, früher wird sie unter „Frühere Erledigungen“ nachgetragen. Nur bei Pflichten mit Datum
+// oder mit „Datum unbekannt“; ohne Datum steht das Feld ohnehin in der Zeile.
 function nachtragBlock(p, heuteISO) {
   const id = esc(p.id);
   return `
@@ -641,7 +658,7 @@ function ansichtImpressum() {
 function fokusSchluessel(el) {
   if (!el || !inhalt.contains(el)) return null;
   if (el.dataset.verlauf !== undefined) return `[data-verlauf="${CSS.escape(el.dataset.verlauf)}"][data-datum="${CSS.escape(el.dataset.datum)}"]`;
-  for (const name of ['erledigt', 'neuekarte', 'details', 'nachtragen', 'nachtrag', 'exemplar', 'umschalten', 'entfernen', 'export']) {
+  for (const name of ['erledigt', 'neuekarte', 'unbekannt', 'bekannt', 'details', 'nachtragen', 'nachtrag', 'exemplar', 'umschalten', 'entfernen', 'export']) {
     if (el.dataset[name] !== undefined) return `[data-${name}="${CSS.escape(el.dataset[name])}"]`;
   }
   if (el.dataset.feld) return `[data-feld="${el.dataset.feld}"][data-id="${CSS.escape(el.dataset.id)}"]`;
@@ -746,8 +763,28 @@ inhalt.addEventListener('click', (e) => {
     if (neu.art === 'vorhanden') return melden('Heute ist bereits als Erledigung eingetragen.', false);
     const zuvor = neu.archiviert ? ` Die Erledigung vom ${D.formatDatum(D.parseISO(neu.archiviert))} steht unter „Details“ im Verlauf.` : '';
     return aendern((z) => {
-      Object.assign(z.pflichten.find((x) => x.id === id), { zuletzt: neu.zuletzt, verlauf: neu.verlauf });
+      Object.assign(z.pflichten.find((x) => x.id === id), { zuletzt: neu.zuletzt, verlauf: neu.verlauf, unbekannt: false });
     }, `Erledigt. ${D.stichtagSatz({ ...p, zuletzt: neu.zuletzt })}${zuvor}`, { frisch: id });
+  }
+
+  // „Datum unbekannt“: Die Zeile wandert unter „Überfällig“, der Fokus wie nach einer Eingabe zur
+  // nächsten Zeile ohne Datum.
+  if (d.unbekannt !== undefined) {
+    const id = d.unbekannt;
+    const p = zustand.pflichten.find((x) => x.id === id);
+    if (!p) return;
+    return inZeileEingetragen(id, (z) => { z.pflichten.find((x) => x.id === id).unbekannt = true; },
+      `„${p.titel}“ steht jetzt unter „Überfällig“, bis sie erledigt oder ein Datum eingetragen ist.`);
+  }
+
+  if (d.bekannt !== undefined) {
+    const id = d.bekannt;
+    aendern((z) => { z.pflichten.find((x) => x.id === id).unbekannt = false; }, 'Zurück unter „Noch ohne Datum“.');
+    // Der Knopf ist verschwunden: Fokus ins Datumsfeld der Zeile, die jetzt wieder eines hat.
+    const feld = inhalt.querySelector(`[data-feld="zuletzt"][data-ort="zeile"][data-id="${CSS.escape(id)}"]`);
+    feld?.closest('.pflicht')?.scrollIntoView({ block: 'center' });
+    feld?.focus({ preventScroll: true });
+    return;
   }
 
   if (d.nachtragen !== undefined) return nachtragen(d.nachtragen);
@@ -896,8 +933,8 @@ function nachtragen(id) {
     ? `Erledigung vom ${datum} unter „Frühere Erledigungen“ nachgetragen. Der Stichtag bleibt.`
     : `Erledigung vom ${datum} eingetragen. ${D.stichtagSatz({ ...p, zuletzt: neu.zuletzt })}${neu.archiviert ? ` Die vom ${D.formatDatum(D.parseISO(neu.archiviert))} steht unter „Frühere Erledigungen“.` : ''}`;
   aendern((z) => {
-    Object.assign(z.pflichten.find((x) => x.id === id), { zuletzt: neu.zuletzt, verlauf: neu.verlauf });
-  }, text, { frisch: neu.art === 'neu' ? id : null });
+    Object.assign(z.pflichten.find((x) => x.id === id), { zuletzt: neu.zuletzt, verlauf: neu.verlauf, unbekannt: false });
+  }, text, { frisch: neu.art === 'neu' || neu.art === 'erst' ? id : null });
   // Eine neue Erledigung kann die Zeile in eine andere Gruppe schieben: der Zeile folgen.
   const zeile = document.getElementById(`p-${id}`);
   const knopf = zeile?.querySelector('[data-nachtragen]');
@@ -946,7 +983,7 @@ inhalt.addEventListener('change', (e) => {
     if (!k) return;
     if (el.checked) return aendern((z) => { z.pflichten.push(ausKatalog(k)); }, '');
     const betroffen = zustand.pflichten.filter((p) => p.katalogId === k.id);
-    const hatDaten = betroffen.some((p) => p.zuletzt || p.gueltigBis || p.notiz);
+    const hatDaten = betroffen.some((p) => p.zuletzt || p.gueltigBis || p.notiz || p.unbekannt);
     const text = betroffen.length > 1 ? `${zahlwort(betroffen.length)} Exemplare entfernt.` : hatDaten ? 'Pflicht samt Datum entfernt.' : '';
     return aendern((z) => { z.pflichten = z.pflichten.filter((p) => p.katalogId !== k.id); }, text);
   }

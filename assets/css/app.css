@@ -275,6 +275,8 @@ input:hover { border-color: var(--tinte); }
 }
 .plakette__leer { fill: none; stroke: var(--linie-stark); stroke-width: 2; stroke-dasharray: 5 5; }
 .plakette__strich { stroke: var(--linie-stark); stroke-width: 4; stroke-linecap: round; }
+/* Datum unbekannt: leere Plakette, aber in Rot, denn die Pflicht gilt als fällig. */
+.plakette--ueberfaellig .plakette__leer, .plakette--ueberfaellig .plakette__strich { stroke: var(--rot); }
 
 .plakette--gross {
   width: clamp(11rem, 24vw, 17rem);
@@ -419,6 +421,26 @@ input:hover { border-color: var(--tinte); }
 .pflicht__eintrag { gap: 0.125rem; }
 .pflicht__eintrag span { font-size: 0.875rem; font-weight: 500; }
 .pflicht__eintrag input[type='date'] { inline-size: 10.5rem; min-height: 2.25rem; padding-inline: var(--raum-2); }
+.pflicht__eintrag > label { display: grid; gap: 0.125rem; }
+
+/* „Datum unbekannt“ unter dem Datumsfeld und „zurück“ in den Details: leise Textknöpfe wie „Streichen“. */
+.pflicht__unbekannt, .pflicht__zurueck button {
+  min-height: 1.5rem;
+  padding: 0 var(--raum-1);
+  border: 0;
+  border-radius: 0.25rem;
+  background: none;
+  color: var(--tinte-leise);
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+.pflicht__unbekannt { justify-self: start; margin-inline-start: calc(-1 * var(--raum-1)); }
+.pflicht__unbekannt:hover, .pflicht__zurueck button:hover { color: var(--tinte); }
+.pflicht__zurueck { grid-column: 1 / -1; margin: 0; font-size: 0.9375rem; color: var(--tinte-leise); }
+.pflicht__zurueck button { padding: 0; font-size: inherit; }
 
 .pflicht__aktionen { display: flex; gap: var(--raum-2); }
 /* „Neue Karte“ ist kürzer als „Heute erledigt“; gleiche Breite hält die Datumsspalte bündig. */

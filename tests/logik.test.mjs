@@ -526,7 +526,7 @@ test('Katalog: Ablaufdatum nur bei Karten, dort ohne Richtwert', () => {
 test('Eigene Pflicht mit festem Datum: Speicherformat Version 6', async () => {
   const { druckZeilen } = await import('../assets/js/druck.js');
   const { VERSION, weiteresExemplar, eigenePflicht, zusammenfuehren } = await import('../assets/js/store.js');
-  assert.equal(VERSION, 6);
+  assert.ok(VERSION >= 6);
   const heute = tag('2026-12-04');
   // Neu angelegt: ohne Datum offen, als festes Datum benannt.
   const fest = eigenePflicht('Wartungsvertrag Klimaanlage', 12, { ablauf: true });
@@ -548,7 +548,7 @@ test('Eigene Pflicht mit festem Datum: Speicherformat Version 6', async () => {
   const alt = normalisieren({ version: 5, pflichten: [
     { id: 'eigen-a', katalogId: null, titel: 'Wartung', intervallMonate: 12, zuletzt: '2026-01-10', gueltigBis: '2027-01-01' },
   ] });
-  assert.deepEqual([alt.version, alt.pflichten[0].ablauf, alt.pflichten[0].gueltigBis, alt.pflichten[0].zuletzt], [6, false, null, '2026-01-10']);
+  assert.deepEqual([alt.version, alt.pflichten[0].ablauf, alt.pflichten[0].gueltigBis, alt.pflichten[0].zuletzt], [VERSION, false, null, '2026-01-10']);
   assert.equal(D.toISO(D.faelligAm(alt.pflichten[0])), '2027-01-10');
   // Gespeichert und wieder geladen bleibt alles erhalten.
   const geladen = normalisieren(JSON.parse(JSON.stringify({ version: 6, pflichten: [mit] }))).pflichten[0];
@@ -699,4 +699,60 @@ test('Übersicht und Druckblatt ordnen gleich: Stichtag, dann Titel, ohne Datum 
   // Die Eingabe bleibt unverändert.
   assert.deepEqual(pflichten.map((p) => p.id), ['o2', 's2', 'o1', 's1', 'ue', 'fest']);
   assert.deepEqual(D.ordnen([], heute), []);
+});
+
+test('Datum unbekannt: gilt als fällig, ohne Stichtag, ganz oben (Speicherformat 7)', async () => {
+  const { druckZeilen, druckZusammenfassung } = await import('../assets/js/druck.js');
+  const { VERSION, eigenePflicht, weiteresExemplar, zusammenfuehren, sicherungsHinweis } = await import('../assets/js/store.js');
+  assert.equal(VERSION, 7);
+  const heute = tag('2026-12-10');
+  const unbekannt = { id: 'u', katalogId: null, titel: 'Gefährdungsbeurteilung', intervallMonate: 24, zuletzt: null, notiz: '', unbekannt: true };
+  const datiert = { id: 'd', katalogId: null, titel: 'Alpha', intervallMonate: 12, zuletzt: '2025-11-01', notiz: '' };
+  const offen = { id: 'o', katalogId: null, titel: 'Aaa ohne Datum', intervallMonate: 12, zuletzt: null, notiz: '' };
+  assert.equal(D.istUnbekannt(unbekannt), true);
+  assert.equal(D.status(unbekannt, heute), 'ueberfaellig');
+  assert.equal(D.faelligAm(unbekannt), null);
+  // Sobald ein Datum da ist, zählt nur noch das Datum.
+  assert.equal(D.istUnbekannt({ ...unbekannt, zuletzt: '2026-12-10' }), false);
+  assert.equal(D.status({ ...unbekannt, zuletzt: '2026-12-10' }, heute), 'geplant');
+  // Karten und feste Daten lassen sich nachsehen: dort wirkt das Feld nicht.
+  assert.equal(D.istUnbekannt({ ...unbekannt, katalogId: 'ehba' }), false);
+  assert.equal(D.istUnbekannt({ ...unbekannt, ablauf: true }), false);
+  assert.equal(D.status({ ...unbekannt, ablauf: true }, heute), 'offen');
+
+  const geordnet = D.ordnen([offen, datiert, unbekannt], heute);
+  assert.deepEqual(geordnet.map((e) => e.pflicht.id), ['u', 'd', 'o']);
+  assert.equal(geordnet[0].tage, null);
+  const zeilen = druckZeilen([offen, datiert, unbekannt], heute);
+  assert.deepEqual(zeilen.map((z) => z.id), ['u', 'd', 'o']);
+  assert.equal(zeilen[0].zuletzt, 'unbekannt');
+  assert.equal(zeilen[0].faellig, '');
+  assert.equal(zeilen[0].stand, 'überfällig');
+  assert.equal(zeilen[2].zuletzt, '');
+  assert.equal(druckZusammenfassung(zeilen), '3 Pflichten, 2 überfällig, 1 ohne Datum');
+  // Im Kalender gibt es dafür keinen Termin.
+  assert.ok(!alsICS([unbekannt]).includes('BEGIN:VEVENT'));
+
+  // Speicherformat: Ältere Stände bekommen false; mit Datum oder bei Karten wird es false.
+  const z = normalisieren({ version: 6, pflichten: [
+    { id: 'a', katalogId: null, titel: 'A', intervallMonate: 12 },
+    { id: 'b', katalogId: null, titel: 'B', intervallMonate: 12, unbekannt: true },
+    { id: 'c', katalogId: null, titel: 'C', intervallMonate: 12, unbekannt: true, zuletzt: '2026-01-01' },
+    { id: 'ehba', katalogId: 'ehba', titel: 'eHBA', intervallMonate: 60, unbekannt: true },
+    { id: 'e', katalogId: null, titel: 'E', intervallMonate: 12, unbekannt: 'ja' },
+  ] });
+  assert.equal(z.version, 7);
+  assert.deepEqual(z.pflichten.map((p) => p.unbekannt), [false, true, false, false, false]);
+  assert.equal(ausKatalog(KATALOG[0]).unbekannt, false);
+  assert.equal(eigenePflicht('X', 12).unbekannt, false);
+  assert.equal(weiteresExemplar(z.pflichten, 'b').unbekannt, false);
+  // Auch „Datum unbekannt“ ist eine Angabe, die eine Sicherung wert ist.
+  assert.deepEqual(sicherungsHinweis({ pflichten: [z.pflichten[1]], gesichertAm: null }, heute), { art: 'nie' });
+
+  // Zusammenführen: unbekannt bleibt, solange keine Seite ein Datum kennt.
+  const hier = normalisieren({ pflichten: [{ id: 'b', titel: 'B', intervallMonate: 12, unbekannt: true }, { id: 'f', titel: 'F', intervallMonate: 12 }] }).pflichten;
+  const datei = normalisieren({ pflichten: [{ id: 'b', titel: 'B', intervallMonate: 12, zuletzt: '2026-05-01' }, { id: 'f', titel: 'F', intervallMonate: 12, unbekannt: true }] }).pflichten;
+  const m = zusammenfuehren(hier, datei);
+  assert.deepEqual(m.pflichten.map((p) => [p.id, p.zuletzt, p.unbekannt]), [['b', '2026-05-01', false], ['f', null, true]]);
+  assert.equal(m.aktualisiert, 2);
 });
