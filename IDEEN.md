@@ -11,9 +11,14 @@ Anregungen für den Nachtlauf. Keine Reihenfolge, keine Pflicht. Erledigtes stre
 - ~~Verlauf je Pflicht: wann wurde sie in der Vergangenheit erledigt~~ (erledigt 29.11.2026: „Frühere Erledigungen“ unter „Details“, Speicherformat Version 4; im Druckblatt steht die Erledigung davor)
 - Filter oder Suche, sobald die Liste lang wird
 - ~~Katalog weiter nachlesen: DGUV Vorschrift 1 und 3, ArbSchG, ArbMedVV, QM-Richtlinie, IfSG § 23, KBV-IT-Sicherheitsrichtlinie~~ (erledigt 06.12.2026: 20 von 25 Einträgen mit Prüfdatum; die DGUV-Vorschriften liegen als PDF unter publikationen.dguv.de/widgets/pdf/download/article/<Nummer>, V1 = 2909, V3 = 1052)
-- Noch ungeprüft: Hygieneplan (TRBA 250 war bei der BAuA nicht abrufbar, HTTP 403), Datenschutz-Schulung (DSGVO Art. 32, eventuell Art. 39 Abs. 1 Buchst. b), Quartalsabrechnung, Kartenlaufzeiten von eHBA und SMC-B
+- ~~Noch ungeprüft: Hygieneplan, Datenschutz-Schulung~~ (erledigt 11.12.2026: TRBA 250 Nr. 4.1.6 als PDF gelesen, BayMedHygV §§ 1, 3, DSGVO Art. 29, 32, 39; dabei neu „Gefährdungsbeurteilung Biostoffe überprüfen“ nach BioStoffV § 4 Abs. 2, alle zwei Jahre, im Startpaket)
+- Noch ungeprüft: Quartalsabrechnung (jede KV eigene Frist), Kartenlaufzeiten von eHBA und SMC-B (gematik-Fachportal nennt keine Laufzeit, kbv.de 403/404; als Nächstes die Seiten von D-Trust oder die Herausgaberichtlinie des eHBA versuchen)
+- Die DSGVO war auf EUR-Lex nicht abrufbar (leere Antwort); gelesen auf dsgvo-gesetz.de. Bei Gelegenheit gegen den amtlichen Text abgleichen
+- Die TRBA 250 liegt bei der BAuA als PDF unter /DE/Angebote/Regelwerk/TRBA/pdf/TRBA-250.pdf?__blob=publicationFile (die HTML-Seite liefert 404); mit pdftotext lesbar. Ausgabe November 2025
+- Wer das Startpaket schon geladen hat, erfährt von neu hinzugekommenen Startpflichten nur über den Werdegang. Eventuell im Katalog oder unter der Übersicht leise darauf hinweisen („1 neue Pflicht im Startpaket“), ohne aufdringlich zu werden
+- Die TRBA 250 enthält weitere feste Fristen, etwa zur Unterweisung (Nr. 7.2 Abs. 3, mindestens jährlich, schon im Katalog). Weitere Technische Regeln (TRGS 525?) auf feste Fristen für Praxen durchsehen
 - Arbeitsmedizinische Vorsorge: Fristen der AMR 2.1 nachlesen, sobald die BAuA-Seite abrufbar ist; bisher verweist der Hinweis nur auf Betriebsärztin oder Betriebsarzt
-- Hygieneplan: Landeshygieneverordnungen (etwa die bayerische MedHygV) prüfen, ob und für welche Praxen sie einen Hygieneplan vorschreiben; der Hinweis nennt bisher nur IfSG § 23 Abs. 5 allgemein
+- ~~Hygieneplan: Landeshygieneverordnungen (etwa die bayerische MedHygV) prüfen~~ (11.12.2026: Bayern verlangt ihn für Praxen mit invasiven Eingriffen, § 1 Abs. 2 Nr. 8 und § 3 Satz 4; andere Länder noch nicht gelesen)
 - Ersthelfer: Die DGUV Vorschrift 1 zählt Gesundheitsberufe unter Bedingungen als fortgebildet. Ob der Eintrag deshalb aus dem Startpaket fernbleiben soll (bisher nicht drin), bei Gelegenheit überdenken
 - Gerätesicherheit: Die Durchführungsanweisungen zur DGUV Vorschrift 3 (BG-Fassung) selbst nachlesen; gelesen wurde die gleichlautende Vorschrift 4 der Unfallkassen
 - ~~MTK-Fristen beginnen laut MPBetreibV § 15 Abs. 5 erst mit Ablauf des Jahres der letzten Kontrolle~~ (erledigt 02.12.2026: Feld `fristende` im Katalog, MTK „ab Jahresende“, STK „zum Monatsende“)

@@ -14,7 +14,7 @@ Der Nutzer wählt aus einem Katalog, was für seine Praxis gilt, und trägt ein,
 
 ## Was es kann (Stand Grundgerüst)
 
-- Katalog mit 25 Pflichten in fünf Bereichen, jeweils mit Quelle; Richtwerte sind als solche markiert; wo die Quelle im Wortlaut nachgelesen wurde, steht das Datum dabei (Stand 06.12.2026: 20 von 25, mit Fundstelle bis auf den Absatz)
+- Katalog mit 26 Pflichten in fünf Bereichen, jeweils mit Quelle; Richtwerte sind als solche markiert; wo die Quelle im Wortlaut nachgelesen wurde, steht das Datum dabei (Stand 11.12.2026: 23 von 26, mit Fundstelle bis auf den Absatz). Das Startpaket lässt sich erneut laden, um neu hinzugekommene Startpflichten nachzutragen
 - Startpaket „Typische Hausarztpraxis“; danach steht der Fokus gleich im Datumsfeld der ersten Pflicht ohne Datum, und der Hinweis über „Noch ohne Datum“ sagt, welches Datum fehlt (letzte Erledigung, Ablaufdatum der Karte oder fester Tag)
 - Fristende nach Quelle: Die STK ist laut MPBetreibV § 12 zum Monatsende fällig, bei der MTK beginnt die Frist laut § 15 Abs. 5 erst mit Ablauf des Jahres; hinter dem Takt steht „zum Monatsende“ bzw. „ab Jahresende“. Die BtM-Bestandsprüfung ist laut BtMVV § 13 Abs. 2 am Ende jedes Kalendermonats fällig; ihr Stichtag ist immer ein Monatsende, eine Prüfung bis zum 15. zählt für den Vormonat. Alles andere rechnet auf den Tag genau
 - Eigene Pflichten mit freiem Intervall oder mit festem Datum (etwa Vertragsende, Zertifikat des Konnektors): Bei festem Datum ist das eingetragene „Fällig am“ der Stichtag, der Knopf in der Zeile heißt „Neues Datum“

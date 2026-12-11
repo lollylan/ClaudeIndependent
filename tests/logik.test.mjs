@@ -84,9 +84,26 @@ test('Katalog: am 06.12.2026 nachgelesene Fundstellen', () => {
   for (const id of ['gefaehrdungsbeurteilung', 'notfalltraining', 'arbmed-vorsorge', 'dguv-v3', 'notfallausruestung', 'qm-selbstbewertung', 'ruecksicherung', 'hygieneplan']) {
     assert.ok(k(id).richtwert, `${id} sollte Richtwert sein`);
   }
-  // Die TRBA 250 war nicht abrufbar: Der Hygieneplan trägt deshalb kein Prüfdatum.
-  assert.equal(k('hygieneplan').geprueft, undefined);
   assert.match(k('hygieneplan').grundlage, /IfSG § 23 Abs\. 5/);
+});
+
+test('Katalog: am 11.12.2026 nachgelesene Fundstellen', () => {
+  const k = (id) => KATALOG.find((x) => x.id === id);
+  // BioStoffV § 4 Abs. 2: Gefährdungsbeurteilung mindestens jedes zweite Jahr überprüfen, ein festes Intervall.
+  const bio = k('gefaehrdungsbeurteilung-biostoffe');
+  assert.equal(bio.intervallMonate, 24);
+  assert.ok(!bio.richtwert);
+  assert.ok(bio.starter);
+  assert.match(bio.grundlage, /BioStoffV § 4 Abs\. 2/);
+  // Die allgemeine Gefährdungsbeurteilung nach ArbSchG bleibt ein Richtwert.
+  assert.ok(k('gefaehrdungsbeurteilung').richtwert);
+  // TRBA 250, IfSG und DSGVO nennen kein Intervall: Richtwert, aber nachgelesen.
+  for (const id of ['hygieneplan', 'datenschutz-schulung']) {
+    assert.ok(k(id).richtwert, `${id} sollte Richtwert sein`);
+    assert.equal(k(id).geprueft, '2026-12-11');
+  }
+  assert.match(k('hygieneplan').grundlage, /TRBA 250 Nr\. 4\.1\.6/);
+  assert.match(k('datenschutz-schulung').grundlage, /Art\. 32 Abs\. 4/);
 });
 
 test('normalisieren verwirft Unbrauchbares und behält Gültiges', () => {

@@ -50,8 +50,15 @@ export const KATALOG = [
     id: 'gefaehrdungsbeurteilung', bereich: 'team', starter: true, richtwert: true,
     titel: 'Gefährdungsbeurteilung überprüfen', intervallMonate: 12,
     grundlage: 'ArbSchG §§ 3, 5, 6',
-    hinweis: 'Das Gesetz nennt keine Frist. Die Maßnahmen sind auf ihre Wirksamkeit zu überprüfen und sich ändernden Gegebenheiten anzupassen (§ 3); Ergebnis der Beurteilung und der Überprüfung gehören in die Unterlagen (§ 6). Jährlich ist ein Richtwert, dazu bei jeder Änderung der Arbeitsbedingungen.',
+    hinweis: 'Das Gesetz nennt keine Frist. Die Maßnahmen sind auf ihre Wirksamkeit zu überprüfen und sich ändernden Gegebenheiten anzupassen (§ 3); Ergebnis der Beurteilung und der Überprüfung gehören in die Unterlagen (§ 6). Jährlich ist ein Richtwert, dazu bei jeder Änderung der Arbeitsbedingungen. Für den Teil zu Biostoffen gilt eine feste Frist; dafür gibt es einen eigenen Eintrag.',
     geprueft: '2026-12-06',
+  },
+  {
+    id: 'gefaehrdungsbeurteilung-biostoffe', bereich: 'team', starter: true,
+    titel: 'Gefährdungsbeurteilung Biostoffe überprüfen', intervallMonate: 24,
+    grundlage: 'BioStoffV § 4 Abs. 2, TRBA 250 Nr. 3.2.2',
+    hinweis: 'Mindestens jedes zweite Jahr überprüfen und bei Bedarf aktualisieren; unverzüglich, wenn sich die Arbeitsbedingungen maßgeblich ändern oder die Schutzmaßnahmen nicht wirken. Ist keine Aktualisierung nötig, wird das mit dem Datum der Überprüfung in der Dokumentation vermerkt.',
+    geprueft: '2026-12-11',
   },
   {
     id: 'brandschutz-unterweisung', bereich: 'team',
@@ -130,8 +137,9 @@ export const KATALOG = [
   {
     id: 'hygieneplan', bereich: 'hygiene', starter: true, richtwert: true,
     titel: 'Hygieneplan überprüfen und aktualisieren', intervallMonate: 12,
-    grundlage: 'IfSG § 23 Abs. 5, Hygieneverordnung Ihres Landes, TRBA 250',
-    hinweis: 'IfSG § 23 Abs. 5 verlangt Hygienepläne ausdrücklich etwa von Einrichtungen für ambulantes Operieren; für Arztpraxen, in denen invasive Eingriffe vorgenommen werden, können die Länder sie per Verordnung vorschreiben. Ein Intervall für die Durchsicht nennt das Gesetz nicht; jährlich ist gängige Praxis, zusätzlich bei jeder Änderung der Abläufe.',
+    grundlage: 'TRBA 250 Nr. 4.1.6, IfSG § 23 Abs. 5, Hygieneverordnung Ihres Landes',
+    hinweis: 'Nach der TRBA 250 legt der Arbeitgeber die Maßnahmen gegen Infektionsgefährdung entsprechend der Gefährdungsbeurteilung schriftlich in einem Hygieneplan fest (Reinigung, Desinfektion, ggf. Sterilisation, Ver- und Entsorgung). IfSG § 23 Abs. 5 verlangt Hygienepläne ausdrücklich etwa von Einrichtungen für ambulantes Operieren; für Arztpraxen, in denen invasive Eingriffe vorgenommen werden, können die Länder sie per Verordnung vorschreiben, so etwa Bayern (MedHygV § 1 Abs. 2 Nr. 8, § 3: kontinuierlich fortschreiben). Ein festes Intervall nennt keine dieser Quellen; jährlich ist gängige Praxis, zusätzlich bei jeder Änderung der Abläufe.',
+    geprueft: '2026-12-11',
   },
   {
     id: 'aufbereitung-validierung', bereich: 'hygiene', richtwert: true,
@@ -173,8 +181,9 @@ export const KATALOG = [
   {
     id: 'datenschutz-schulung', bereich: 'orga', starter: true, richtwert: true,
     titel: 'Datenschutz-Schulung des Teams', intervallMonate: 12,
-    grundlage: 'DSGVO Art. 32 (organisatorische Maßnahmen)',
-    hinweis: 'Kein gesetzliches Intervall; jährliche Auffrischung ist üblich.',
+    grundlage: 'DSGVO Art. 29, Art. 32 Abs. 4, Art. 39 Abs. 1',
+    hinweis: 'Die Praxis stellt sicher, dass alle, die Zugang zu personenbezogenen Daten haben, diese nur auf ihre Anweisung verarbeiten (Art. 29, Art. 32 Abs. 4). Ist eine Datenschutzbeauftragte oder ein Datenschutzbeauftragter benannt, gehören Unterrichtung, Sensibilisierung und Schulung der Beschäftigten zu deren Aufgaben (Art. 39 Abs. 1). Ein Intervall nennt die DSGVO nicht; jährliche Auffrischung ist üblich.',
+    geprueft: '2026-12-11',
   },
   {
     id: 'quartalsabrechnung', bereich: 'orga', starter: true,
