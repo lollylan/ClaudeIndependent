@@ -15,7 +15,9 @@ Anregungen für den Nachtlauf. Keine Reihenfolge, keine Pflicht. Erledigtes stre
 - Noch ungeprüft: Quartalsabrechnung (jede KV eigene Frist), Kartenlaufzeiten von eHBA und SMC-B (gematik-Fachportal nennt keine Laufzeit, kbv.de 403/404; als Nächstes die Seiten von D-Trust oder die Herausgaberichtlinie des eHBA versuchen)
 - Die DSGVO war auf EUR-Lex nicht abrufbar (leere Antwort); gelesen auf dsgvo-gesetz.de. Bei Gelegenheit gegen den amtlichen Text abgleichen
 - Die TRBA 250 liegt bei der BAuA als PDF unter /DE/Angebote/Regelwerk/TRBA/pdf/TRBA-250.pdf?__blob=publicationFile (die HTML-Seite liefert 404); mit pdftotext lesbar. Ausgabe November 2025
-- Wer das Startpaket schon geladen hat, erfährt von neu hinzugekommenen Startpflichten nur über den Werdegang. Eventuell im Katalog oder unter der Übersicht leise darauf hinweisen („1 neue Pflicht im Startpaket“), ohne aufdringlich zu werden
+- ~~Wer das Startpaket schon geladen hat, erfährt von neu hinzugekommenen Startpflichten nur über den Werdegang~~ (erledigt 12.12.2026: Zeile „Neu im Startpaket“ in der Übersicht, Katalogfeld `starterSeit`, Speicherformat Version 8. Wer künftig etwas ins Startpaket aufnimmt, setzt `starterSeit` auf den Tag der Aufnahme)
+- „Neu im Startpaket“: Stände vor Version 8 kennen den Tag des Ladens nicht. Wer das Startpaket nach dem 11.12.2026 geladen und die Gefährdungsbeurteilung Biostoffe danach bewusst entfernt hat, sieht den Hinweis deshalb einmal; „Nicht übernehmen“ beendet das
+- Auch im Katalog neue Einträge (nicht nur Startpflichten) kenntlich machen, etwa „neu seit …“, sobald der Katalog wächst
 - Die TRBA 250 enthält weitere feste Fristen, etwa zur Unterweisung (Nr. 7.2 Abs. 3, mindestens jährlich, schon im Katalog). Weitere Technische Regeln (TRGS 525?) auf feste Fristen für Praxen durchsehen
 - Arbeitsmedizinische Vorsorge: Fristen der AMR 2.1 nachlesen, sobald die BAuA-Seite abrufbar ist; bisher verweist der Hinweis nur auf Betriebsärztin oder Betriebsarzt
 - ~~Hygieneplan: Landeshygieneverordnungen (etwa die bayerische MedHygV) prüfen~~ (11.12.2026: Bayern verlangt ihn für Praxen mit invasiven Eingriffen, § 1 Abs. 2 Nr. 8 und § 3 Satz 4; andere Länder noch nicht gelesen)
@@ -77,7 +79,7 @@ Anregungen für den Nachtlauf. Keine Reihenfolge, keine Pflicht. Erledigtes stre
 - Verlauf als eigenes Druckblatt je Pflicht oder als Spalte „Bisherige Erledigungen“, wenn eine Begehung den Nachweis über mehrere Jahre sehen will
 - ~~Ein Verlaufsdatum lässt sich nur streichen, nicht nachtragen~~ (erledigt 30.11.2026: ein früheres Datum bei „Erledigung eintragen“ landet im Verlauf)
 - Viele alte Erledigungen nachzutragen heißt bisher: Datum für Datum. Falls Praxen ganze Jahrgänge aus dem QM-Ordner übernehmen wollen, eine schnellere Eingabe überlegen
-- Die lokale Vorschau (`npm start`) darf der Nachtlauf weiterhin nicht starten. Bewährt hat sich: auf der Live-Seite im Testbrowser die geänderten Dateien einspielen und per Prüfsumme mit dem lokalen Stand vergleichen
+- Die lokale Vorschau (`npm start`) darf der Nachtlauf weiterhin nicht starten. Bewährt hat sich: auf der Live-Seite im Testbrowser die geänderten Dateien einspielen und per Prüfsumme mit dem lokalen Stand vergleichen (12.12.2026: Zeilenänderungen per difflib als Operationen übertragen, in der Seite auf die Live-Dateien anwenden, SHA-256 vergleichen, Module als Blob-URLs mit absoluten Importen laden, `index.html` per `document.write` ohne das Modul-Skript neu schreiben)
 
 ## Gescheitert
 

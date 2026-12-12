@@ -377,6 +377,8 @@ input:hover { border-color: var(--tinte); }
 }
 .sicherung p { max-width: 70ch; color: var(--tinte-leise); font-size: 0.9375rem; }
 .sicherung strong { color: var(--tinte); font-weight: 600; }
+.sicherung + .sicherung { margin-top: var(--raum-3); }
+.sicherung__knoepfe { display: flex; flex-wrap: wrap; gap: var(--raum-2); }
 
 /* Gruppen und Pflichtenliste */
 

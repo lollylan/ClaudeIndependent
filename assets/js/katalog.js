@@ -5,6 +5,9 @@
 // - `richtwert: true`, wenn die Quelle KEIN festes Intervall vorgibt und der
 //   Wert nur eine gängige Praxis ist. Der Nutzer kann jedes Intervall ändern.
 // - `starter: true` = Teil des Startpakets "Typische Hausarztpraxis".
+// - `starterSeit`: Tag (JJJJ-MM-TT), an dem der Eintrag nachträglich ins Startpaket kam. Wer das
+//   Startpaket früher geladen hat, bekommt in der Übersicht einen Hinweis darauf (neueStartpflichten
+//   in store.js). Bei Einträgen, die von Anfang an dabei waren, weglassen.
 // - `fristende`: 'monat' oder 'jahr', wenn die Quelle die Frist bis zum Ablauf des Monats laufen
 //   oder erst mit Ablauf des Jahres beginnen lässt; 'kalendermonat', wenn sie eine Pflicht am Ende
 //   jedes Kalendermonats verlangt (siehe faelligAm in datum.js). Sonst weglassen.
@@ -54,7 +57,7 @@ export const KATALOG = [
     geprueft: '2026-12-06',
   },
   {
-    id: 'gefaehrdungsbeurteilung-biostoffe', bereich: 'team', starter: true,
+    id: 'gefaehrdungsbeurteilung-biostoffe', bereich: 'team', starter: true, starterSeit: '2026-12-11',
     titel: 'Gefährdungsbeurteilung Biostoffe überprüfen', intervallMonate: 24,
     grundlage: 'BioStoffV § 4 Abs. 2, TRBA 250 Nr. 3.2.2',
     hinweis: 'Mindestens jedes zweite Jahr überprüfen und bei Bedarf aktualisieren; unverzüglich, wenn sich die Arbeitsbedingungen maßgeblich ändern oder die Schutzmaßnahmen nicht wirken. Ist keine Aktualisierung nötig, wird das mit dem Datum der Überprüfung in der Dokumentation vermerkt.',

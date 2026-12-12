@@ -2,7 +2,7 @@
 // Es gibt keinen Server und keine Netzwerkübertragung der Nutzerdaten.
 
 import { istISO, parseISO, tageBis, heute, VORLAUF_MAX_WOCHEN, istAblauf, pruefeGueltigBis, istUnbekannt } from './datum.js';
-import { katalogEintrag } from './katalog.js';
+import { KATALOG, katalogEintrag } from './katalog.js';
 
 const SCHLUESSEL = 'stichtag.v1';
 // Version 2: gesichertAm und geaendertAm für den Hinweis auf eine fällige Sicherung.
@@ -18,7 +18,9 @@ const SCHLUESSEL = 'stichtag.v1';
 // Version 7: unbekannt je Pflicht. true heißt: Das letzte Datum ist unbekannt oder die Pflicht wurde
 // nie erledigt; sie gilt als fällig, bis ein Datum eingetragen ist. Ältere Pflichten bekommen false.
 // Das Feld gilt nur ohne letztes Datum und nur bei Pflichten mit Intervall; sonst wird es false.
-export const VERSION = 7;
+// Version 8: startpaketStand, der Tag, an dem das Startpaket zuletzt geladen oder ein Hinweis auf neue
+// Startpflichten erledigt wurde. Ältere Stände bekommen null (siehe neueStartpflichten); die Pflichten bleiben unverändert.
+export const VERSION = 8;
 
 // So viele frühere Erledigungen behält Stichtag je Pflicht; die ältesten fallen heraus.
 export const VERLAUF_MAX = 30;
@@ -98,7 +100,21 @@ function vorlauf(wert) {
 export const SICHERUNG_TAGE = 30;
 
 export function leererZustand() {
-  return { version: VERSION, pflichten: [], gesichertAm: null, geaendertAm: null };
+  return { version: VERSION, pflichten: [], gesichertAm: null, geaendertAm: null, startpaketStand: null };
+}
+
+// Pflichten, die nach dem Laden des Startpakets neu hineingekommen sind (Katalogfeld `starterSeit`) und
+// in der Liste fehlen. Ohne startpaketStand (Stände vor Version 8) zählt jeder nachträgliche Eintrag als
+// neu, sofern überhaupt etwas aus dem Startpaket in der Liste steht; wer es nie geladen hat, bekommt
+// keinen Hinweis. Ergebnis: Katalogeinträge, ältester Zugang zuerst.
+export function neueStartpflichten(zustand, katalog = KATALOG) {
+  const vorhanden = new Set(zustand.pflichten.map((p) => p.katalogId).filter(Boolean));
+  const starter = katalog.filter((k) => k.starter);
+  if (!starter.some((k) => vorhanden.has(k.id))) return [];
+  const stand = istISO(zustand.startpaketStand) ? zustand.startpaketStand : '';
+  return starter
+    .filter((k) => istISO(k.starterSeit) && k.starterSeit > stand && !vorhanden.has(k.id))
+    .sort((a, b) => a.starterSeit.localeCompare(b.starterSeit));
 }
 
 // Bringt beliebige Eingaben (alter Speicherstand, importierte Datei) in die
@@ -108,6 +124,7 @@ export function normalisieren(roh) {
   if (!roh || typeof roh !== 'object' || !Array.isArray(roh.pflichten)) return z;
   z.gesichertAm = istISO(roh.gesichertAm) ? roh.gesichertAm : null;
   z.geaendertAm = istISO(roh.geaendertAm) ? roh.geaendertAm : null;
+  z.startpaketStand = istISO(roh.startpaketStand) ? roh.startpaketStand : null;
   const gesehen = new Set();
   for (const p of roh.pflichten) {
     if (!p || typeof p !== 'object') continue;

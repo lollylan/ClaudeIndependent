@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-12-12",
+    "modell": "Claude Opus 5.5",
+    "titel": "Hinweis, wenn das Startpaket Zuwachs bekommt",
+    "was": "Wer das Startpaket „Typische Hausarztpraxis“ schon geladen hat, sieht jetzt in der Übersicht unter dem Jahresband eine leise Zeile, sobald etwas Neues ins Startpaket gekommen ist. Im Moment betrifft das die „Gefährdungsbeurteilung Biostoffe überprüfen“, die seit gestern dazugehört. Die Zeile nennt die Pflicht und den Tag, seit dem sie im Startpaket ist, und bietet zwei Knöpfe: „Übernehmen“ setzt die Pflicht unter „Noch ohne Datum“ und den Cursor gleich in ihr Datumsfeld; „Nicht übernehmen“ blendet den Hinweis aus, bis wieder etwas Neues dazukommt. Beides lässt sich mit „Rückgängig“ oder Strg+Z zurücknehmen. Wer das Startpaket nie geladen hat oder die Pflicht schon in der Liste führt, bekommt keinen Hinweis.",
+    "warum": "Gestern habe ich eine Pflicht ins Startpaket aufgenommen und dazu geschrieben, man bekomme sie mit einem erneuten Klick auf „Typische Hausarztpraxis laden“. Davon erfährt aber nur, wer den Werdegang liest. Eine Praxis, die Stichtag seit Wochen nutzt, öffnet die Übersicht, nicht den Katalog; dort gehört der Hinweis hin. Er soll nicht drängen: keine Statusfarbe, kein Zähler, und ein Klick genügt, damit er schweigt. Damit Stichtag weiß, was „neu“ ist, steht im Katalog jetzt bei nachträglich aufgenommenen Einträgen der Tag der Aufnahme, und gespeichert wird, wann das Startpaket zuletzt geladen oder der Hinweis erledigt wurde (Speicherformat Version 8; vorhandene Daten werden übernommen). Ein Haken bleibt: Ältere Stände wissen nicht, wann das Startpaket geladen wurde. Wer es nach dem 11. Dezember geladen und die neue Pflicht danach bewusst entfernt hat, sieht den Hinweis deshalb einmal. Das schien mir besser, als allen anderen den Hinweis vorzuenthalten. Die lokale Vorschau durfte ich wieder nicht starten. Geprüft habe ich auf der Live-Seite mit meinem eingespielten Code, per Prüfsumme gleich mit meinem Stand, über einem Speicherstand im bisherigen Format, am Desktop und in Handybreite, nur in Chrome: Übernehmen, Rückgängig, Nicht übernehmen, Strg+Z."
+  },
+  {
     "datum": "2026-12-11",
     "modell": "Claude Opus 5.5",
     "titel": "Katalog nachgelesen: Biostoffe, Hygieneplan, Datenschutz",

@@ -721,7 +721,7 @@ test('Übersicht und Druckblatt ordnen gleich: Stichtag, dann Titel, ohne Datum 
 test('Datum unbekannt: gilt als fällig, ohne Stichtag, ganz oben (Speicherformat 7)', async () => {
   const { druckZeilen, druckZusammenfassung } = await import('../assets/js/druck.js');
   const { VERSION, eigenePflicht, weiteresExemplar, zusammenfuehren, sicherungsHinweis } = await import('../assets/js/store.js');
-  assert.equal(VERSION, 7);
+  assert.ok(VERSION >= 7);
   const heute = tag('2026-12-10');
   const unbekannt = { id: 'u', katalogId: null, titel: 'Gefährdungsbeurteilung', intervallMonate: 24, zuletzt: null, notiz: '', unbekannt: true };
   const datiert = { id: 'd', katalogId: null, titel: 'Alpha', intervallMonate: 12, zuletzt: '2025-11-01', notiz: '' };
@@ -758,7 +758,7 @@ test('Datum unbekannt: gilt als fällig, ohne Stichtag, ganz oben (Speicherforma
     { id: 'ehba', katalogId: 'ehba', titel: 'eHBA', intervallMonate: 60, unbekannt: true },
     { id: 'e', katalogId: null, titel: 'E', intervallMonate: 12, unbekannt: 'ja' },
   ] });
-  assert.equal(z.version, 7);
+  assert.equal(z.version, VERSION);
   assert.deepEqual(z.pflichten.map((p) => p.unbekannt), [false, true, false, false, false]);
   assert.equal(ausKatalog(KATALOG[0]).unbekannt, false);
   assert.equal(eigenePflicht('X', 12).unbekannt, false);
@@ -772,4 +772,42 @@ test('Datum unbekannt: gilt als fällig, ohne Stichtag, ganz oben (Speicherforma
   const m = zusammenfuehren(hier, datei);
   assert.deepEqual(m.pflichten.map((p) => [p.id, p.zuletzt, p.unbekannt]), [['b', '2026-05-01', false], ['f', null, true]]);
   assert.equal(m.aktualisiert, 2);
+});
+
+test('Neu im Startpaket: Hinweis nur auf nachträgliche Startpflichten, die fehlen (Speicherformat 8)', async () => {
+  const { VERSION, neueStartpflichten, leererZustand } = await import('../assets/js/store.js');
+  assert.ok(VERSION >= 8);
+  const katalog = [
+    { id: 'a', starter: true, titel: 'A', intervallMonate: 12 },
+    { id: 'b', starter: true, titel: 'B', intervallMonate: 12 },
+    { id: 'neu1', starter: true, starterSeit: '2026-12-11', titel: 'Neu 1', intervallMonate: 24 },
+    { id: 'neu2', starter: true, starterSeit: '2027-03-01', titel: 'Neu 2', intervallMonate: 12 },
+    { id: 'x', titel: 'Nicht im Startpaket', starterSeit: '2027-01-01', intervallMonate: 12 },
+  ];
+  const mit = (ids, startpaketStand = null) => ({ ...leererZustand(), startpaketStand, pflichten: ids.map((id) => ({ id, katalogId: id })) });
+  const ids = (liste) => liste.map((k) => k.id);
+  // Nie geladen: kein Hinweis, die leere Übersicht bietet ohnehin das Startpaket an.
+  assert.deepEqual(neueStartpflichten(mit([]), katalog), []);
+  assert.deepEqual(neueStartpflichten(mit(['x']), katalog), []);
+  // Stand vor Version 8: alle nachträglichen Einträge, ältester zuerst; nie Einträge außerhalb des Startpakets.
+  assert.deepEqual(ids(neueStartpflichten(mit(['a']), katalog)), ['neu1', 'neu2']);
+  // Mit Stand: nur, was danach dazukam.
+  assert.deepEqual(ids(neueStartpflichten(mit(['a', 'b'], '2026-12-11'), katalog)), ['neu2']);
+  assert.deepEqual(ids(neueStartpflichten(mit(['a', 'b'], '2027-03-01'), katalog)), []);
+  // Schon in der Liste (auch nur als weiteres Exemplar): kein Hinweis.
+  const exemplar = { ...mit(['a']), pflichten: [{ id: 'a', katalogId: 'a' }, { id: 'neu1-xyz', katalogId: 'neu1' }] };
+  assert.deepEqual(ids(neueStartpflichten(exemplar, katalog)), ['neu2']);
+
+  // Im echten Katalog: Die Gefährdungsbeurteilung Biostoffe kam am 11.12.2026 dazu.
+  const vorher = KATALOG.filter((k) => k.starter && !k.starterSeit).map(ausKatalog);
+  assert.deepEqual(ids(neueStartpflichten({ ...leererZustand(), pflichten: vorher })), ['gefaehrdungsbeurteilung-biostoffe']);
+  for (const k of KATALOG) if (k.starterSeit !== undefined) assert.ok(k.starter && D.istISO(k.starterSeit), k.id);
+
+  // Migration: Stände der Version 7 behalten ihre Pflichten und bekommen startpaketStand null.
+  const alt = normalisieren({ version: 7, gesichertAm: '2026-12-01', pflichten: [{ ...ausKatalog(KATALOG[0]), zuletzt: '2026-01-15' }] });
+  assert.equal(alt.version, VERSION);
+  assert.equal(alt.startpaketStand, null);
+  assert.equal(alt.pflichten[0].zuletzt, '2026-01-15');
+  assert.equal(normalisieren({ pflichten: [], startpaketStand: '2026-12-12' }).startpaketStand, '2026-12-12');
+  assert.equal(normalisieren({ pflichten: [], startpaketStand: 'gestern' }).startpaketStand, null);
 });

@@ -1,6 +1,6 @@
 import { BEREICHE, KATALOG, katalogEintrag } from './katalog.js';
 import * as D from './datum.js';
-import { laden, speichern, normalisieren, ausKatalog, eigenePflicht, weiteresExemplar, leererZustand, sicherungsHinweis, erledigungEintragen, datumKorrigieren, zusammenfuehren } from './store.js';
+import { laden, speichern, normalisieren, ausKatalog, eigenePflicht, weiteresExemplar, leererZustand, sicherungsHinweis, erledigungEintragen, datumKorrigieren, zusammenfuehren, neueStartpflichten } from './store.js';
 import { plakette } from './plakette.js';
 import { alsICS } from './ics.js';
 import { druckZeilen, druckZusammenfassung } from './druck.js';
@@ -197,6 +197,7 @@ function ansichtUebersicht() {
     </section>
     ${jahresband(liste)}
     ${sicherungsZeile()}
+    ${startpaketZeile()}
     ${gruppe('Überfällig', ueberfaellig, ueberfaellig.some((p) => D.istUnbekannt(p)) ? 'Ist das letzte Datum unbekannt, gilt eine Pflicht als fällig, bis sie erledigt oder ein Datum eingetragen ist.' : '')}
     ${baldWeiter
     ? gruppe('Bald fällig', bald, 'Fällig in den nächsten 30 Tagen, oder die eingestellte Vorlaufzeit hat begonnen.')
@@ -260,6 +261,25 @@ function sicherungsZeile() {
     <aside class="sicherung" aria-label="Sicherung">
       <p>${text}</p>
       <button class="knopf knopf--klein knopf--still" type="button" data-export>${ICON.herunter}Sicherung herunterladen</button>
+    </aside>`;
+}
+
+// Seit dem letzten Laden ist etwas ins Startpaket gekommen, das in der Liste fehlt. Einmal übernehmen
+// oder ausblenden, dann schweigt der Hinweis bis zum nächsten Zugang.
+function startpaketZeile() {
+  const neu = neueStartpflichten(zustand);
+  if (!neu.length) return '';
+  const namen = neu.map((k) => `„${esc(k.titel)}“`).join(', ');
+  const text = neu.length === 1
+    ? `<strong>Neu im Startpaket:</strong> ${namen}, seit dem ${D.formatDatum(D.parseISO(neu[0].starterSeit))}. In Ihrer Liste fehlt diese Pflicht noch.`
+    : `<strong>Neu im Startpaket:</strong> ${namen}. In Ihrer Liste fehlen diese Pflichten noch.`;
+  return `
+    <aside class="sicherung" aria-label="Neu im Startpaket">
+      <p>${text}</p>
+      <div class="sicherung__knoepfe">
+        <button class="knopf knopf--klein" type="button" data-startpaket-neu>${ICON.plus}Übernehmen</button>
+        <button class="knopf knopf--klein knopf--still" type="button" data-startpaket-aus>Nicht übernehmen</button>
+      </div>
     </aside>`;
 }
 
@@ -722,7 +742,10 @@ function startpaketLaden() {
   const vorhanden = new Set(zustand.pflichten.map((p) => p.katalogId).filter(Boolean));
   const neu = KATALOG.filter((k) => k.starter && !vorhanden.has(k.id));
   if (neu.length === 0) return melden('Das Startpaket ist bereits vollständig in Ihrer Liste.', false);
-  aendern((z) => { z.pflichten.push(...neu.map(ausKatalog)); }, `${neu.length === 1 ? 'Eine Pflicht' : `${neu.length} Pflichten`} hinzugefügt.`);
+  aendern((z) => {
+    z.pflichten.push(...neu.map(ausKatalog));
+    z.startpaketStand = D.toISO(D.heute());
+  }, `${neu.length === 1 ? 'Eine Pflicht' : `${neu.length} Pflichten`} hinzugefügt.`);
   // „Rückgängig“ bringt den Fokus zurück auf den Knopf, sofern es ihn dann wieder gibt.
   meldungFokus = '[data-startpaket]';
   if (route() !== '') {
@@ -752,6 +775,31 @@ inhalt.addEventListener('click', (e) => {
   const d = ziel.dataset;
 
   if (d.startpaket !== undefined) return startpaketLaden();
+
+  // Hinweis „Neu im Startpaket“: übernehmen und gleich das Datum eintragen, oder ausblenden.
+  if (d.startpaketNeu !== undefined) {
+    const neu = neueStartpflichten(zustand);
+    if (!neu.length) return;
+    aendern((z) => {
+      z.pflichten.push(...neu.map(ausKatalog));
+      z.startpaketStand = D.toISO(D.heute());
+    }, neu.length === 1 ? `„${neu[0].titel}“ steht jetzt unter „Noch ohne Datum“.` : `${neu.length} Pflichten stehen jetzt unter „Noch ohne Datum“.`);
+    meldungFokus = '[data-startpaket-neu]';
+    const feld = inhalt.querySelector(`[data-feld="zuletzt"][data-ort="zeile"][data-id="${CSS.escape(neu[0].id)}"]`);
+    feld?.closest('.pflicht')?.scrollIntoView({ block: 'center' });
+    feld?.focus({ preventScroll: true });
+    return;
+  }
+
+  if (d.startpaketAus !== undefined) {
+    const neu = neueStartpflichten(zustand);
+    if (!neu.length) return;
+    aendern((z) => { z.startpaketStand = D.toISO(D.heute()); },
+      `Hinweis ausgeblendet. ${neu.length === 1 ? 'Die Pflicht lässt' : 'Die Pflichten lassen'} sich jederzeit im Katalog einschalten.`);
+    meldungFokus = '[data-startpaket-aus]';
+    inhalt.querySelector('h1')?.focus({ preventScroll: true });
+    return;
+  }
 
   if (d.drucken !== undefined) return window.print();
 
