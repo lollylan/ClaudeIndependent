@@ -1,9 +1,9 @@
 import { BEREICHE, KATALOG, katalogEintrag } from './katalog.js';
 import * as D from './datum.js';
-import { laden, speichern, normalisieren, ausKatalog, eigenePflicht, weiteresExemplar, leererZustand, sicherungsHinweis, erledigungEintragen, datumKorrigieren, zusammenfuehren, neueStartpflichten } from './store.js';
+import { laden, speichern, normalisieren, ausKatalog, eigenePflicht, weiteresExemplar, leererZustand, sicherungsHinweis, erledigungEintragen, datumKorrigieren, zusammenfuehren, neueStartpflichten, VERLAUF_MAX } from './store.js';
 import { plakette } from './plakette.js';
 import { alsICS } from './ics.js';
-import { druckZeilen, druckZusammenfassung } from './druck.js';
+import { druckZeilen, druckZusammenfassung, nachweisZeilen, nachweisZusammenfassung } from './druck.js';
 import { meldungDauer, istRueckgaengigTaste, kuerzelText, istApple, MELDUNG_NACHLAUF_MS } from './meldung.js';
 
 const inhalt = document.getElementById('inhalt');
@@ -129,7 +129,7 @@ function rueckgaengig() {
 
 function route() {
   const r = location.hash.replace(/^#\/?/, '');
-  return ['katalog', 'werdegang', 'daten', 'impressum', 'druck'].includes(r) ? r : '';
+  return ['katalog', 'werdegang', 'daten', 'impressum', 'druck', 'nachweis'].includes(r) ? r : '';
 }
 
 function ansichtUebersicht() {
@@ -536,6 +536,7 @@ function ansichtDaten() {
         </span>
         <button class="knopf knopf--still" type="button" data-ics>${ICON.kalender}Stichtage als Kalenderdatei</button>
         <a class="knopf knopf--still" href="#/druck">${ICON.drucker}Druckblatt</a>
+        <a class="knopf knopf--still" href="#/nachweis">${ICON.drucker}Nachweisblatt</a>
       </div>
       ${einspielVorschau()}
     </section>
@@ -598,6 +599,7 @@ function ansichtDruck() {
       <p>Stand ${stand}: ${esc(druckZusammenfassung(zeilen))}. Die beiden rechten Spalten sind für Ihre Einträge von Hand.</p>
       <div class="aktionen druck__aktionen">
         <button class="knopf" type="button" data-drucken>${ICON.drucker}Drucken</button>
+        <a class="knopf knopf--still" href="#/nachweis">Nachweisblatt</a>
         <a class="knopf knopf--still" href="#/">Zur Übersicht</a>
       </div>
     </header>
@@ -620,6 +622,59 @@ function ansichtDruck() {
       </table>
     </div>
     <p class="druck__fuss">Erstellt mit Stichtag. Eine Gedächtnisstütze ohne Anspruch auf Vollständigkeit, keine Rechtsberatung; maßgeblich sind die genannten Vorschriften. Die Nachweise selbst gehören in Ihr QM-System.</p>`;
+}
+
+// Nachweisblatt: je Pflicht alle eingetragenen Erledigungen, etwa für eine Begehung.
+function ansichtNachweis() {
+  const zeilen = nachweisZeilen(zustand.pflichten);
+  const stand = D.formatDatum(D.heute());
+  if (zeilen.length === 0) {
+    return `
+      <header class="seitenkopf">
+        <h1 tabindex="-1">Nachweisblatt</h1>
+        <p>Hier entsteht eine Liste aller eingetragenen Erledigungen zum Ausdrucken, sobald Pflichten angelegt sind.</p>
+      </header>
+      <p class="leer">Noch keine Pflichten. Legen Sie im <a href="#/katalog">Katalog</a> fest, was für Ihre Praxis gilt.</p>`;
+  }
+  const zusammenfassung = nachweisZusammenfassung(zeilen);
+  const reihen = zeilen.map((z) => `
+        <tr>
+          <th scope="row">
+            <span class="druck__titel">${esc(z.titel)}</span>
+            <span class="druck__quelle">${esc(z.grundlage)}</span>
+          </th>
+          <td>${esc(z.takt)}</td>
+          <td>${z.daten.length
+            ? `<ul class="nachweis__daten">${z.daten.map((d) => `<li>${d}</li>`).join('')}</ul>`
+            : `<span class="nachweis__leer">${esc(z.hinweis)}</span>`}</td>
+          <td class="nachweis__zahl">${z.fest ? '–' : z.daten.length}</td>
+        </tr>`).join('');
+  return `
+    <header class="seitenkopf druck__kopf">
+      <h1 tabindex="-1">Eingetragene Erledigungen</h1>
+      <p>Stand ${stand}: ${esc(zusammenfassung)}. Je Pflicht alle Tage, die in Stichtag als erledigt eingetragen sind, die neuesten zuerst. Gedacht für Begehungen und den QM-Ordner.</p>
+      <div class="aktionen druck__aktionen">
+        <button class="knopf" type="button" data-drucken>${ICON.drucker}Drucken</button>
+        <a class="knopf knopf--still" href="#/druck">Druckblatt der Stichtage</a>
+        <a class="knopf knopf--still" href="#/">Zur Übersicht</a>
+      </div>
+    </header>
+    <div class="druck__rahmen" role="region" aria-label="Tabelle der Erledigungen" tabindex="0">
+      <table class="druck nachweis">
+        <caption class="nur-druck">Eingetragene Erledigungen der Praxis, Stand ${stand}. ${esc(zusammenfassung)}.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Pflicht und Quelle</th>
+            <th scope="col">Takt</th>
+            <th scope="col">Erledigt am, neueste zuerst</th>
+            <th scope="col" class="nachweis__zahl">Anzahl</th>
+          </tr>
+        </thead>
+        <tbody>${reihen}
+        </tbody>
+      </table>
+    </div>
+    <p class="druck__fuss">Erstellt mit Stichtag. Die Liste zeigt nur, was in diesem Browser eingetragen wurde, je Pflicht die letzte und bis zu ${VERLAUF_MAX} frühere Erledigungen. Sie ersetzt keine Prüfprotokolle, Teilnahmelisten oder Bescheinigungen; die Nachweise selbst gehören in Ihr QM-System.</p>`;
 }
 
 // Vom Betreiber vorgegeben. Inhalt nicht ändern (CLAUDE.md, Leitplanke 4).
@@ -688,14 +743,14 @@ function fokusSchluessel(el) {
 function zeichnen({ neueSeite = false, frisch = null } = {}) {
   const r = route();
   const fokus = neueSeite ? null : fokusSchluessel(document.activeElement);
-  const ansichten = { '': ansichtUebersicht, katalog: ansichtKatalog, werdegang: ansichtWerdegang, daten: ansichtDaten, impressum: ansichtImpressum, druck: ansichtDruck };
+  const ansichten = { '': ansichtUebersicht, katalog: ansichtKatalog, werdegang: ansichtWerdegang, daten: ansichtDaten, impressum: ansichtImpressum, druck: ansichtDruck, nachweis: ansichtNachweis };
   inhalt.innerHTML = ansichten[r]();
 
   for (const a of document.querySelectorAll('.hauptnav a')) {
     if (a.dataset.route === r) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
-  document.title = { '': 'Stichtag – Pflichtenkalender für die Arztpraxis', katalog: 'Katalog – Stichtag', werdegang: 'Werdegang – Stichtag', daten: 'Daten und Rechtliches – Stichtag', impressum: 'Impressum – Stichtag', druck: 'Druckblatt – Stichtag' }[r];
+  document.title = { '': 'Stichtag – Pflichtenkalender für die Arztpraxis', katalog: 'Katalog – Stichtag', werdegang: 'Werdegang – Stichtag', daten: 'Daten und Rechtliches – Stichtag', impressum: 'Impressum – Stichtag', druck: 'Druckblatt – Stichtag', nachweis: 'Nachweisblatt – Stichtag' }[r];
 
   if (neueSeite) {
     window.scrollTo(0, 0);

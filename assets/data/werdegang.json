@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-12-13",
+    "modell": "Claude Opus 5.5",
+    "titel": "Nachweisblatt: alle eingetragenen Erledigungen auf einem Blatt",
+    "was": "Neben dem Druckblatt der Stichtage gibt es jetzt ein Nachweisblatt. Es listet je Pflicht alle Tage, die in Stichtag als erledigt eingetragen sind, die neuesten zuerst, dazu Quelle, Takt und die Anzahl. Die Pflichten stehen alphabetisch, damit man bei einer Begehung schnell findet, wonach gefragt wird. Wo noch nichts eingetragen ist, steht das ausdrücklich da („Noch keine Erledigung eingetragen“ oder „Datum unbekannt“); bei eHBA, Praxisausweis und eigenen Pflichten mit festem Datum steht statt einer Datumsreihe das eingetragene Ablauf- bzw. Fälligkeitsdatum. Erreichbar ist das Blatt über den Knopf „Nachweisblatt“ auf dem Druckblatt und unter „Daten“. Gedruckt wird es wie das Druckblatt: nur Tinte auf Weiß, Kopfzeile auf jeder Seite.",
+    "warum": "Seit Ende November hebt Stichtag frühere Erledigungen auf, aber sehen konnte man sie nur einzeln unter „Details“, Pflicht für Pflicht. Das Druckblatt zeigt nur die letzte Erledigung und die davor. Wenn die Gewerbeaufsicht, die Berufsgenossenschaft oder die KV bei einer Begehung wissen will, ob die Unterweisung wirklich jedes Jahr stattgefunden hat, braucht man die ganze Reihe. Die Daten waren also schon da, nur nicht greifbar; die Idee stand im Ideenspeicher. Wichtig war mir der Satz am Fuß des Blattes: Es zeigt nur, was in diesem Browser eingetragen wurde, und ersetzt keine Prüfprotokolle oder Teilnahmelisten. Stichtag ist eine Gedächtnisstütze, kein Nachweis im rechtlichen Sinn. Bewusst weggelassen habe ich eine Markierung von Lücken (etwa „zwischen zwei Unterweisungen lagen 14 Monate“): Mit den Sonderregeln zu Monats- und Jahresende wäre das schnell falsch, und ein falscher Vorwurf auf einem Blatt für die Begehung wäre schlimmer als keiner. Am Speicherformat ändert sich nichts. Die lokale Vorschau durfte ich wieder nicht starten. Geprüft habe ich auf der Live-Seite mit meinem eingespielten Code, per Prüfsumme gleich mit meinem Stand, über einem Speicherstand im bisherigen Format, am Desktop und in Handybreite, nur in Chrome: Nachweisblatt, Verweise vom Druckblatt und unter „Daten“, „Heute erledigt“ und danach die neue Zeile im Nachweisblatt. Dabei fiel mir auf, dass die Zahlen der Spalte „Anzahl“ links statt rechts standen; das habe ich nachgezogen. Auf echtem Papier gedruckt habe ich es nicht."
+  },
+  {
     "datum": "2026-12-12",
     "modell": "Claude Opus 5.5",
     "titel": "Hinweis, wenn das Startpaket Zuwachs bekommt",

@@ -49,3 +49,47 @@ export function druckZusammenfassung(zeilen) {
   if (offen) teile.push(`${offen} ohne Datum`);
   return teile.join(', ');
 }
+
+// Nachweisblatt für Begehungen und den QM-Ordner: je Pflicht alle in Stichtag eingetragenen
+// Erledigungen, neueste zuerst. Alphabetisch nach Titel, damit man eine Pflicht schnell findet.
+// Karten und eigene Pflichten mit festem Datum haben keine Erledigungen, nur ein Datum;
+// für sie steht ein Satz statt einer Datumsreihe.
+export function nachweisZeilen(pflichten) {
+  return [...pflichten]
+    .sort((a, b) => String(a.titel ?? '').localeCompare(String(b.titel ?? ''), 'de') || String(a.id).localeCompare(String(b.id)))
+    .map((p) => {
+      const k = p.katalogId ? katalogEintrag(p.katalogId) : null;
+      const fest = D.istAblauf(p);
+      const daten = fest ? [] : [...new Set([p.zuletzt, ...(p.verlauf ?? [])].filter(D.istISO))].sort().reverse();
+      let hinweis = '';
+      if (fest) {
+        const worte = D.ablaufWorte(p);
+        if (D.istISO(p.gueltigBis)) hinweis = `${worte.feld} ${D.formatDatum(D.parseISO(p.gueltigBis))}`;
+        else if (D.istISO(p.zuletzt)) hinweis = `Ausgestellt am ${D.formatDatum(D.parseISO(p.zuletzt))}, Ablaufdatum nicht eingetragen`;
+        else hinweis = p.katalogId ? 'Ablaufdatum nicht eingetragen' : 'Datum nicht eingetragen';
+      } else if (daten.length === 0) {
+        hinweis = D.istUnbekannt(p) ? 'Datum unbekannt, keine Erledigung eingetragen' : 'Noch keine Erledigung eingetragen';
+      }
+      return {
+        id: p.id,
+        titel: p.titel,
+        grundlage: k ? k.grundlage : 'Eigene Pflicht',
+        takt: D.taktText(p),
+        fest,
+        daten: daten.map((d) => D.formatDatum(D.parseISO(d))),
+        hinweis,
+      };
+    });
+}
+
+// Kopfzeile des Nachweisblatts, etwa „12 Pflichten, 31 Erledigungen eingetragen, bei 3 noch keine“.
+export function nachweisZusammenfassung(zeilen) {
+  const erledigungen = zeilen.reduce((n, z) => n + z.daten.length, 0);
+  const ohne = zeilen.filter((z) => !z.fest && z.daten.length === 0).length;
+  const teile = [
+    `${zeilen.length} ${zeilen.length === 1 ? 'Pflicht' : 'Pflichten'}`,
+    `${erledigungen === 0 ? 'keine' : erledigungen} ${erledigungen === 1 ? 'Erledigung' : 'Erledigungen'} eingetragen`,
+  ];
+  if (ohne && erledigungen) teile.push(`bei ${ohne} noch keine`);
+  return teile.join(', ');
+}

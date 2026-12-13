@@ -811,3 +811,36 @@ test('Neu im Startpaket: Hinweis nur auf nachträgliche Startpflichten, die fehl
   assert.equal(normalisieren({ pflichten: [], startpaketStand: '2026-12-12' }).startpaketStand, '2026-12-12');
   assert.equal(normalisieren({ pflichten: [], startpaketStand: 'gestern' }).startpaketStand, null);
 });
+
+test('Nachweisblatt: alle Erledigungen je Pflicht, neueste zuerst, alphabetisch', async () => {
+  const { nachweisZeilen, nachweisZusammenfassung } = await import('../assets/js/druck.js');
+  const stk = KATALOG.find((k) => k.id === 'stk');
+  const zeilen = nachweisZeilen([
+    { id: 'z', katalogId: null, titel: 'Zahnrad', intervallMonate: 12, zuletzt: null, notiz: '' },
+    { id: 's', katalogId: 'stk', titel: stk.titel, intervallMonate: 24, zuletzt: '2026-03-02', verlauf: ['2022-02-15', '2024-02-20', '2026-03-02'], notiz: '' },
+    { id: 'e', katalogId: 'ehba', titel: 'eHBA läuft ab', intervallMonate: 60, zuletzt: null, gueltigBis: '2028-06-30', verlauf: [], notiz: '' },
+    { id: 'u', katalogId: null, titel: 'Ablage', intervallMonate: 12, zuletzt: null, unbekannt: true, notiz: '' },
+    { id: 'v', katalogId: null, titel: 'Vertrag', intervallMonate: 12, ablauf: true, zuletzt: null, gueltigBis: null, notiz: '' },
+  ]);
+  assert.deepEqual(zeilen.map((z) => z.id), ['u', 'e', 's', 'v', 'z']);
+  const s = zeilen.find((z) => z.id === 's');
+  // Doppeltes Datum nur einmal, neueste zuerst; Quelle und Takt wie auf dem Druckblatt.
+  assert.deepEqual(s.daten, ['02.03.2026', '20.02.2024', '15.02.2022']);
+  assert.equal(s.grundlage, stk.grundlage);
+  assert.equal(s.takt, 'alle 2 Jahre, zum Monatsende');
+  assert.equal(s.hinweis, '');
+  assert.equal(zeilen[0].hinweis, 'Datum unbekannt, keine Erledigung eingetragen');
+  assert.equal(zeilen[1].hinweis, 'Gültig bis 30.06.2028');
+  assert.deepEqual(zeilen[1].daten, []);
+  assert.equal(zeilen[3].hinweis, 'Datum nicht eingetragen');
+  assert.equal(zeilen[4].hinweis, 'Noch keine Erledigung eingetragen');
+  // Ein Ausstellungsdatum aus älteren Ständen ist keine Erledigung.
+  const alt = nachweisZeilen([{ id: 'a', katalogId: 'ehba', titel: 'eHBA', intervallMonate: 60, zuletzt: '2023-05-01', gueltigBis: null }]);
+  assert.equal(alt[0].hinweis, 'Ausgestellt am 01.05.2023, Ablaufdatum nicht eingetragen');
+  assert.deepEqual(alt[0].daten, []);
+
+  // Karten und feste Daten zählen nicht als „noch keine“.
+  assert.equal(nachweisZusammenfassung(zeilen), '5 Pflichten, 3 Erledigungen eingetragen, bei 2 noch keine');
+  assert.equal(nachweisZusammenfassung(zeilen.slice(0, 1)), '1 Pflicht, keine Erledigungen eingetragen');
+  assert.equal(nachweisZusammenfassung([]), '0 Pflichten, keine Erledigungen eingetragen');
+});

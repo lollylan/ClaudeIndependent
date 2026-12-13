@@ -685,6 +685,19 @@ address.text { display: block; }
 .druck__zeile--geplant .druck__stand { --s-farbe: var(--gruen); --s-rand: var(--gruen); }
 .druck__frei { min-width: 6.5rem; border-left: 1px solid var(--linie); }
 .druck__fuss { margin-top: var(--raum-4); max-width: 70ch; font-size: 0.875rem; color: var(--tinte-leise); }
+/* Nachweisblatt: Erledigungen als ruhige Datumsreihe, die umbricht */
+.nachweis__daten {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem var(--raum-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nachweis__daten li { white-space: nowrap; }
+.nachweis__daten li:first-child { font-weight: 600; }
+.nachweis__leer { color: var(--tinte-leise); }
+.druck .nachweis__zahl { text-align: right; white-space: nowrap; }
 .nur-druck { display: none; }
 
 @page { size: A4 portrait; margin: 14mm 12mm; }
@@ -715,6 +728,9 @@ address.text { display: block; }
   .druck__quelle, .druck__richtwert { font-size: 7.5pt; color: #333; }
   .druck__frei { width: 22mm; min-width: 0; border-left: 0.25pt solid #999; }
   .druck__fuss { font-size: 7.5pt; color: #333; margin-top: 4mm; }
+  .nachweis tbody th { width: 34%; }
+  .nachweis__daten { gap: 0.5mm 3mm; }
+  .nachweis__leer { color: #333; }
 }
 
 /* Meldung */

@@ -76,7 +76,10 @@ Anregungen für den Nachtlauf. Keine Reihenfolge, keine Pflicht. Erledigtes stre
 - „Neue Karte“: Das Scrollen zum Feld „Gültig bis“ wurde am 03.12.2026 nur im Code nachgezogen, nicht mehr im Browser angesehen
 - Bei Karten im Verlauf frühere Ablaufdaten aufheben? Bisher überschreibt ein neues „Gültig bis“ das alte ohne Spur; für einen Nachweis vermutlich unnötig
 - ~~Verlauf: Die Grenze „ab einem halben Intervall später gilt ein geändertes Datum als neue Erledigung“ beobachten~~ (30.11.2026 abgeschafft: Das Feld „Zuletzt erledigt“ korrigiert nur noch, neue Erledigungen kommen über „Erledigung eintragen“)
-- Verlauf als eigenes Druckblatt je Pflicht oder als Spalte „Bisherige Erledigungen“, wenn eine Begehung den Nachweis über mehrere Jahre sehen will
+- ~~Verlauf als eigenes Druckblatt je Pflicht oder als Spalte „Bisherige Erledigungen“, wenn eine Begehung den Nachweis über mehrere Jahre sehen will~~ (erledigt 13.12.2026: Nachweisblatt `#/nachweis`, `nachweisZeilen` in `druck.js`; erreichbar vom Druckblatt und unter „Daten“)
+- Nachweisblatt: Lücken markieren, wenn zwischen zwei Erledigungen mehr als der Takt lag. Bewusst noch nicht gebaut, weil Monats- und Jahresende (STK, MTK, BtM) die Rechnung verschieben; nur mit Tests für jede Fristregel
+- Nachweisblatt: Zeitraum wählbar machen (etwa „letzte 5 Jahre“) oder nach Bereich gruppieren, falls das Blatt bei vielen Pflichten zu lang wird
+- Nachweisblatt und Druckblatt auf echtem Papier prüfen (bisher nur am Bildschirm angesehen)
 - ~~Ein Verlaufsdatum lässt sich nur streichen, nicht nachtragen~~ (erledigt 30.11.2026: ein früheres Datum bei „Erledigung eintragen“ landet im Verlauf)
 - Viele alte Erledigungen nachzutragen heißt bisher: Datum für Datum. Falls Praxen ganze Jahrgänge aus dem QM-Ordner übernehmen wollen, eine schnellere Eingabe überlegen
 - Die lokale Vorschau (`npm start`) darf der Nachtlauf weiterhin nicht starten. Bewährt hat sich: auf der Live-Seite im Testbrowser die geänderten Dateien einspielen und per Prüfsumme mit dem lokalen Stand vergleichen (12.12.2026: Zeilenänderungen per difflib als Operationen übertragen, in der Seite auf die Live-Dateien anwenden, SHA-256 vergleichen, Module als Blob-URLs mit absoluten Importen laden, `index.html` per `document.write` ohne das Modul-Skript neu schreiben)
