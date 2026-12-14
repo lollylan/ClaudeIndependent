@@ -69,26 +69,32 @@ export function datumKorrigieren(pflicht, datum) {
 //   nur eine leere Notiz und ein fehlendes Ablaufdatum übernehmen den Wert aus der Datei.
 // - Pflichten nur in der Datei kommen hinzu, Pflichten nur hier bleiben.
 // Beide Stände müssen bereits normalisiert sein. Das Speicherformat ändert sich nicht.
-// Ergebnis: { pflichten, hinzu, aktualisiert, nurHier } mit den Anzahlen für die Vorschau.
+// Ergebnis: { pflichten, hinzu, aktualisiert, nurHier } mit den Anzahlen für die Vorschau, dazu in
+// `namen` die Titel, alphabetisch: hinzu, aktualisiert, nurHier und hierMehr. hierMehr sind Pflichten, die
+// in beiden Ständen stehen, bei denen hier aber Erledigungen oder ein Ablaufdatum stehen, die der Datei
+// fehlen; beim Ersetzen gingen genau diese Angaben verloren.
 export function zusammenfuehren(hier, datei) {
   const ausDatei = new Map(datei.map((p) => [p.id, p]));
   const hierIds = new Set(hier.map((p) => p.id));
-  let aktualisiert = 0;
-  let nurHier = 0;
+  const namen = { hinzu: [], aktualisiert: [], nurHier: [], hierMehr: [] };
   const pflichten = hier.map((p) => {
     const d = ausDatei.get(p.id);
-    if (!d) { nurHier++; return structuredClone(p); }
+    if (!d) { namen.nurHier.push(p.titel); return structuredClone(p); }
+    const dortDaten = new Set([d.zuletzt, ...d.verlauf].filter(istISO));
+    if ([p.zuletzt, ...p.verlauf].some((t) => istISO(t) && !dortDaten.has(t)) || (p.gueltigBis && p.gueltigBis !== d.gueltigBis)) namen.hierMehr.push(p.titel);
     const daten = [p.zuletzt, ...p.verlauf, d.zuletzt, ...d.verlauf].filter(istISO).sort();
     const zuletzt = daten.length ? daten[daten.length - 1] : null;
     const verlauf = verlaufListe(daten, zuletzt);
     // „Datum unbekannt“ aus einem der beiden Stände bleibt, solange keiner ein Datum kennt.
     const unbekannt = !zuletzt && (p.unbekannt === true || d.unbekannt === true);
     const neu = { ...structuredClone(p), zuletzt, verlauf, notiz: p.notiz || d.notiz, gueltigBis: p.gueltigBis || d.gueltigBis, unbekannt };
-    if (zuletzt !== p.zuletzt || verlauf.join() !== p.verlauf.join() || neu.notiz !== p.notiz || neu.gueltigBis !== p.gueltigBis || unbekannt !== (p.unbekannt === true)) aktualisiert++;
+    if (zuletzt !== p.zuletzt || verlauf.join() !== p.verlauf.join() || neu.notiz !== p.notiz || neu.gueltigBis !== p.gueltigBis || unbekannt !== (p.unbekannt === true)) namen.aktualisiert.push(p.titel);
     return neu;
   });
   const dazu = datei.filter((p) => !hierIds.has(p.id)).map((p) => structuredClone(p));
-  return { pflichten: [...pflichten, ...dazu], hinzu: dazu.length, aktualisiert, nurHier };
+  namen.hinzu = dazu.map((p) => p.titel);
+  for (const liste of Object.values(namen)) liste.sort((a, b) => a.localeCompare(b, 'de'));
+  return { pflichten: [...pflichten, ...dazu], hinzu: dazu.length, aktualisiert: namen.aktualisiert.length, nurHier: namen.nurHier.length, namen };
 }
 
 function vorlauf(wert) {

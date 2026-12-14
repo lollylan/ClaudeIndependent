@@ -242,6 +242,15 @@ export function nachfolger(ids, id) {
   return ids[i + 1] ?? ids[i - 1] ?? null;
 }
 
+// Titel als Aufzählung in Anführungszeichen: „A“, „B“ und „C“. Ab `max + 2` Namen werden nur die ersten
+// `max` genannt, der Rest gezählt („… und 7 weitere“), damit ein Satz lesbar bleibt.
+export function aufzaehlung(namen, max = 5) {
+  const liste = namen.map((n) => `„${n}“`);
+  if (liste.length > max + 1) return `${liste.slice(0, max).join(', ')} und ${liste.length - max} weitere`;
+  if (liste.length < 2) return liste[0] ?? '';
+  return `${liste.slice(0, -1).join(', ')} und ${liste[liste.length - 1]}`;
+}
+
 export function formatDatum(d) {
   return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
 }

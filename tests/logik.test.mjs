@@ -844,3 +844,50 @@ test('Nachweisblatt: alle Erledigungen je Pflicht, neueste zuerst, alphabetisch'
   assert.equal(nachweisZusammenfassung(zeilen.slice(0, 1)), '1 Pflicht, keine Erledigungen eingetragen');
   assert.equal(nachweisZusammenfassung([]), '0 Pflichten, keine Erledigungen eingetragen');
 });
+
+test('Aufzählung nennt Titel in Anführungszeichen und kürzt lange Listen', () => {
+  assert.equal(D.aufzaehlung([]), '');
+  assert.equal(D.aufzaehlung(['A']), '„A“');
+  assert.equal(D.aufzaehlung(['A', 'B']), '„A“ und „B“');
+  assert.equal(D.aufzaehlung(['A', 'B', 'C']), '„A“, „B“ und „C“');
+  // Eine einzelne übrige wird noch genannt statt „und 1 weitere“.
+  assert.equal(D.aufzaehlung(['A', 'B', 'C', 'D', 'E', 'F']), '„A“, „B“, „C“, „D“, „E“ und „F“');
+  assert.equal(D.aufzaehlung(['A', 'B', 'C', 'D', 'E', 'F', 'G']), '„A“, „B“, „C“, „D“, „E“ und 2 weitere');
+  assert.equal(D.aufzaehlung(['A', 'B', 'C', 'D'], 2), '„A“, „B“ und 2 weitere');
+});
+
+test('Sicherung zusammenführen: die Vorschau kennt die betroffenen Pflichten beim Namen', async () => {
+  const { zusammenfuehren } = await import('../assets/js/store.js');
+  const hier = normalisieren({
+    pflichten: [
+      { id: 'a', titel: 'Unterweisung', intervallMonate: 12, zuletzt: '2026-03-01', verlauf: ['2025-03-01'] },
+      { id: 'b', titel: 'Nur hier', intervallMonate: 24, zuletzt: null },
+      { id: 'c', titel: 'Gleich', intervallMonate: 12, zuletzt: '2026-01-10' },
+      { id: 'e', titel: 'Datei weiß mehr', intervallMonate: 12, zuletzt: '2025-06-01' },
+      { id: 'k', katalogId: 'ehba', titel: 'eHBA', intervallMonate: 60, gueltigBis: '2030-01-31' },
+    ],
+  }).pflichten;
+  const datei = normalisieren({
+    pflichten: [
+      // Hier steht die Erledigung vom 01.03.2026 zusätzlich: Ersetzen verlöre sie.
+      { id: 'a', titel: 'Unterweisung', intervallMonate: 12, zuletzt: '2025-03-01' },
+      { id: 'c', titel: 'Gleich', intervallMonate: 12, zuletzt: '2026-01-10' },
+      { id: 'e', titel: 'Datei weiß mehr', intervallMonate: 12, zuletzt: '2026-06-01', verlauf: ['2025-06-01'] },
+      // Ältere Karte in der Datei: Das Ablaufdatum von hier ginge verloren.
+      { id: 'k', katalogId: 'ehba', titel: 'eHBA', intervallMonate: 60, gueltigBis: '2025-01-31' },
+      { id: 'z', titel: 'Zuletzt dazu', intervallMonate: 12 },
+      { id: 'd', titel: 'Dazu', intervallMonate: 12 },
+    ],
+  }).pflichten;
+  const m = zusammenfuehren(hier, datei);
+  assert.deepEqual(m.namen, {
+    hinzu: ['Dazu', 'Zuletzt dazu'],
+    aktualisiert: ['Datei weiß mehr'],
+    nurHier: ['Nur hier'],
+    hierMehr: ['eHBA', 'Unterweisung'],
+  });
+  assert.deepEqual([m.hinzu, m.aktualisiert, m.nurHier], [2, 1, 1]);
+  // Ein identischer Stand: nichts zu nennen.
+  const gleich = zusammenfuehren(hier, hier);
+  assert.deepEqual(gleich.namen, { hinzu: [], aktualisiert: [], nurHier: [], hierMehr: [] });
+});

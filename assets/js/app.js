@@ -488,19 +488,24 @@ function ansichtWerdegang() {
 
 // Vor dem Einspielen: Was steht in der Datei, was ginge beim Ersetzen verloren?
 // Ein Bereich in der Seite statt eines Dialogfensters; die Wahl trifft der Nutzer.
+// Die betroffenen Pflichten stehen beim Namen da, damit man vor dem Ersetzen sieht, was fehlen würde.
 function einspielVorschau() {
   if (!einspielen) return '';
   const { name, stand } = einspielen;
   const m = zusammenfuehren(zustand.pflichten, stand.pflichten);
-  const anzahl = (n, eins, mehr) => (n === 1 ? eins : `${zahlwort(n)} ${mehr}`);
+  const n = m.namen;
+  const liste = (namen) => esc(D.aufzaehlung(namen));
   const vom = stand.gesichertAm ? ` vom ${D.formatDatum(D.parseISO(stand.gesichertAm))}` : '';
   const teile = [];
-  if (m.hinzu) teile.push(`${anzahl(m.hinzu, 'Eine Pflicht fehlt', 'Pflichten fehlen')} hier und ${m.hinzu === 1 ? 'käme' : 'kämen'} dazu.`);
-  if (m.aktualisiert) teile.push(`Bei ${m.aktualisiert === 1 ? 'einer Pflicht' : `${m.aktualisiert} Pflichten`} enthält die Datei Erledigungen, die hier fehlen.`);
+  if (m.hinzu) teile.push(`Hier ${m.hinzu === 1 ? 'fehlt' : 'fehlen'} und ${m.hinzu === 1 ? 'käme' : 'kämen'} dazu: ${liste(n.hinzu)}.`);
+  if (m.aktualisiert) teile.push(`Erledigungen, die hier fehlen, enthält die Datei bei ${liste(n.aktualisiert)}.`);
   if (!m.hinzu && !m.aktualisiert) teile.push('Sie enthält nichts, was hier fehlt.');
-  const verlust = m.nurHier
-    ? ` Ersetzen übernimmt nur den Stand der Datei: ${m.nurHier === 1 ? 'eine Pflicht' : `${m.nurHier} Pflichten`}, die nur hier ${m.nurHier === 1 ? 'steht, ginge' : 'stehen, gingen'} verloren, ebenso Erledigungen, die nur hier eingetragen sind.`
-    : ' Ersetzen übernimmt nur den Stand der Datei; Erledigungen, die nur hier eingetragen sind, gingen verloren.';
+  const verloren = [];
+  if (n.nurHier.length) verloren.push(`${n.nurHier.length === 1 ? 'die Pflicht' : 'die Pflichten'} ${liste(n.nurHier)}, die nur hier ${n.nurHier.length === 1 ? 'steht' : 'stehen'}`);
+  if (n.hierMehr.length) verloren.push(`Erledigungen oder Ablaufdaten bei ${liste(n.hierMehr)}, die nur hier eingetragen sind`);
+  const verlust = verloren.length
+    ? ` Ersetzen übernimmt nur den Stand der Datei. Verloren gingen ${verloren.join(', außerdem ')}.`
+    : ' Ersetzen übernimmt den Stand der Datei; alle Pflichten und Erledigungen von hier sind darin enthalten.';
   return `
     <div class="einspielen" role="region" aria-labelledby="einspielen-titel" tabindex="-1">
       <h3 id="einspielen-titel">Sicherung einspielen</h3>
