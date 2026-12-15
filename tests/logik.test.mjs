@@ -106,6 +106,38 @@ test('Katalog: am 11.12.2026 nachgelesene Fundstellen', () => {
   assert.match(k('datenschutz-schulung').grundlage, /Art\. 32 Abs\. 4/);
 });
 
+test('Katalog: Audiometer und Fahrradergometer nach MPBetreibV Anlage 2 (15.12.2026)', () => {
+  const k = (id) => KATALOG.find((x) => x.id === id);
+  // Anlage 2 Nr. 1.1: Ton- und Sprachaudiometer 1 Jahr; Nr. 1.7: Tretkurbelergometer 2 Jahre.
+  assert.equal(k('mtk-audiometer').intervallMonate, 12);
+  assert.equal(k('mtk-ergometer').intervallMonate, 24);
+  for (const id of ['mtk-audiometer', 'mtk-ergometer']) {
+    assert.equal(k(id).fristende, 'jahr', `${id}: Frist beginnt mit Ablauf des Jahres`);
+    assert.ok(!k(id).richtwert && !k(id).starter);
+    assert.match(k(id).grundlage, /MPBetreibV § 15, Anlage 2 Nr\. 1\./);
+    assert.equal(k(id).geprueft, '2026-12-15');
+  }
+  // Kontrolle im März 2026: Audiometer bis Ende 2027, Ergometer bis Ende 2028.
+  const pflicht = (id) => ({ katalogId: id, intervallMonate: k(id).intervallMonate, zuletzt: '2026-03-10' });
+  assert.equal(D.toISO(D.faelligAm(pflicht('mtk-audiometer'))), '2027-12-31');
+  assert.equal(D.toISO(D.faelligAm(pflicht('mtk-ergometer'))), '2028-12-31');
+});
+
+test('Katalog: „Neu seit“ gilt 60 Tage ab Aufnahme', () => {
+  const e = { neuSeit: '2026-12-15' };
+  assert.equal(D.neuImKatalog(e, tag('2026-12-14')), false);
+  assert.equal(D.neuImKatalog(e, tag('2026-12-15')), true);
+  assert.equal(D.neuImKatalog(e, tag('2027-02-12')), true);
+  assert.equal(D.neuImKatalog(e, tag('2027-02-13')), false);
+  assert.equal(D.neuImKatalog({}, tag('2026-12-15')), false);
+  assert.equal(D.neuImKatalog({ neuSeit: '2026-02-30' }, tag('2026-03-01')), false);
+  assert.equal(D.neuImKatalog(null), false);
+  for (const k of KATALOG.filter((x) => x.neuSeit !== undefined)) {
+    assert.ok(D.istISO(k.neuSeit), `ungültiges neuSeit bei ${k.id}`);
+    assert.ok(D.parseISO(k.neuSeit) <= D.heute(), `neuSeit in der Zukunft bei ${k.id}`);
+  }
+});
+
 test('normalisieren verwirft Unbrauchbares und behält Gültiges', () => {
   const z = normalisieren({
     pflichten: [

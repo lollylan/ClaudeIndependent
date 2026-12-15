@@ -244,6 +244,15 @@ export function nachfolger(ids, id) {
 
 // Titel als Aufzählung in Anführungszeichen: „A“, „B“ und „C“. Ab `max + 2` Namen werden nur die ersten
 // `max` genannt, der Rest gezählt („… und 7 weitere“), damit ein Satz lesbar bleibt.
+// Katalogeinträge mit `neuSeit` gelten so viele Tage als neu (ab dem Tag der Aufnahme mitgezählt).
+export const NEU_TAGE = 60;
+
+export function neuImKatalog(eintrag, stichtag = heute()) {
+  if (!eintrag || !istISO(eintrag.neuSeit)) return false;
+  const tage = tageBis(parseISO(eintrag.neuSeit), stichtag);
+  return tage >= 0 && tage < NEU_TAGE;
+}
+
 export function aufzaehlung(namen, max = 5) {
   const liste = namen.map((n) => `„${n}“`);
   if (liste.length > max + 1) return `${liste.slice(0, max).join(', ')} und ${liste.length - max} weitere`;

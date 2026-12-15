@@ -8,6 +8,9 @@
 // - `starterSeit`: Tag (JJJJ-MM-TT), an dem der Eintrag nachträglich ins Startpaket kam. Wer das
 //   Startpaket früher geladen hat, bekommt in der Übersicht einen Hinweis darauf (neueStartpflichten
 //   in store.js). Bei Einträgen, die von Anfang an dabei waren, weglassen.
+// - `neuSeit`: Tag (JJJJ-MM-TT), an dem der Eintrag in den Katalog kam. Der Katalog zeigt dann eine
+//   Weile „Neu seit …“ (neuImKatalog in datum.js). Nur für Einträge, die ab dem 15.12.2026 dazukommen,
+//   und für die Gefährdungsbeurteilung Biostoffe (11.12.2026).
 // - `fristende`: 'monat' oder 'jahr', wenn die Quelle die Frist bis zum Ablauf des Monats laufen
 //   oder erst mit Ablauf des Jahres beginnen lässt; 'kalendermonat', wenn sie eine Pflicht am Ende
 //   jedes Kalendermonats verlangt (siehe faelligAm in datum.js). Sonst weglassen.
@@ -57,7 +60,7 @@ export const KATALOG = [
     geprueft: '2026-12-06',
   },
   {
-    id: 'gefaehrdungsbeurteilung-biostoffe', bereich: 'team', starter: true, starterSeit: '2026-12-11',
+    id: 'gefaehrdungsbeurteilung-biostoffe', bereich: 'team', starter: true, starterSeit: '2026-12-11', neuSeit: '2026-12-11',
     titel: 'Gefährdungsbeurteilung Biostoffe überprüfen', intervallMonate: 24,
     grundlage: 'BioStoffV § 4 Abs. 2, TRBA 250 Nr. 3.2.2',
     hinweis: 'Mindestens jedes zweite Jahr überprüfen und bei Bedarf aktualisieren; unverzüglich, wenn sich die Arbeitsbedingungen maßgeblich ändern oder die Schutzmaßnahmen nicht wirken. Ist keine Aktualisierung nötig, wird das mit dem Datum der Überprüfung in der Dokumentation vermerkt.',
@@ -111,8 +114,8 @@ export const KATALOG = [
     id: 'mtk', bereich: 'geraete', starter: true, fristende: 'jahr',
     titel: 'Messtechnische Kontrolle (z. B. Blutdruckmessgeräte)', intervallMonate: 24,
     grundlage: 'MPBetreibV § 15, Anlage 2',
-    hinweis: 'Fristen je Gerätetyp laut Anlage 2: nichtinvasive Blutdruckmessgeräte und medizinische Elektrothermometer alle zwei Jahre. Die Frist beginnt erst mit Ablauf des Jahres der letzten Kontrolle (§ 15 Abs. 5); so rechnet auch Stichtag. Eine Kontrolle im März 2026 ist also bis Ende 2028 fällig.',
-    geprueft: '2026-12-02',
+    hinweis: 'Fristen je Gerätetyp laut Anlage 2: nichtinvasive Blutdruckmessgeräte und medizinische Elektrothermometer alle zwei Jahre. Die Frist beginnt erst mit Ablauf des Jahres der letzten Kontrolle (§ 15 Abs. 5); so rechnet auch Stichtag. Eine Kontrolle im März 2026 ist also bis Ende 2028 fällig. Für Infrarot-Thermometer, Audiometer und Fahrradergometer gibt es eigene Einträge.',
+    geprueft: '2026-12-15',
   },
   {
     id: 'mtk-infrarot', bereich: 'geraete', fristende: 'jahr',
@@ -120,6 +123,20 @@ export const KATALOG = [
     grundlage: 'MPBetreibV § 15, Anlage 2 Nr. 1.2.3',
     hinweis: 'Infrarot-Strahlungsthermometer (etwa Ohrthermometer) jährlich. Die Frist beginnt erst mit Ablauf des Jahres der letzten Kontrolle (§ 15 Abs. 5); so rechnet auch Stichtag. Eine Kontrolle im März 2026 ist also bis Ende 2027 fällig.',
     geprueft: '2026-12-02',
+  },
+  {
+    id: 'mtk-audiometer', bereich: 'geraete', fristende: 'jahr', neuSeit: '2026-12-15',
+    titel: 'Messtechnische Kontrolle Audiometer', intervallMonate: 12,
+    grundlage: 'MPBetreibV § 15, Anlage 2 Nr. 1.1',
+    hinweis: 'Ton- und Sprachaudiometer jährlich. Die Frist beginnt erst mit Ablauf des Jahres der letzten Kontrolle (§ 15 Abs. 5); so rechnet auch Stichtag. Eine Kontrolle im März 2026 ist also bis Ende 2027 fällig. Das Protokoll der Kontrolle bewahren Sie bis zur nächsten auf (§ 15 Abs. 7).',
+    geprueft: '2026-12-15',
+  },
+  {
+    id: 'mtk-ergometer', bereich: 'geraete', fristende: 'jahr', neuSeit: '2026-12-15',
+    titel: 'Messtechnische Kontrolle Fahrradergometer', intervallMonate: 24,
+    grundlage: 'MPBetreibV § 15, Anlage 2 Nr. 1.7',
+    hinweis: 'Tretkurbelergometer zur definierten, reproduzierbaren Belastung, etwa beim Belastungs-EKG, alle zwei Jahre. Laufbandergometer nennt Anlage 2 nicht. Die Frist beginnt erst mit Ablauf des Jahres der letzten Kontrolle (§ 15 Abs. 5); so rechnet auch Stichtag. Eine Kontrolle im März 2026 ist also bis Ende 2028 fällig.',
+    geprueft: '2026-12-15',
   },
   {
     id: 'dguv-v3', bereich: 'geraete', starter: true, richtwert: true,

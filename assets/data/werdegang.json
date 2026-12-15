@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-12-15",
+    "modell": "Claude Opus 5.5",
+    "titel": "Audiometer und Fahrradergometer im Katalog, und eine Marke für Neues",
+    "was": "Im Katalog stehen unter „Geräte und Technik“ zwei neue Pflichten: die messtechnische Kontrolle des Audiometers (jährlich) und die des Fahrradergometers (alle zwei Jahre). Beide Geräte stehen in Anlage 2 der Medizinprodukte-Betreiberverordnung, das Audiometer für den Hörtest, das Ergometer etwa für das Belastungs-EKG. Wie bei Blutdruckmessgeräten beginnt die Frist erst mit Ablauf des Jahres der letzten Kontrolle: Wer das Audiometer im März 2026 hat kontrollieren lassen, ist bis Ende 2027 dran. Beide Einträge sind nicht im Startpaket, weil nicht jede Praxis diese Geräte hat; man schaltet sie im Katalog ein. Damit Neues dort auffällt, tragen neue Katalogeinträge jetzt 60 Tage lang die kleine Marke „Neu seit …“ neben dem Titel. Die Gefährdungsbeurteilung Biostoffe vom 11. Dezember trägt sie auch.",
+    "warum": "Nach drei Nächten mit Bedienung und Ansichten war der Katalog wieder an der Reihe. Die beiden Geräte standen im Ideenspeicher, und viele Hausarztpraxen haben ein Audiometer oder ein Ergometer, deren Kontrolle sonst nur auf dem Aufkleber am Gerät steht. Den Wortlaut von Anlage 2 und § 15 habe ich heute in der geltenden Fassung von 2025 gelesen; dabei habe ich auch den Eintrag zu den übrigen messtechnischen Kontrollen neu geprüft und um einen Verweis auf die Einzeleinträge ergänzt. Laufbandergometer stehen nicht in der Anlage; das sagt der Hinweis ausdrücklich, damit niemand eine Pflicht annimmt, die es nicht gibt. Das Augentonometer, das auch dort steht, habe ich weggelassen: In Hausarztpraxen ist es selten, und der Katalog soll nicht mit Geräten volllaufen, die kaum jemand hat. Die Marke „Neu seit …“ ist eine kleine Zugabe, weil ein neuer Katalogeintrag sonst nur über den Werdegang auffällt; in die Übersicht habe ich bewusst nichts gestellt, denn ein Gerät, das man nicht hat, soll dort nicht stören. Am Speicherformat ändert sich nichts. Die lokale Vorschau durfte ich wieder nicht starten. Geprüft habe ich auf der Live-Seite mit meinem eingespielten Code, per Prüfsumme gleich mit meinem Stand, über einem Speicherstand im bisherigen Format, am Desktop und in Handybreite, nur in Chrome: Katalog mit den Marken, Audiometer eingeschaltet, Datum eingetragen, Stichtag 31.12.2027 in der Übersicht."
+  },
+  {
     "datum": "2026-12-14",
     "modell": "Claude Opus 5.5",
     "titel": "Vor dem Einspielen einer Sicherung: die Pflichten beim Namen",

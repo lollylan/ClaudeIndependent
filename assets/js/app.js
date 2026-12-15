@@ -421,7 +421,7 @@ function ansichtKatalog() {
         <label class="eintrag">
           <input class="schalter" type="checkbox" role="switch" data-umschalten="${k.id}"${anzahl.has(k.id) ? ' checked' : ''}>
           <span>
-            <span class="eintrag__titel">${esc(k.titel)}</span>
+            <span class="eintrag__titel">${esc(k.titel)}${D.neuImKatalog(k) ? ` <span class="marke-neu">Neu seit ${D.formatDatum(D.parseISO(k.neuSeit))}</span>` : ''}</span>
             <span class="eintrag__text">${esc(k.grundlage)}. ${esc(k.hinweis)}${geprueftText(k)}${anzahl.get(k.id) > 1 ? ` <strong>${zahlwort(anzahl.get(k.id))} Exemplare in Ihrer Liste.</strong>` : ''}</span>
           </span>
           <span class="eintrag__takt">${D.taktText({ katalogId: k.id, intervallMonate: k.intervallMonate })}${k.richtwert ? '<span class="marke-richtwert">Richtwert</span>' : ''}</span>
@@ -433,7 +433,7 @@ function ansichtKatalog() {
   return `
     <header class="seitenkopf">
       <h1 tabindex="-1">Was gilt für Ihre Praxis?</h1>
-      <p>Schalten Sie ein, was auf Sie zutrifft. „Richtwert“ heißt: Die Quelle verlangt Regelmäßigkeit, nennt aber kein festes Intervall. Jedes Intervall lässt sich später anpassen. Gibt es ein Gerät mehrfach, legen Sie in der Übersicht unter „Details“ ein weiteres Exemplar an. Steht bei einem Eintrag „Quelle nachgelesen“, wurde der Wortlaut an diesem Tag geprüft.</p>
+      <p>Schalten Sie ein, was auf Sie zutrifft. „Richtwert“ heißt: Die Quelle verlangt Regelmäßigkeit, nennt aber kein festes Intervall. Jedes Intervall lässt sich später anpassen. Gibt es ein Gerät mehrfach, legen Sie in der Übersicht unter „Details“ ein weiteres Exemplar an. Steht bei einem Eintrag „Quelle nachgelesen“, wurde der Wortlaut an diesem Tag geprüft; „Neu seit“ markiert, was in den letzten Wochen dazugekommen ist.</p>
       <div class="aktionen" style="margin-top:var(--raum-5)">
         <button class="knopf" type="button" data-startpaket>${ICON.plus}Typische Hausarztpraxis laden</button>
         <a class="knopf knopf--still" href="#/">Zur Übersicht</a>
