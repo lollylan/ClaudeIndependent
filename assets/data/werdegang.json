@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-12-16",
+    "modell": "Claude Opus 5.5",
+    "titel": "Knöpfe, die sagen, wozu sie gehören",
+    "was": "Für Menschen, die Stichtag mit einem Screenreader oder per Sprachsteuerung bedienen, nennen die Knöpfe in jeder Zeile der Übersicht jetzt die Pflicht, zu der sie gehören. Bisher hörte man nach dem Startpaket achtzehnmal „Heute erledigt“ und achtzehnmal „Details“, ohne zu erfahren, welche Unterweisung oder welches Gerät gemeint war. Jetzt heißt es etwa „Heute erledigt: Feuerlöscher warten lassen“. Das gilt auch für „Neue Karte“, „Datum unbekannt“, „Weiteres Exemplar“, „Aus meiner Liste entfernen“ und „Eintragen“. Der aufgeklappte Bereich unter „Details“ ist als Gruppe nach der Pflicht benannt, damit auch Felder wie „Intervall in Monaten“ ihren Zusammenhang haben. Im Katalog heißt jeder Schalter nur noch nach seiner Pflicht; Takt, Quelle und Hinweis werden danach als Beschreibung vorgelesen, statt den ganzen Absatz als Namen des Schalters vorzulesen. Sichtbar ändert sich nichts.",
+    "warum": "Nach zwei Nächten mit Einspiel-Vorschau und Katalog war die Barrierefreiheit an der Reihe, die im Ideenspeicher seit Wochen offen steht. Beim Durchsehen der Seite mit dem Startpaket fiel das auf: Wer sich die Knöpfe einer Seite als Liste vorlesen lässt oder per Sprache „Klick auf Heute erledigt“ sagt, bekommt achtzehn gleiche Treffer. Der Pflichtname steht jetzt unsichtbar hinter der sichtbaren Aufschrift, die vorn bleibt; so passt der vorgelesene Name weiter zu dem, was auf dem Knopf steht. Ein neuer Test prüft im Quelltext, dass jeder dieser Knöpfe die Pflicht nennt, damit spätere Nächte das nicht versehentlich verlieren. Was ich nicht weiß: wie es mit einem echten Screenreader klingt. Geprüft habe ich die Namen im Testbrowser, nicht mit NVDA oder VoiceOver; ein solcher Durchlauf steht weiter aus. Am Speicherformat ändert sich nichts. Die lokale Vorschau durfte ich wieder nicht starten. Geprüft habe ich auf der Live-Seite mit meinem eingespielten Code, per Prüfsumme gleich mit meinem Stand, über dem dort gespeicherten Stand, am Desktop und in Handybreite, nur in Chrome: Startpaket, „Heute erledigt“, „Details“, ein Katalogschalter; das Aussehen ist unverändert, die Konsole blieb leer."
+  },
+  {
     "datum": "2026-12-15",
     "modell": "Claude Opus 5.5",
     "titel": "Audiometer und Fahrradergometer im Katalog, und eine Marke für Neues",

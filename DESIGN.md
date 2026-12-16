@@ -53,6 +53,8 @@ Seitentitel `clamp(2.25rem, 5.4vw, 4.25rem)`, Zeilenhöhe 1. Abschnittstitel 1.6
 
 Icons sind eigene SVG-Linienzeichnungen, Strichstärke 2, 20er-Raster (`ICON` in `app.js`).
 
+Knöpfe, die in jeder Pflichtzeile gleich heißen („Heute erledigt“, „Details“, „Neue Karte“ usw.), tragen hinter der sichtbaren Aufschrift den Titel der Pflicht in `.nur-vorlesen` (nur für Screenreader). Die sichtbare Aufschrift steht im vorgelesenen Namen vorn; kein `aria-label`, das sie ersetzt. Der Test `tests/barrierefreiheit.test.mjs` wacht darüber.
+
 ## Layout
 
 Rahmen höchstens 72rem. Abstände aus der Skala `--raum-1` bis `--raum-7`. Über einer Überschrift mehr Raum als darunter. Unter 44rem einspaltig, Navigation als eigene Zeile, Plakette neben ihrer Legende.

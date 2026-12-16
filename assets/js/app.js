@@ -300,6 +300,10 @@ function pflichtZeile(p) {
     .filter(Boolean).join(' · ');
   const richtwert = k && k.richtwert && k.intervallMonate === p.intervallMonate ? ' <span class="marke-richtwert">Richtwert</span>' : '';
   const heuteISO = D.toISO(D.heute());
+  // Achtzehnmal „Heute erledigt“ und „Details“ hintereinander sagt einem Screenreader nicht, zu
+  // welcher Pflicht ein Knopf gehört (etwa in der Knopfliste oder per Sprachsteuerung). Der Titel
+  // steht deshalb unsichtbar hinter der sichtbaren Aufschrift, die vorn bleibt.
+  const fuer = `<span class="nur-vorlesen">: ${esc(p.titel)}</span>`;
   // Karten (eHBA, SMC-B) und eigene Pflichten mit festem Datum haben einen eingetragenen
   // Stichtag statt einer letzten Erledigung.
   const ablauf = D.istAblauf(p);
@@ -319,29 +323,29 @@ function pflichtZeile(p) {
           <label><span aria-hidden="true">Zuletzt erledigt am</span>
             <input type="date" max="${heuteISO}" data-feld="zuletzt" data-ort="zeile" data-id="${esc(p.id)}" aria-label="${esc(p.titel)}: zuletzt erledigt am">
           </label>
-          <button class="pflicht__unbekannt" type="button" data-unbekannt="${esc(p.id)}" aria-label="${esc(p.titel)}: Datum unbekannt">Datum unbekannt</button>
+          <button class="pflicht__unbekannt" type="button" data-unbekannt="${esc(p.id)}">Datum unbekannt${fuer}</button>
         </div>`;
   // Eine Karte wird nicht „erledigt“, sondern ersetzt: „Neue Karte“ (bei eigenen Pflichten „Neues Datum“)
   // öffnet das Feld für das neue Datum.
   const hauptknopf = ablauf
-    ? `<button class="knopf knopf--klein" type="button" data-neuekarte="${esc(p.id)}">${ICON.plus}${worte.knopf}</button>`
-    : `<button class="knopf knopf--klein" type="button" data-erledigt="${esc(p.id)}">${ICON.haken}Heute erledigt</button>`;
+    ? `<button class="knopf knopf--klein" type="button" data-neuekarte="${esc(p.id)}">${ICON.plus}${worte.knopf}${fuer}</button>`
+    : `<button class="knopf knopf--klein" type="button" data-erledigt="${esc(p.id)}">${ICON.haken}Heute erledigt${fuer}</button>`;
 
   return `
     <li class="pflicht pflicht--${p.status}" id="p-${esc(p.id)}">
       <div class="pflicht__kopf">
         ${plakette(p.faellig, p.status)}
         <div class="pflicht__titel">
-          <h3>${esc(p.titel)}</h3>
+          <h3 id="t-${esc(p.id)}">${esc(p.titel)}</h3>
           <p>${unterzeile}${richtwert}</p>
         </div>
         ${termin}
         <div class="pflicht__aktionen">
           ${hauptknopf}
-          <button class="knopf knopf--klein knopf--still" type="button" data-details="${esc(p.id)}" aria-expanded="${offen}" aria-controls="d-${esc(p.id)}">Details</button>
+          <button class="knopf knopf--klein knopf--still" type="button" data-details="${esc(p.id)}" aria-expanded="${offen}" aria-controls="d-${esc(p.id)}">Details${fuer}</button>
         </div>
       </div>
-      <div class="pflicht__details" id="d-${esc(p.id)}"${offen ? '' : ' hidden'}>
+      <div class="pflicht__details" id="d-${esc(p.id)}" role="group" aria-labelledby="t-${esc(p.id)}"${offen ? '' : ' hidden'}>
         ${k ? `<p class="pflicht__hinweis"><strong>${esc(k.grundlage)}.</strong> ${esc(k.hinweis)}${geprueftText(k)}</p>` : ''}
         <label class="feld feld--breit">Bezeichnung <small>Etwa Gerät oder Raum, keine Namen</small>
           <input type="text" maxlength="120" value="${esc(p.titel)}" data-feld="titel" data-id="${esc(p.id)}">
@@ -362,8 +366,8 @@ function pflichtZeile(p) {
         ${unbekannt ? `<p class="pflicht__zurueck">Doch ein Datum zur Hand? Tragen Sie es darüber bei „Erledigung eintragen“ ein, oder <button type="button" data-bekannt="${esc(p.id)}">zurück zu „Noch ohne Datum“</button>.</p>` : ''}
         ${verlaufBlock(p)}
         <div class="aktionen">
-          <button class="knopf knopf--klein knopf--still" type="button" data-exemplar="${esc(p.id)}">${ICON.plus}Weiteres Exemplar</button>
-          <button class="knopf knopf--klein knopf--gefahr" type="button" data-entfernen="${esc(p.id)}">Aus meiner Liste entfernen</button>
+          <button class="knopf knopf--klein knopf--still" type="button" data-exemplar="${esc(p.id)}">${ICON.plus}Weiteres Exemplar${fuer}</button>
+          <button class="knopf knopf--klein knopf--gefahr" type="button" data-entfernen="${esc(p.id)}">Aus meiner Liste entfernen${fuer}</button>
         </div>
       </div>
     </li>`;
@@ -392,7 +396,7 @@ function nachtragBlock(p, heuteISO) {
           <label class="feld" for="n-${id}">Erledigung eintragen <small>Etwa vom Prüfbericht, auch nachträglich</small></label>
           <div class="nachtrag__zeile">
             <input type="date" id="n-${id}" max="${heuteISO}" data-nachtrag="${id}">
-            <button class="knopf knopf--klein knopf--still" type="button" data-nachtragen="${id}">${ICON.haken}Eintragen</button>
+            <button class="knopf knopf--klein knopf--still" type="button" data-nachtragen="${id}">${ICON.haken}Eintragen<span class="nur-vorlesen">: ${esc(p.titel)}</span></button>
           </div>
         </div>`;
 }
@@ -419,12 +423,12 @@ function ansichtKatalog() {
     const eintraege = KATALOG.filter((k) => k.bereich === b.id).map((k) => `
       <li>
         <label class="eintrag">
-          <input class="schalter" type="checkbox" role="switch" data-umschalten="${k.id}"${anzahl.has(k.id) ? ' checked' : ''}>
+          <input class="schalter" type="checkbox" role="switch" data-umschalten="${k.id}"${anzahl.has(k.id) ? ' checked' : ''} aria-labelledby="k-${k.id}" aria-describedby="kt-${k.id} kx-${k.id}">
           <span>
-            <span class="eintrag__titel">${esc(k.titel)}${D.neuImKatalog(k) ? ` <span class="marke-neu">Neu seit ${D.formatDatum(D.parseISO(k.neuSeit))}</span>` : ''}</span>
-            <span class="eintrag__text">${esc(k.grundlage)}. ${esc(k.hinweis)}${geprueftText(k)}${anzahl.get(k.id) > 1 ? ` <strong>${zahlwort(anzahl.get(k.id))} Exemplare in Ihrer Liste.</strong>` : ''}</span>
+            <span class="eintrag__titel" id="k-${k.id}">${esc(k.titel)}${D.neuImKatalog(k) ? ` <span class="marke-neu">Neu seit ${D.formatDatum(D.parseISO(k.neuSeit))}</span>` : ''}</span>
+            <span class="eintrag__text" id="kx-${k.id}">${esc(k.grundlage)}. ${esc(k.hinweis)}${geprueftText(k)}${anzahl.get(k.id) > 1 ? ` <strong>${zahlwort(anzahl.get(k.id))} Exemplare in Ihrer Liste.</strong>` : ''}</span>
           </span>
-          <span class="eintrag__takt">${D.taktText({ katalogId: k.id, intervallMonate: k.intervallMonate })}${k.richtwert ? '<span class="marke-richtwert">Richtwert</span>' : ''}</span>
+          <span class="eintrag__takt" id="kt-${k.id}">${D.taktText({ katalogId: k.id, intervallMonate: k.intervallMonate })}${k.richtwert ? '<span class="marke-richtwert">Richtwert</span>' : ''}</span>
         </label>
       </li>`).join('');
     return `<section class="abschnitt"><h2>${b.titel}</h2><ul class="liste">${eintraege}</ul></section>`;

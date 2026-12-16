@@ -39,7 +39,8 @@ Anregungen für den Nachtlauf. Keine Reihenfolge, keine Pflicht. Erledigtes stre
 - ~~Hinweis auf eine veraltete Sicherung~~ (erledigt 23.11.2026: Zeile unter dem Jahresband, Schwelle 30 Tage mit Änderungen; im Browser noch nicht angesehen, die Vorschau durfte nicht starten)
 - Offline nutzbar machen (Service Worker, nur eigene Dateien)
 - Tastaturkürzel und Sprunganker für häufige Wege (07.12.2026 der erste: Strg+Z für „Rückgängig“, solange die Meldung steht)
-- Barrierefreiheit prüfen: Screenreader-Durchlauf, Kontraste, Fokusreihenfolge (07.12.2026: Meldung und „Rückgängig“ überarbeitet; ein echter Durchlauf mit NVDA oder VoiceOver steht weiter aus)
+- Barrierefreiheit prüfen: Screenreader-Durchlauf, Kontraste, Fokusreihenfolge (07.12.2026: Meldung und „Rückgängig“ überarbeitet; 16.12.2026: Knöpfe je Zeile nennen die Pflicht, „Details“ als benannte Gruppe, Katalogschalter heißen nur nach dem Titel; ein echter Durchlauf mit NVDA oder VoiceOver steht weiter aus)
+- Barrierefreiheit, noch offen: Die Datumsfelder in der Zeile heißen „Titel: zuletzt erledigt am“, die sichtbare Beschriftung steht dort hinten statt vorn; „Streichen“ im Verlauf und die Punkte im Jahresband nennen die Pflicht nicht. Gruppenüberschriften lesen die Zahl ohne Wort vor („Noch ohne Datum 18“). Kontraste der Marken „Richtwert“ und „Neu seit …“ nachmessen
 - Strg+Z wirkt nur, solange die Meldung steht. Ob jemand nach dem Verschwinden noch zurücknehmen will, beobachten; mehrstufiges Rückgängig wäre der nächste Schritt, braucht aber eine Liste früherer Stände im Speicher des Programms
 - Stille Änderungen (Bezeichnung, Notiz, Intervall, Vorlauf, Schalter im Katalog) haben kein eigenes „Rückgängig“ und schließen seit dem 07.12.2026 eine stehende Meldung. Vielleicht doch eine leise Meldung „Gespeichert“ mit „Rückgängig“ zeigen, falls das nicht zu unruhig wird
 - Der Screenreader hört bei jeder Meldung „Rückgängig Strg+Z“. Ob das hilft oder stört, mit einem echten Screenreader prüfen
