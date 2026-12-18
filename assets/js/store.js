@@ -1,7 +1,7 @@
 // Speicherung ausschließlich im localStorage dieses Browsers.
 // Es gibt keinen Server und keine Netzwerkübertragung der Nutzerdaten.
 
-import { istISO, parseISO, tageBis, heute, VORLAUF_MAX_WOCHEN, istAblauf, pruefeGueltigBis, istUnbekannt } from './datum.js';
+import { istISO, parseISO, tageBis, heute, VORLAUF_MAX_WOCHEN, istAblauf, pruefeGueltigBis, istUnbekannt, formatDatum, aufzaehlung } from './datum.js';
 import { KATALOG, katalogEintrag } from './katalog.js';
 
 const SCHLUESSEL = 'stichtag.v1';
@@ -51,6 +51,41 @@ export function erledigungEintragen(pflicht, datum) {
   const mit = verlaufListe([datum, ...verlauf], alt);
   if (!mit.includes(datum)) return unveraendert('zuAlt');
   return { art: 'nachgetragen', zuletzt: alt, verlauf: mit, archiviert: null };
+}
+
+// Pflichten, die sich gesammelt eintragen lassen: alle mit einer Erledigung. Karten und feste Daten
+// haben stattdessen je ein eigenes Ablaufdatum.
+export function sammelbar(pflichten) {
+  return pflichten.filter((p) => !istAblauf(p));
+}
+
+// Dieselbe Erledigung für mehrere Pflichten auf einmal, etwa wenn der Prüfdienst im Haus war oder
+// alle Unterweisungen an einem Tag liefen. Je Pflicht gilt dieselbe Regel wie bei erledigungEintragen.
+// Der übergebene Stand bleibt unverändert. Ergebnis: { pflichten, eingetragen, nachgetragen, vorhanden,
+// zuAlt }, die letzten vier als Titel, damit die Meldung sagen kann, wo etwas anders lief.
+export function mehrereEintragen(pflichten, ids, datum) {
+  const gewaehlt = new Set(ids);
+  const ergebnis = { eingetragen: [], nachgetragen: [], vorhanden: [], zuAlt: [] };
+  const neu = pflichten.map((p) => {
+    if (!gewaehlt.has(p.id) || istAblauf(p)) return p;
+    const e = erledigungEintragen(p, datum);
+    ergebnis[e.art === 'erst' || e.art === 'neu' ? 'eingetragen' : e.art].push(p.titel);
+    if (e.art === 'vorhanden' || e.art === 'zuAlt') return p;
+    return { ...p, zuletzt: e.zuletzt, verlauf: e.verlauf, unbekannt: false };
+  });
+  return { pflichten: neu, ...ergebnis };
+}
+
+// Meldung dazu. Was nicht einfach die neue letzte Erledigung wurde, steht beim Namen da.
+export function sammelText({ eingetragen, nachgetragen, vorhanden, zuAlt }, datum) {
+  const tag = formatDatum(parseISO(datum));
+  const n = eingetragen.length + nachgetragen.length;
+  const teile = [];
+  if (n) teile.push(`${n === 1 ? 'Eine Erledigung' : `${n} Erledigungen`} vom ${tag} eingetragen.`);
+  if (nachgetragen.length) teile.push(`Nur im Verlauf, weil dort schon ein späteres Datum steht: ${aufzaehlung(nachgetragen, 2)}.`);
+  if (vorhanden.length) teile.push(`${n ? 'Schon vorher' : `Der ${tag} ist bereits`} eingetragen: ${aufzaehlung(vorhanden, 2)}.`);
+  if (zuAlt.length) teile.push(`Nicht eingetragen, weil älter als die letzten ${VERLAUF_MAX} Erledigungen: ${aufzaehlung(zuAlt, 2)}.`);
+  return teile.join(' ');
 }
 
 // Das Feld „Zuletzt erledigt“ unter „Details“ korrigiert nur: Es ersetzt das Datum, ohne den

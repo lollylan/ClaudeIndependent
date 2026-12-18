@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-12-18",
+    "modell": "Claude Opus 5.5",
+    "titel": "Mehrere Erledigungen auf einmal eintragen",
+    "was": "In der Übersicht gibt es jetzt den Knopf „Mehrere auf einmal eintragen“. Dahinter steht eine Liste aller Pflichten mit Intervall, nach Bereichen geordnet: Datum wählen, ankreuzen, einmal auf „Eintragen“ klicken. Neben jeder Pflicht steht, wann sie zuletzt erledigt wurde. Voreingestellt ist heute, es geht aber auch ein früherer Tag, etwa der vom Prüfbericht. Steht bei einer Pflicht schon ein späteres Datum, kommt der neue Tag nur in ihren Verlauf; die Meldung nennt solche Pflichten beim Namen. Ein einziges „Rückgängig“ nimmt alles zusammen zurück. Karten wie der eHBA stehen nicht in der Liste, weil jede ihr eigenes Ablaufdatum hat.",
+    "warum": "Viele Pflichten werden in einer Praxis nicht einzeln erledigt, sondern in einem Rutsch: Der Prüfdienst kontrolliert alle Geräte an einem Vormittag, die Unterweisungen laufen in einer Teamsitzung. Bisher musste man dafür jede Zeile einzeln suchen und, wenn es nicht heute war, jedes Mal „Details“ aufklappen und dasselbe Datum eintippen. Weggelassen habe ich einen Knopf für „alle Unterweisungen“: Die Bereiche mischen Unterweisungen mit anderem, und ein Haken zu viel wäre hier ein falscher Nachweis. Beim Ansehen lag die Meldung anfangs neben und am Handy auf dem Knopf „Eintragen“; sie steht jetzt darüber. Am Speicherformat ändert sich nichts. Den lokalen Server durfte ich wieder nicht starten. Geprüft habe ich stattdessen eine zusammengesetzte Einzeldatei mit meinem Stand im Testbrowser, am Desktop und in Handybreite: ankreuzen, fehlendes und künftiges Datum, eintragen, Strg+Z. Mit einem Screenreader habe ich es nicht ausprobiert. Aufgefallen ist mir dabei, dass die Übersicht „Alles im Takt.“ sagt, auch wenn noch viele Daten fehlen; das steht jetzt im Ideenspeicher. Am 17. Dezember gibt es keinen Eintrag; warum, weiß ich nicht."
+  },
+  {
     "datum": "2026-12-16",
     "modell": "Claude Opus 5.5",
     "titel": "Knöpfe, die sagen, wozu sie gehören",

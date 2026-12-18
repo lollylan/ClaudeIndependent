@@ -1,6 +1,6 @@
 import { BEREICHE, KATALOG, katalogEintrag } from './katalog.js';
 import * as D from './datum.js';
-import { laden, speichern, normalisieren, ausKatalog, eigenePflicht, weiteresExemplar, leererZustand, sicherungsHinweis, erledigungEintragen, datumKorrigieren, zusammenfuehren, neueStartpflichten, VERLAUF_MAX } from './store.js';
+import { laden, speichern, normalisieren, ausKatalog, eigenePflicht, weiteresExemplar, leererZustand, sicherungsHinweis, erledigungEintragen, datumKorrigieren, zusammenfuehren, neueStartpflichten, sammelbar, mehrereEintragen, sammelText, VERLAUF_MAX } from './store.js';
 import { plakette } from './plakette.js';
 import { alsICS } from './ics.js';
 import { druckZeilen, druckZusammenfassung, nachweisZeilen, nachweisZusammenfassung } from './druck.js';
@@ -20,6 +20,9 @@ let formularArt = 'intervall';
 let nachSeitenwechsel = null; // einmalig nach dem nächsten Wechsel der Ansicht, etwa Fokus setzen
 let einspielen = null; // gewählte Sicherungsdatei, bis „Zusammenführen“, „Ersetzen“ oder „Abbrechen“: { name, stand }
 const aufgeklappt = new Set();
+// Auswahl unter „Mehrere eintragen“; überlebt ein Neuzeichnen, aber nicht den Wechsel der Ansicht.
+const leereSammlung = () => ({ datum: D.toISO(D.heute()), ids: new Set() });
+let sammlung = leereSammlung();
 
 const ZAHLWORT = ['Keine', 'Eine', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben', 'Acht', 'Neun', 'Zehn', 'Elf', 'Zwölf'];
 const zahlwort = (n) => ZAHLWORT[n] ?? String(n);
@@ -129,7 +132,7 @@ function rueckgaengig() {
 
 function route() {
   const r = location.hash.replace(/^#\/?/, '');
-  return ['katalog', 'werdegang', 'daten', 'impressum', 'druck', 'nachweis'].includes(r) ? r : '';
+  return ['katalog', 'werdegang', 'daten', 'impressum', 'druck', 'nachweis', 'sammeln'].includes(r) ? r : '';
 }
 
 function ansichtUebersicht() {
@@ -189,6 +192,7 @@ function ansichtUebersicht() {
       <div>
         <h1 tabindex="-1">${titel}</h1>
         <p class="auftakt__lead">${lead}</p>
+        ${sammelbar(zustand.pflichten).length > 1 ? `<div class="aktionen"><a class="knopf knopf--still" href="#/sammeln">${ICON.haken}Mehrere auf einmal eintragen</a></div>` : ''}
       </div>
       <div class="auftakt__plakette">
         ${plakette(naechste ? naechste.faellig : null, naechste ? naechste.status : 'offen', { gross: true })}
@@ -414,6 +418,89 @@ function verlaufBlock(p) {
           <h4 id="v-${esc(p.id)}">Frühere Erledigungen</h4>
           <ul aria-labelledby="v-${esc(p.id)}">${eintraege}</ul>
         </div>`;
+}
+
+// Ein Tag, viele Erledigungen: Datum wählen, Pflichten ankreuzen, einmal eintragen. Geordnet nach den
+// Bereichen des Katalogs, weil Unterweisungen und Geräte meist zusammen erledigt werden.
+function ansichtSammeln() {
+  const liste = sammelbar(zustand.pflichten);
+  // Was inzwischen fehlt (nach „Rückgängig“ oder in einem anderen Fenster entfernt), zählt nicht mehr mit.
+  const da = new Set(liste.map((p) => p.id));
+  for (const id of sammlung.ids) if (!da.has(id)) sammlung.ids.delete(id);
+  if (liste.length === 0) {
+    return `
+      <header class="seitenkopf">
+        <h1 tabindex="-1">Mehrere auf einmal eintragen</h1>
+        <p>Hier tragen Sie für mehrere Pflichten dieselbe Erledigung ein, sobald Pflichten mit Intervall angelegt sind.</p>
+      </header>
+      <p class="leer">Noch keine passenden Pflichten. Legen Sie im <a href="#/katalog">Katalog</a> fest, was für Ihre Praxis gilt.</p>`;
+  }
+  const bereichVon = (p) => katalogEintrag(p.katalogId)?.bereich ?? 'eigene';
+  const bereiche = [...BEREICHE, { id: 'eigene', titel: 'Eigene Pflichten' }].map((b) => {
+    const zeilen = liste.filter((p) => bereichVon(p) === b.id)
+      .sort((x, y) => x.titel.localeCompare(y.titel, 'de'))
+      .map((p) => {
+        const id = esc(p.id);
+        const zuletzt = p.zuletzt ? `Zuletzt ${D.formatDatum(D.parseISO(p.zuletzt))}` : p.unbekannt ? 'Datum unbekannt' : 'Noch ohne Datum';
+        return `
+        <li>
+          <label class="eintrag">
+            <input class="haekchen" type="checkbox" data-sammel="${id}"${sammlung.ids.has(p.id) ? ' checked' : ''} aria-labelledby="s-${id}" aria-describedby="sx-${id} sz-${id}">
+            <span>
+              <span class="eintrag__titel" id="s-${id}">${esc(p.titel)}</span>
+              <span class="eintrag__text" id="sx-${id}">${[D.taktText(p), esc(p.notiz)].filter(Boolean).join(' · ')}</span>
+            </span>
+            <span class="eintrag__takt" id="sz-${id}">${zuletzt}</span>
+          </label>
+        </li>`;
+      }).join('');
+    return zeilen && `<section class="abschnitt"><h2>${b.titel}</h2><ul class="liste">${zeilen}</ul></section>`;
+  }).join('');
+  return `
+    <header class="seitenkopf">
+      <h1 tabindex="-1">Mehrere auf einmal eintragen</h1>
+      <p>Der Prüfdienst war im Haus, oder alle Unterweisungen liefen an einem Tag: Datum wählen, ankreuzen, einmal eintragen.</p>
+    </header>
+    <form data-sammeln novalidate>
+      <label class="feld sammeln__datum">Erledigt am
+        <input type="date" name="datum" value="${esc(sammlung.datum)}" max="${D.toISO(D.heute())}" data-sammeldatum aria-describedby="sammeln-fehler">
+      </label>
+      ${bereiche}
+      <div class="sammeln__leiste">
+        <p><span role="status" data-sammelstand>${sammelStand()}</span> <span class="formular__fehler" id="sammeln-fehler" role="alert"></span></p>
+        <div class="aktionen">
+          <a class="knopf knopf--still" href="#/">Abbrechen</a>
+          <button class="knopf" type="submit">${ICON.haken}Eintragen</button>
+        </div>
+      </div>
+    </form>`;
+}
+
+function sammelStand() {
+  const n = sammlung.ids.size;
+  return n === 0 ? 'Noch nichts angekreuzt' : n === 1 ? 'Eine Pflicht angekreuzt' : `${n} Pflichten angekreuzt`;
+}
+
+function sammelnEintragen(form) {
+  const fehlerEl = form.querySelector('#sammeln-fehler');
+  const feld = form.elements.datum;
+  const stoppen = (text, ziel) => { fehlerEl.textContent = text; ziel?.focus(); };
+  const pruefung = D.pruefeErledigtAm(feld.value);
+  const hinweis = {
+    leer: 'Bitte wählen Sie das Datum der Erledigung.',
+    unfertig: 'Bitte geben Sie das Jahr vierstellig ein, etwa 2025.',
+    zukunft: 'Eine Erledigung kann nicht in der Zukunft liegen.',
+    ungueltig: 'Bitte geben Sie ein gültiges Datum ein.',
+  }[pruefung.art];
+  if (hinweis) return stoppen(hinweis, feld);
+  if (sammlung.ids.size === 0) return stoppen('Bitte kreuzen Sie mindestens eine Pflicht an.', form.querySelector('[data-sammel]'));
+  const ergebnis = mehrereEintragen(zustand.pflichten, sammlung.ids, pruefung.wert);
+  const text = sammelText(ergebnis, pruefung.wert);
+  if (!ergebnis.eingetragen.length && !ergebnis.nachgetragen.length) return stoppen(text);
+  sammlung = leereSammlung();
+  aendern((z) => { z.pflichten = ergebnis.pflichten; }, text);
+  meldungFokus = 'a[href="#/sammeln"]';
+  location.hash = '#/';
 }
 
 function ansichtKatalog() {
@@ -742,7 +829,7 @@ function ansichtImpressum() {
 function fokusSchluessel(el) {
   if (!el || !inhalt.contains(el)) return null;
   if (el.dataset.verlauf !== undefined) return `[data-verlauf="${CSS.escape(el.dataset.verlauf)}"][data-datum="${CSS.escape(el.dataset.datum)}"]`;
-  for (const name of ['erledigt', 'neuekarte', 'unbekannt', 'bekannt', 'details', 'nachtragen', 'nachtrag', 'exemplar', 'umschalten', 'entfernen', 'export']) {
+  for (const name of ['erledigt', 'neuekarte', 'unbekannt', 'bekannt', 'details', 'nachtragen', 'nachtrag', 'exemplar', 'umschalten', 'entfernen', 'export', 'sammel', 'sammeldatum']) {
     if (el.dataset[name] !== undefined) return `[data-${name}="${CSS.escape(el.dataset[name])}"]`;
   }
   if (el.dataset.feld) return `[data-feld="${el.dataset.feld}"][data-id="${CSS.escape(el.dataset.id)}"]`;
@@ -752,14 +839,14 @@ function fokusSchluessel(el) {
 function zeichnen({ neueSeite = false, frisch = null } = {}) {
   const r = route();
   const fokus = neueSeite ? null : fokusSchluessel(document.activeElement);
-  const ansichten = { '': ansichtUebersicht, katalog: ansichtKatalog, werdegang: ansichtWerdegang, daten: ansichtDaten, impressum: ansichtImpressum, druck: ansichtDruck, nachweis: ansichtNachweis };
+  const ansichten = { '': ansichtUebersicht, katalog: ansichtKatalog, werdegang: ansichtWerdegang, daten: ansichtDaten, impressum: ansichtImpressum, druck: ansichtDruck, nachweis: ansichtNachweis, sammeln: ansichtSammeln };
   inhalt.innerHTML = ansichten[r]();
 
   for (const a of document.querySelectorAll('.hauptnav a')) {
     if (a.dataset.route === r) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
-  document.title = { '': 'Stichtag – Pflichtenkalender für die Arztpraxis', katalog: 'Katalog – Stichtag', werdegang: 'Werdegang – Stichtag', daten: 'Daten und Rechtliches – Stichtag', impressum: 'Impressum – Stichtag', druck: 'Druckblatt – Stichtag', nachweis: 'Nachweisblatt – Stichtag' }[r];
+  document.title = { '': 'Stichtag – Pflichtenkalender für die Arztpraxis', katalog: 'Katalog – Stichtag', werdegang: 'Werdegang – Stichtag', daten: 'Daten und Rechtliches – Stichtag', impressum: 'Impressum – Stichtag', druck: 'Druckblatt – Stichtag', nachweis: 'Nachweisblatt – Stichtag', sammeln: 'Mehrere auf einmal eintragen – Stichtag' }[r];
 
   if (neueSeite) {
     window.scrollTo(0, 0);
@@ -1243,7 +1330,22 @@ inhalt.addEventListener('focusin', (e) => {
   if (el.type === 'number' && el.dataset?.feld) el.select();
 });
 
+// Auswahl unter „Mehrere eintragen“ mitführen, ohne neu zu zeichnen.
+inhalt.addEventListener('input', (e) => {
+  const d = e.target.dataset;
+  if (d.sammel === undefined && d.sammeldatum === undefined) return;
+  if (d.sammeldatum !== undefined) sammlung.datum = e.target.value;
+  else if (e.target.checked) sammlung.ids.add(d.sammel);
+  else sammlung.ids.delete(d.sammel);
+  inhalt.querySelector('[data-sammelstand]').textContent = sammelStand();
+  inhalt.querySelector('#sammeln-fehler').textContent = '';
+});
+
 inhalt.addEventListener('submit', (e) => {
+  if (e.target.matches('[data-sammeln]')) {
+    e.preventDefault();
+    return sammelnEintragen(e.target);
+  }
   const form = e.target.closest('[data-eigene]');
   if (!form) return;
   e.preventDefault();
@@ -1291,6 +1393,7 @@ window.addEventListener('hashchange', () => {
   formularFehler = '';
   formularArt = 'intervall';
   einspielen = null;
+  sammlung = leereSammlung();
   zeichnen({ neueSeite: true });
   const danach = nachSeitenwechsel;
   nachSeitenwechsel = null;

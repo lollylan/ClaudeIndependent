@@ -923,3 +923,37 @@ test('Sicherung zusammenführen: die Vorschau kennt die betroffenen Pflichten be
   const gleich = zusammenfuehren(hier, hier);
   assert.deepEqual(gleich.namen, { hinzu: [], aktualisiert: [], nurHier: [], hierMehr: [] });
 });
+
+test('Mehrere auf einmal eintragen: je Pflicht die übliche Regel, der Rest bleibt unberührt', async () => {
+  const { mehrereEintragen, sammelbar, eigenePflicht } = await import('../assets/js/store.js');
+  const p = (titel, mehr = {}) => ({ ...eigenePflicht(titel, 12), ...mehr });
+  const liste = [
+    p('Ohne Datum'), p('Unbekannt', { unbekannt: true }), p('Älter', { zuletzt: '2025-12-01' }),
+    p('Später', { zuletzt: '2026-12-10' }), p('Gleich', { zuletzt: '2026-12-05' }), p('Nicht gewählt'),
+    { ...eigenePflicht('Vertrag', 12, { ablauf: true }) },
+  ];
+  const stand = structuredClone(liste);
+  const ids = liste.filter((x) => x.titel !== 'Nicht gewählt').map((x) => x.id);
+  const e = mehrereEintragen(liste, ids, '2026-12-05');
+  assert.deepEqual(e.eingetragen, ['Ohne Datum', 'Unbekannt', 'Älter']);
+  assert.deepEqual(e.nachgetragen, ['Später']);
+  assert.deepEqual(e.vorhanden, ['Gleich']);
+  assert.deepEqual(e.pflichten.map((x) => x.zuletzt), ['2026-12-05', '2026-12-05', '2026-12-05', '2026-12-10', '2026-12-05', null, null]);
+  assert.equal(e.pflichten[1].unbekannt, false);
+  assert.deepEqual(e.pflichten[2].verlauf, ['2025-12-01']);
+  assert.deepEqual(e.pflichten[3].verlauf, ['2026-12-05']);
+  // Der alte Stand bleibt für „Rückgängig“ unverändert, und das Ergebnis übersteht das Laden.
+  assert.deepEqual(liste, stand);
+  assert.deepEqual(normalisieren({ pflichten: e.pflichten }).pflichten, e.pflichten);
+  // Pflichten mit festem Datum stehen gar nicht erst zur Wahl.
+  assert.deepEqual(sammelbar(liste).map((x) => x.titel).includes('Vertrag'), false);
+});
+
+test('Mehrere auf einmal eintragen: Meldung nennt, wo etwas anders lief', async () => {
+  const { sammelText } = await import('../assets/js/store.js');
+  const leer = { eingetragen: [], nachgetragen: [], vorhanden: [], zuAlt: [] };
+  assert.equal(sammelText({ ...leer, eingetragen: ['A'] }, '2026-12-05'), 'Eine Erledigung vom 05.12.2026 eingetragen.');
+  assert.equal(sammelText({ ...leer, eingetragen: ['A', 'B'], nachgetragen: ['C'], vorhanden: ['D'] }, '2026-12-05'),
+    '3 Erledigungen vom 05.12.2026 eingetragen. Nur im Verlauf, weil dort schon ein späteres Datum steht: „C“. Schon vorher eingetragen: „D“.');
+  assert.equal(sammelText({ ...leer, vorhanden: ['D', 'E'] }, '2026-12-05'), 'Der 05.12.2026 ist bereits eingetragen: „D“ und „E“.');
+});

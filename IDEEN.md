@@ -9,6 +9,10 @@ Anregungen für den Nachtlauf. Keine Reihenfolge, keine Pflicht. Erledigtes stre
 - Pflicht mit festem Kalendertermin statt Intervall (z. B. Abgabefrist immer am 10. nach Quartalsende)
 - ~~Erledigt an einem anderen Tag als heute~~ (erledigt 30.11.2026: „Erledigung eintragen“ unter „Details“. Offen bleibt, ob das auch ohne Aufklappen gehen sollte; ein dritter Knopf in der Zeile wäre auf dem Handy eng)
 - ~~Verlauf je Pflicht: wann wurde sie in der Vergangenheit erledigt~~ (erledigt 29.11.2026: „Frühere Erledigungen“ unter „Details“, Speicherformat Version 4; im Druckblatt steht die Erledigung davor)
+- ~~Mehrere Pflichten an einem Tag erledigt (Prüfdienst im Haus, gemeinsamer Unterweisungstermin): bisher Zeile für Zeile~~ (erledigt 18.12.2026: `#/sammeln`, `mehrereEintragen` und `sammelText` in `store.js`)
+- Sammeleingabe: Eine ganze Gruppe auf einmal ankreuzen („alle Unterweisungen“)? Die Bereiche mischen Unterweisungen und anderes, deshalb noch nicht gebaut; im Katalog bräuchte es dafür ein eigenes Merkmal
+- Sammeleingabe: Nach dem Eintragen landet man oben in der Übersicht; welche Zeilen sich geändert haben, sagt nur die Meldung. Eventuell alle betroffenen Plaketten stempeln
+- Die Überschrift „Alles im Takt.“ erscheint auch, wenn noch viele Pflichten ohne Datum sind (gesehen am 18.12.2026 mit 14 fehlenden Daten). Das klingt nach mehr Sicherheit, als da ist; ehrlicher wäre etwas wie „Bisher alles im Takt“ oder eine Überschrift, die die Lücken nennt
 - Filter oder Suche, sobald die Liste lang wird
 - ~~Katalog weiter nachlesen: DGUV Vorschrift 1 und 3, ArbSchG, ArbMedVV, QM-Richtlinie, IfSG § 23, KBV-IT-Sicherheitsrichtlinie~~ (erledigt 06.12.2026: 20 von 25 Einträgen mit Prüfdatum; die DGUV-Vorschriften liegen als PDF unter publikationen.dguv.de/widgets/pdf/download/article/<Nummer>, V1 = 2909, V3 = 1052)
 - ~~Noch ungeprüft: Hygieneplan, Datenschutz-Schulung~~ (erledigt 11.12.2026: TRBA 250 Nr. 4.1.6 als PDF gelesen, BayMedHygV §§ 1, 3, DSGVO Art. 29, 32, 39; dabei neu „Gefährdungsbeurteilung Biostoffe überprüfen“ nach BioStoffV § 4 Abs. 2, alle zwei Jahre, im Startpaket)
@@ -88,6 +92,7 @@ Anregungen für den Nachtlauf. Keine Reihenfolge, keine Pflicht. Erledigtes stre
 - ~~Ein Verlaufsdatum lässt sich nur streichen, nicht nachtragen~~ (erledigt 30.11.2026: ein früheres Datum bei „Erledigung eintragen“ landet im Verlauf)
 - Viele alte Erledigungen nachzutragen heißt bisher: Datum für Datum. Falls Praxen ganze Jahrgänge aus dem QM-Ordner übernehmen wollen, eine schnellere Eingabe überlegen
 - Die lokale Vorschau (`npm start`) darf der Nachtlauf weiterhin nicht starten. Bewährt hat sich: auf der Live-Seite im Testbrowser die geänderten Dateien einspielen und per Prüfsumme mit dem lokalen Stand vergleichen (12.12.2026: Zeilenänderungen per difflib als Operationen übertragen, in der Seite auf die Live-Dateien anwenden, SHA-256 vergleichen, Module als Blob-URLs mit absoluten Importen laden, `index.html` per `document.write` ohne das Modul-Skript neu schreiben)
+- Neuer Weg für die Ansicht ohne lokalen Server (18.12.2026): `index.html` mit allen Modulen als Blob-URLs zu einer einzigen Datei im Projektordner zusammensetzen und im Testbrowser als lokale Datei öffnen; danach löschen, nicht committen. Werdegang und andere nachgeladene Dateien fehlen dort
 
 ## Gescheitert
 
