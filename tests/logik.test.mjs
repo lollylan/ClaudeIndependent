@@ -957,3 +957,29 @@ test('Mehrere auf einmal eintragen: Meldung nennt, wo etwas anders lief', async 
     '3 Erledigungen vom 05.12.2026 eingetragen. Nur im Verlauf, weil dort schon ein späteres Datum steht: „C“. Schon vorher eingetragen: „D“.');
   assert.equal(sammelText({ ...leer, vorhanden: ['D', 'E'] }, '2026-12-05'), 'Der 05.12.2026 ist bereits eingetragen: „D“ und „E“.');
 });
+
+test('Auftakt: „Alles im Takt.“ nur, wenn keine Pflicht ohne Datum ist', async () => {
+  const { auftaktTitel, lueckenSatz } = await import('../assets/js/auftakt.js');
+  const l = (zahlen) => Object.entries(zahlen).flatMap(([status, n]) => Array.from({ length: n }, () => ({ status, tage: status === 'bald' ? 10 : 200 })));
+  assert.equal(auftaktTitel(l({ geplant: 3 })), 'Alles im Takt.');
+  assert.equal(lueckenSatz(l({ geplant: 3 })), '');
+  assert.equal(auftaktTitel(l({ geplant: 4, offen: 14 })), 'Bei 14 Pflichten fehlt das Datum.');
+  assert.equal(lueckenSatz(l({ geplant: 4, offen: 14 })), 'Die vier Pflichten mit Datum sind im Takt, vor den anderen kann Stichtag noch nicht warnen.');
+  assert.equal(auftaktTitel(l({ geplant: 1, offen: 1 })), 'Bei einer Pflicht fehlt das Datum.');
+  assert.equal(lueckenSatz(l({ geplant: 1, offen: 1 })), 'Die eine Pflicht mit Datum ist im Takt, vor der anderen kann Stichtag noch nicht warnen.');
+  // Noch gar kein Datum: Frage statt Aussage.
+  assert.equal(auftaktTitel(l({ offen: 18 })), 'Wann war es zuletzt so weit?');
+  assert.equal(lueckenSatz(l({ offen: 18 })), '');
+});
+
+test('Auftakt: Dringendes geht vor, die Lücken stehen dann im Satz darunter', async () => {
+  const { auftaktTitel, lueckenSatz, baldWeiter } = await import('../assets/js/auftakt.js');
+  const p = (status, tage = null) => ({ status, tage });
+  assert.equal(auftaktTitel([p('ueberfaellig', -3), p('bald', 5), p('offen')]), 'Eine Pflicht ist überfällig.');
+  assert.equal(lueckenSatz([p('ueberfaellig', -3), p('offen')]), 'Bei einer Pflicht fehlt noch das Datum; vor ihr kann Stichtag nicht warnen.');
+  assert.equal(auftaktTitel([p('bald', 5), p('bald', 30), p('offen')]), 'Zwei Stichtage in den nächsten 30 Tagen.');
+  assert.equal(lueckenSatz([p('bald', 5), p('offen'), p('offen')]), 'Bei zwei Pflichten fehlt noch das Datum; vor ihnen kann Stichtag nicht warnen.');
+  assert.equal(auftaktTitel([p('bald', 60), p('geplant', 200)]), 'Ein Stichtag rückt näher.');
+  // Nur gelbe Pflichten zählen: Ein ferner Termin ohne Vorlauf macht „30 Tage“ nicht falsch.
+  assert.equal(baldWeiter([p('bald', 5), p('geplant', 200)]), false);
+});

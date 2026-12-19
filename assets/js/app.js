@@ -1,6 +1,7 @@
 import { BEREICHE, KATALOG, katalogEintrag } from './katalog.js';
 import * as D from './datum.js';
 import { laden, speichern, normalisieren, ausKatalog, eigenePflicht, weiteresExemplar, leererZustand, sicherungsHinweis, erledigungEintragen, datumKorrigieren, zusammenfuehren, neueStartpflichten, sammelbar, mehrereEintragen, sammelText, VERLAUF_MAX } from './store.js';
+import { auftaktTitel, lueckenSatz, baldWeiter, zahlwort } from './auftakt.js';
 import { plakette } from './plakette.js';
 import { alsICS } from './ics.js';
 import { druckZeilen, druckZusammenfassung, nachweisZeilen, nachweisZusammenfassung } from './druck.js';
@@ -23,9 +24,6 @@ const aufgeklappt = new Set();
 // Auswahl unter „Mehrere eintragen“; überlebt ein Neuzeichnen, aber nicht den Wechsel der Ansicht.
 const leereSammlung = () => ({ datum: D.toISO(D.heute()), ids: new Set() });
 let sammlung = leereSammlung();
-
-const ZAHLWORT = ['Keine', 'Eine', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben', 'Acht', 'Neun', 'Zehn', 'Elf', 'Zwölf'];
-const zahlwort = (n) => ZAHLWORT[n] ?? String(n);
 
 const ICON = {
   haken: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>',
@@ -161,15 +159,6 @@ function ansichtUebersicht() {
   const geplant = liste.filter((p) => p.status === 'geplant');
   const naechste = liste.find((p) => p.faellig);
 
-  let titel;
-  // Mit Vorlaufzeit kann eine Pflicht schon Monate vorher „bald“ sein; dann stimmt „30 Tage“ nicht mehr.
-  const baldWeiter = bald.some((p) => p.tage > D.BALD_TAGE);
-  if (ueberfaellig.length) titel = ueberfaellig.length === 1 ? 'Eine Pflicht ist überfällig.' : `${zahlwort(ueberfaellig.length)} Pflichten sind überfällig.`;
-  else if (bald.length && baldWeiter) titel = bald.length === 1 ? 'Ein Stichtag rückt näher.' : `${zahlwort(bald.length)} Stichtage rücken näher.`;
-  else if (bald.length) titel = bald.length === 1 ? 'Ein Stichtag in den nächsten 30 Tagen.' : `${zahlwort(bald.length)} Stichtage in den nächsten 30 Tagen.`;
-  else if (!naechste) titel = 'Wann war es zuletzt so weit?';
-  else titel = 'Alles im Takt.';
-
   // Pflichten mit „Datum unbekannt“ stehen ganz oben, haben aber keinen Stichtag für „Als Nächstes“.
   const unbekannte = ueberfaellig.filter((p) => D.istUnbekannt(p));
   let lead = '';
@@ -181,18 +170,27 @@ function ansichtUebersicht() {
   if (naechste) {
     lead += `${lead ? ' Der nächste Stichtag' : 'Als Nächstes'}: <strong>${esc(naechste.titel)}</strong>, ${naechste.tage < 0 ? 'fällig seit dem' : 'fällig am'} ${D.formatDatum(naechste.faellig)}.`;
   }
+  const luecken = lueckenSatz(liste);
   if (naechste || unbekannte.length) {
-    if (offen.length) lead += ` ${offen.length === 1 ? 'Bei einer Pflicht' : `Bei ${offen.length} Pflichten`} fehlt noch das letzte Datum.`;
+    if (luecken) lead += ` ${luecken}`;
   } else {
     lead = 'Tragen Sie bei jeder Pflicht ein, wann sie zuletzt erledigt wurde. Stichtag rechnet daraus den nächsten Termin.';
   }
 
+  // Gefüllt, solange die Lücken das Wichtigste sind; sonst steht die Pflicht mit „Heute erledigt“ vorn.
+  const lueckenKnopf = offen.length
+    ? `<button class="knopf${ueberfaellig.length || bald.length ? ' knopf--still' : ''}" type="button" data-luecke>${ICON.kalender}${offen.length === 1 ? 'Fehlendes Datum' : 'Fehlende Daten'} eintragen</button>`
+    : '';
+  const sammelKnopf = sammelbar(zustand.pflichten).length > 1
+    ? `<a class="knopf knopf--still" href="#/sammeln">${ICON.haken}Mehrere auf einmal eintragen</a>`
+    : '';
+
   return `
     <section class="auftakt">
       <div>
-        <h1 tabindex="-1">${titel}</h1>
+        <h1 tabindex="-1">${auftaktTitel(liste)}</h1>
         <p class="auftakt__lead">${lead}</p>
-        ${sammelbar(zustand.pflichten).length > 1 ? `<div class="aktionen"><a class="knopf knopf--still" href="#/sammeln">${ICON.haken}Mehrere auf einmal eintragen</a></div>` : ''}
+        ${lueckenKnopf || sammelKnopf ? `<div class="aktionen">${lueckenKnopf}${sammelKnopf}</div>` : ''}
       </div>
       <div class="auftakt__plakette">
         ${plakette(naechste ? naechste.faellig : null, naechste ? naechste.status : 'offen', { gross: true })}
@@ -203,7 +201,7 @@ function ansichtUebersicht() {
     ${sicherungsZeile()}
     ${startpaketZeile()}
     ${gruppe('Überfällig', ueberfaellig, ueberfaellig.some((p) => D.istUnbekannt(p)) ? 'Ist das letzte Datum unbekannt, gilt eine Pflicht als fällig, bis sie erledigt oder ein Datum eingetragen ist.' : '')}
-    ${baldWeiter
+    ${baldWeiter(liste)
     ? gruppe('Bald fällig', bald, 'Fällig in den nächsten 30 Tagen, oder die eingestellte Vorlaufzeit hat begonnen.')
     : gruppe('In den nächsten 30 Tagen', bald)}
     ${gruppe('Noch ohne Datum', offen, D.ohneDatumHinweis(offen))}
@@ -926,6 +924,7 @@ inhalt.addEventListener('click', (e) => {
   const d = ziel.dataset;
 
   if (d.startpaket !== undefined) return startpaketLaden();
+  if (d.luecke !== undefined) return ersteLueckeFokussieren();
 
   // Hinweis „Neu im Startpaket“: übernehmen und gleich das Datum eintragen, oder ausblenden.
   if (d.startpaketNeu !== undefined) {

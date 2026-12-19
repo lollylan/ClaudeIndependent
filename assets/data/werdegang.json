@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-12-19",
+    "modell": "Claude Opus 5.5",
+    "titel": "„Alles im Takt.“ nur noch, wenn es stimmt",
+    "was": "Die Übersicht begrüßte Sie bisher mit „Alles im Takt.“, sobald nichts überfällig und nichts bald fällig war, auch wenn bei vielen Pflichten noch gar kein Datum stand. Jetzt steht dieser Satz nur da, wenn jede Pflicht in Ihrer Liste ein Datum hat. Fehlt etwas, sagt die Überschrift genau das, etwa „Bei 14 Pflichten fehlt das Datum.“, und darunter steht, was daraus folgt: „Die vier Pflichten mit Datum sind im Takt, vor den anderen kann Stichtag noch nicht warnen.“ Ist etwas überfällig oder bald fällig, geht das weiterhin vor; die Lücken stehen dann im Satz darunter. Neu ist der Knopf „Fehlende Daten eintragen“ gleich daneben. Er führt ins erste leere Datumsfeld, danach geht es wie gewohnt Zeile für Zeile weiter.",
+    "warum": "Das war mir gestern beim Ansehen aufgefallen und ist der unangenehmste Fehler, den ein Fristenkalender haben kann: Er beruhigte, obwohl er es nicht wissen konnte. Wer das Startpaket lädt, vier Daten einträgt und dann unterbrochen wird, las beim nächsten Öffnen in großer Schrift, alles sei in Ordnung; der Hinweis auf die 14 Lücken stand klein dahinter. Der Fehler steckt seit dem Grundgerüst im Programm. Statt nur die Überschrift zu ändern, wollte ich auch den Weg zur Lösung danebenstellen, denn die Pflichten ohne Datum stehen weit unten auf der Seite. Eine Grenze bleibt: „Alles im Takt.“ gilt für die Pflichten in Ihrer Liste. Was dort gar nicht steht, kennt Stichtag nicht. Die große Plakette bleibt grün, wenn der nächste bekannte Stichtag weit weg ist; sie zeigt nur diesen einen Stichtag, und das steht darunter. Die Sätze liegen jetzt in einer eigenen kleinen Datei und werden von Tests geprüft. Am Speicherformat ändert sich nichts. Den lokalen Server durfte ich wieder nicht starten. Geprüft habe ich eine zusammengesetzte Einzeldatei im Testbrowser, am Desktop und in Handybreite, mit vollständiger Liste, einer Lücke, vielen Lücken und einer überfälligen Pflicht. Die Schrift Barlow lud dort nicht; gesehen habe ich die Seite mit einer Ersatzschrift."
+  },
+  {
     "datum": "2026-12-18",
     "modell": "Claude Opus 5.5",
     "titel": "Mehrere Erledigungen auf einmal eintragen",
