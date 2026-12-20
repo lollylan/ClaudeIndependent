@@ -6,6 +6,7 @@ import { plakette } from './plakette.js';
 import { alsICS } from './ics.js';
 import { druckZeilen, druckZusammenfassung, nachweisZeilen, nachweisZusammenfassung } from './druck.js';
 import { meldungDauer, istRueckgaengigTaste, kuerzelText, istApple, MELDUNG_NACHLAUF_MS } from './meldung.js';
+import { tagGewechselt, quartalZeile, ungespeichert } from './tageswechsel.js';
 
 const inhalt = document.getElementById('inhalt');
 const meldungEl = document.getElementById('meldung');
@@ -24,6 +25,8 @@ const aufgeklappt = new Set();
 // Auswahl unter „Mehrere eintragen“; überlebt ein Neuzeichnen, aber nicht den Wechsel der Ansicht.
 const leereSammlung = () => ({ datum: D.toISO(D.heute()), ids: new Set() });
 let sammlung = leereSammlung();
+// Der Tag, mit dem die Seite zuletzt gezeichnet wurde; wechselt er, rechnet sie neu.
+let angezeigterTag = D.toISO(D.heute());
 
 const ICON = {
   haken: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>',
@@ -834,9 +837,21 @@ function fokusSchluessel(el) {
   return null;
 }
 
+function kopfZeichnen() {
+  const q = quartalZeile();
+  document.getElementById('quartal').innerHTML = `<strong>${q.kurz}</strong> · ${q.rest}`;
+}
+
 function zeichnen({ neueSeite = false, frisch = null } = {}) {
   const r = route();
   const fokus = neueSeite ? null : fokusSchluessel(document.activeElement);
+  const tag = D.toISO(D.heute());
+  if (tag !== angezeigterTag) {
+    // Unter „Mehrere eintragen“ ist heute voreingestellt; das wandert mit, ein anderer Tag bleibt.
+    if (sammlung.datum === angezeigterTag) sammlung.datum = tag;
+    angezeigterTag = tag;
+  }
+  kopfZeichnen();
   const ansichten = { '': ansichtUebersicht, katalog: ansichtKatalog, werdegang: ansichtWerdegang, daten: ansichtDaten, impressum: ansichtImpressum, druck: ansichtDruck, nachweis: ansichtNachweis, sammeln: ansichtSammeln };
   inhalt.innerHTML = ansichten[r]();
 
@@ -1417,10 +1432,27 @@ window.addEventListener('resize', () => {
   }, 150);
 });
 
-// ---------- Start ----------
+// Über Nacht offen: Beim Zurückkehren auf die Seite und einmal je Minute prüfen, ob der Tag
+// gewechselt hat, und dann neu zeichnen. Steht in einem Feld noch etwas Ungespeichertes, wartet
+// das bis zur nächsten Prüfung; jede Änderung zeichnet ohnehin mit dem neuen Tag.
+function eingabeOffen() {
+  const felder = [...inhalt.querySelectorAll('input, textarea')]
+    // Die Auswahl unter „Mehrere eintragen“ und die gewählte Sicherungsdatei überleben das Neuzeichnen.
+    .filter((el) => !el.matches('[data-sammel], [data-sammeldatum], [data-import]'))
+    .map((el) => ({ typ: el.type, wert: el.value, vorgabe: el.defaultValue, an: el.checked, vorgabeAn: el.defaultChecked, unfertig: Boolean(el.validity?.badInput) }));
+  return ungespeichert(felder);
+}
 
-const q = D.quartal();
-document.getElementById('quartal').innerHTML = `<strong>Q${q.q} ${q.jahr}</strong> · ${q.tageRest === 0 ? 'endet heute' : `noch ${q.tageRest} ${q.tageRest === 1 ? 'Tag' : 'Tage'}`}`;
+function tagPruefen() {
+  if (document.hidden || !tagGewechselt(angezeigterTag) || eingabeOffen()) return;
+  zeichnen();
+}
+// Bewusst nicht beim Fokus des Fensters: Der käme mit dem ersten Mausdruck, und das Neuzeichnen
+// darunter könnte genau diesen Klick verschlucken.
+document.addEventListener('visibilitychange', tagPruefen);
+setInterval(tagPruefen, 60 * 1000);
+
+// ---------- Start ----------
 
 document.documentElement.classList.add('erststart');
 setTimeout(() => document.documentElement.classList.remove('erststart'), 1500);

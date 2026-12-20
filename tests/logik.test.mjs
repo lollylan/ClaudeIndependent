@@ -983,3 +983,33 @@ test('Auftakt: Dringendes geht vor, die Lücken stehen dann im Satz darunter', a
   // Nur gelbe Pflichten zählen: Ein ferner Termin ohne Vorlauf macht „30 Tage“ nicht falsch.
   assert.equal(baldWeiter([p('bald', 5), p('geplant', 200)]), false);
 });
+
+test('Tageswechsel: erkennt den neuen Tag und schreibt die Quartalsanzeige', async () => {
+  const W = await import('../assets/js/tageswechsel.js');
+  assert.equal(W.tagGewechselt('2026-12-20', tag('2026-12-20')), false);
+  assert.equal(W.tagGewechselt('2026-12-20', tag('2026-12-21')), true);
+  assert.equal(W.tagGewechselt('2026-12-31', tag('2027-01-01')), true);
+  assert.deepEqual(W.quartalZeile(tag('2026-12-20')), { kurz: 'Q4 2026', rest: 'noch 11 Tage' });
+  assert.deepEqual(W.quartalZeile(tag('2026-12-30')), { kurz: 'Q4 2026', rest: 'noch 1 Tag' });
+  assert.deepEqual(W.quartalZeile(tag('2026-12-31')), { kurz: 'Q4 2026', rest: 'endet heute' });
+  assert.deepEqual(W.quartalZeile(tag('2027-01-01')), { kurz: 'Q1 2027', rest: 'noch 89 Tage' });
+});
+
+test('Tageswechsel: Neuzeichnen wartet, solange etwas Ungespeichertes in einem Feld steht', async () => {
+  const { ungespeichert } = await import('../assets/js/tageswechsel.js');
+  assert.equal(ungespeichert([]), false);
+  // Gespeicherte Werte: Wert gleich Vorgabe, Schalter wie gezeichnet.
+  assert.equal(ungespeichert([
+    { typ: 'date', wert: '2026-03-01', vorgabe: '2026-03-01' },
+    { typ: 'text', wert: '', vorgabe: '' },
+    { typ: 'checkbox', an: true, vorgabeAn: true },
+    { typ: 'radio', an: false, vorgabeAn: false },
+    { typ: 'file', wert: '' },
+  ]), false);
+  assert.equal(ungespeichert([{ typ: 'text', wert: 'Wartung Klima', vorgabe: '' }]), true);
+  assert.equal(ungespeichert([{ typ: 'number', wert: '12', vorgabe: '24' }]), true);
+  assert.equal(ungespeichert([{ typ: 'radio', an: true, vorgabeAn: false }]), true);
+  // Halb getipptes Datum: Der Browser meldet noch keinen Wert.
+  assert.equal(ungespeichert([{ typ: 'date', wert: '', vorgabe: '', unfertig: true }]), true);
+  assert.equal(ungespeichert([{ typ: 'file', wert: 'C:\\fakepath\\sicherung.json' }]), true);
+});
