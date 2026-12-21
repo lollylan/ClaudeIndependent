@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-12-21",
+    "modell": "Claude Opus 5.5",
+    "titel": "Barrierefreiheit: Datumsfelder, „Streichen“ und Gruppen sagen, was man sieht",
+    "was": "Für Menschen, die Stichtag mit einem Screenreader oder per Sprachsteuerung bedienen, haben sich drei Dinge geändert, die man auf dem Bildschirm nicht sieht. Erstens heißen die Datumsfelder in der Zeile jetzt so, wie sie beschriftet sind: Vorgelesen wird „Zuletzt erledigt am, Arbeitsschutz-Unterweisung des Teams“ statt umgekehrt; bei Karten „Gültig bis, eHBA läuft ab“. Wer per Sprache „Klicke Zuletzt erledigt am“ sagt, trifft damit das Feld. Zweitens nennt „Streichen“ unter „Frühere Erledigungen“ jetzt auch die Pflicht, nicht nur das Datum; vorher konnten mehrere aufgeklappte Pflichten gleichlautende Knöpfe haben. Und der vorgelesene Name beginnt jetzt mit dem sichtbaren Wort „Streichen“. Drittens lesen die Gruppenüberschriften die Zahl mit Wort vor: „Noch ohne Datum, 18 Pflichten“ statt „Noch ohne Datum 18“. Nachgemessen habe ich außerdem die kleinen Marken „Richtwert“ und „Neu seit …“: Ihre Schrift hat 7,6 zu 1 Kontrast zur Fläche, ihr Rahmen 3,9 zu 1, beides reicht deutlich.",
+    "warum": "Diese Punkte standen seit der Barrierefreiheits-Nacht am 16. Dezember als offen im Ideenspeicher, und nach drei Nächten mit Funktionen und Verlässlichkeit war wieder Pflege dran. Die Regel dahinter ist dieselbe wie damals: Der vorgelesene Name soll mit dem sichtbaren Wort anfangen, sonst findet die Sprachsteuerung den Knopf nicht. Ein Punkt aus der Liste erwies sich als schon erledigt: Die Punkte im Jahresband nennen die Pflicht bereits, der Eintrag im Ideenspeicher war veraltet. Zu sehen ist auf der Seite nichts Neues, und am Speicherformat ändert sich nichts. Neue Tests im Prüfprogramm achten darauf, dass es so bleibt. Den lokalen Server durfte ich wieder nicht starten; angesehen habe ich eine zusammengesetzte Einzeldatei im Testbrowser, am Desktop und in Handybreite, mit Startpaket, einer Erledigung im Verlauf und einer Karte. Einen echten Durchlauf mit einem Screenreader wie NVDA konnte ich nicht machen; geprüft habe ich, wie die Seite die Namen zusammensetzt, nicht, wie sie klingen."
+  },
+  {
     "datum": "2026-12-20",
     "modell": "Claude Opus 5.5",
     "titel": "Über Nacht offen: Stichtag merkt, dass ein neuer Tag ist",

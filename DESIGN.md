@@ -55,7 +55,7 @@ Seitentitel `clamp(2.25rem, 5.4vw, 4.25rem)`, Zeilenhöhe 1. Abschnittstitel 1.6
 
 Icons sind eigene SVG-Linienzeichnungen, Strichstärke 2, 20er-Raster (`ICON` in `app.js`).
 
-Knöpfe, die in jeder Pflichtzeile gleich heißen („Heute erledigt“, „Details“, „Neue Karte“ usw.), tragen hinter der sichtbaren Aufschrift den Titel der Pflicht in `.nur-vorlesen` (nur für Screenreader). Die sichtbare Aufschrift steht im vorgelesenen Namen vorn; kein `aria-label`, das sie ersetzt. Der Test `tests/barrierefreiheit.test.mjs` wacht darüber.
+Knöpfe, die in jeder Pflichtzeile gleich heißen („Heute erledigt“, „Details“, „Neue Karte“ usw.), tragen hinter der sichtbaren Aufschrift den Titel der Pflicht in `.nur-vorlesen` (nur für Screenreader). Die sichtbare Aufschrift steht im vorgelesenen Namen vorn; kein `aria-label`, das sie ersetzt. Ebenso „Streichen“ im Verlauf (mit Datum und Pflicht). Datumsfelder in der Zeile heißen über `aria-labelledby` erst nach ihrer sichtbaren Beschriftung, dann nach dem Titel. Die Zahl hinter einer Gruppenüberschrift ist für Screenreader ausgeschrieben („18 Pflichten“). Der Test `tests/barrierefreiheit.test.mjs` wacht darüber.
 
 ## Layout
 

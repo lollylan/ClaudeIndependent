@@ -288,11 +288,12 @@ function startpaketZeile() {
     </aside>`;
 }
 
+// Die Zahl hinter der Gruppenüberschrift ist sichtbar nur eine Ziffer; vorgelesen wird „18 Pflichten“.
 function gruppe(titel, liste, hinweis = '') {
   if (liste.length === 0) return '';
   return `
     <section class="gruppe">
-      <h2>${titel} <span>${liste.length}</span></h2>
+      <h2>${titel} <span aria-hidden="true">${liste.length}</span><span class="nur-vorlesen">, ${liste.length === 1 ? 'eine Pflicht' : `${liste.length} Pflichten`}</span></h2>
       ${hinweis ? `<p class="gruppe__hinweis">${hinweis}</p>` : ''}
       <ul class="liste">${liste.map(pflichtZeile).join('')}</ul>
     </section>`;
@@ -315,18 +316,20 @@ function pflichtZeile(p) {
   const worte = D.ablaufWorte(p);
   // Ohne Datum steht das Feld gleich in der Zeile: Nach dem Startpaket ist das die erste Arbeit.
   // Darunter „Datum unbekannt“, für Pflichten, deren letzte Erledigung sich nicht mehr finden lässt.
+  // Das Feld heißt nach seiner sichtbaren Beschriftung und dann nach der Pflicht (aria-labelledby auf
+  // Beschriftung und Titel): So stimmt der vorgelesene Name vorn mit dem überein, was man sieht.
   const unbekannt = D.istUnbekannt(p);
   const termin = p.faellig
     ? `<div class="pflicht__termin"><strong>${D.formatDatum(p.faellig)}</strong><span>${D.relativ(p.tage)}</span></div>`
     : unbekannt
       ? '<div class="pflicht__termin"><strong>Datum unbekannt</strong><span>gilt als fällig</span></div>'
     : ablauf
-      ? `<label class="pflicht__termin pflicht__eintrag"><span aria-hidden="true">${worte.feld}</span>
-          <input type="date" min="${D.FRUEHESTES_JAHR}-01-01" data-feld="gueltigBis" data-ort="zeile" data-id="${esc(p.id)}" aria-label="${esc(p.titel)}: ${worte.feld.toLowerCase()}">
+      ? `<label class="pflicht__termin pflicht__eintrag"><span id="z-${esc(p.id)}">${worte.feld}</span>
+          <input type="date" min="${D.FRUEHESTES_JAHR}-01-01" data-feld="gueltigBis" data-ort="zeile" data-id="${esc(p.id)}" aria-labelledby="z-${esc(p.id)} t-${esc(p.id)}">
         </label>`
       : `<div class="pflicht__termin pflicht__eintrag">
-          <label><span aria-hidden="true">Zuletzt erledigt am</span>
-            <input type="date" max="${heuteISO}" data-feld="zuletzt" data-ort="zeile" data-id="${esc(p.id)}" aria-label="${esc(p.titel)}: zuletzt erledigt am">
+          <label><span id="z-${esc(p.id)}">Zuletzt erledigt am</span>
+            <input type="date" max="${heuteISO}" data-feld="zuletzt" data-ort="zeile" data-id="${esc(p.id)}" aria-labelledby="z-${esc(p.id)} t-${esc(p.id)}">
           </label>
           <button class="pflicht__unbekannt" type="button" data-unbekannt="${esc(p.id)}">Datum unbekannt${fuer}</button>
         </div>`;
@@ -412,7 +415,7 @@ function verlaufBlock(p) {
   if (!p.verlauf.length) return '';
   const eintraege = p.verlauf.map((iso) => {
     const datum = D.formatDatum(D.parseISO(iso));
-    return `<li><span>${datum}</span><button class="verlauf__streichen" type="button" data-verlauf="${esc(p.id)}" data-datum="${iso}" aria-label="Erledigung vom ${datum} aus dem Verlauf streichen">Streichen</button></li>`;
+    return `<li><span>${datum}</span><button class="verlauf__streichen" type="button" data-verlauf="${esc(p.id)}" data-datum="${iso}">Streichen<span class="nur-vorlesen">: Erledigung vom ${datum}, ${esc(p.titel)}</span></button></li>`;
   }).join('');
   return `
         <div class="verlauf">
