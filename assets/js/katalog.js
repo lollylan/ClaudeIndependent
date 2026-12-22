@@ -141,9 +141,23 @@ export const KATALOG = [
   {
     id: 'dguv-v3', bereich: 'geraete', starter: true, richtwert: true,
     titel: 'Prüfung elektrischer Geräte', intervallMonate: 24,
-    grundlage: 'DGUV Vorschrift 3 § 5',
-    hinweis: 'Vor der ersten Inbetriebnahme und danach in bestimmten Zeitabständen, so bemessen, dass Mängel rechtzeitig auffallen. Die Durchführungsanweisungen nennen für ortsveränderliche Geräte einen Richtwert von 6 Monaten, der sich bei geringer Fehlerquote verlängern lässt, in Büros oder unter ähnlichen Bedingungen bis höchstens zwei Jahre. Die Frist legt die Elektrofachkraft fest.',
-    geprueft: '2026-12-06',
+    grundlage: 'DGUV Vorschrift 3 § 5, Durchführungsanweisungen Tabelle 1B',
+    hinweis: 'Vor der ersten Inbetriebnahme und danach in bestimmten Zeitabständen, so bemessen, dass Mängel rechtzeitig auffallen. Die Durchführungsanweisungen nennen für ortsveränderliche Geräte einen Richtwert von 6 Monaten, der sich bei einer Fehlerquote unter 2 % verlängern lässt, in Büros oder unter ähnlichen Bedingungen bis höchstens zwei Jahre. Die Frist legt die Elektrofachkraft fest. Für die fest installierte Anlage und die FI-Schutzschalter gibt es eigene Einträge.',
+    geprueft: '2026-12-22',
+  },
+  {
+    id: 'dguv-v3-anlage', bereich: 'geraete', richtwert: true, neuSeit: '2026-12-22',
+    titel: 'Prüfung der fest installierten Elektroanlage', intervallMonate: 48,
+    grundlage: 'DGUV Vorschrift 3 § 5, Durchführungsanweisungen Tabelle 1A',
+    hinweis: 'Die Vorschrift selbst nennt keine Frist, nur Zeitabstände, in denen Mängel rechtzeitig auffallen. Nach den Durchführungsanweisungen genügt für die elektrische Anlage und ortsfeste Geräte eine Prüfung alle vier Jahre durch eine Elektrofachkraft, für „Betriebsstätten, Räume und Anlagen besonderer Art“ (DIN VDE 0100 Gruppe 700) jedes Jahr. Zu dieser Gruppe gehören auch medizinisch genutzte Bereiche (Teil 710); ob das für Ihre Räume gilt, klärt die Elektrofachkraft. In gemieteten Räumen vorher klären, wer die Prüfung beauftragt.',
+    geprueft: '2026-12-22',
+  },
+  {
+    id: 'fi-prueftaste', bereich: 'geraete', richtwert: true, neuSeit: '2026-12-22',
+    titel: 'FI-Schutzschalter: Prüftaste betätigen', intervallMonate: 6,
+    grundlage: 'DGUV Vorschrift 3 § 5, Durchführungsanweisungen Tabelle 1A',
+    hinweis: 'Fehlerstrom-Schutzschalter (FI, RCD) in fest installierten Anlagen alle sechs Monate durch Drücken der Prüftaste auf ihre Funktion prüfen; das darf die Praxis selbst, eine Elektrofachkraft braucht es dafür nicht. Der Strom im betroffenen Stromkreis fällt dabei kurz aus, also vorher an Rechner, Server und Kühlschrank denken.',
+    geprueft: '2026-12-22',
   },
   {
     id: 'feuerloescher', bereich: 'geraete', starter: true,

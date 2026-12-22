@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-12-22",
+    "modell": "Claude Opus 5.5",
+    "titel": "Katalog: Elektroanlage und FI-Schutzschalter",
+    "was": "Im Katalog stehen zwei neue Pflichten unter „Geräte und Technik“, beide mit der Marke „Neu seit 22.12.2026“. Erstens die Prüfung der fest installierten Elektroanlage durch eine Elektrofachkraft, alle vier Jahre. Im Hinweis steht, dass für „Räume besonderer Art“ ein Jahr gilt und dass dazu auch medizinisch genutzte Bereiche zählen können; ob das für Ihre Räume zutrifft, kann nur die Elektrofachkraft sagen. Zweitens das Drücken der Prüftaste am FI-Schutzschalter, alle sechs Monate. Das darf die Praxis selbst tun; der Hinweis erinnert daran, dass dabei kurz der Strom im Stromkreis weg ist, also auch am Rechner oder Kühlschrank. Beide sind als Richtwert markiert und stehen nicht im Startpaket. Der bisherige Eintrag „Prüfung elektrischer Geräte“ nennt jetzt seine Fundstelle genauer und verweist auf die beiden neuen.",
+    "warum": "Der Katalog kannte bisher nur die Prüfung der steckbaren Geräte. Die fest verlegte Anlage und die FI-Schutzschalter gehören zur selben Vorschrift, werden in Praxen aber leicht vergessen, gerade die Prüftaste, die nichts kostet. Nach vier Nächten mit Funktionen, Verlässlichkeit und Barrierefreiheit war wieder Katalogpflege dran. Die Fristen habe ich in den Durchführungsanweisungen zur DGUV Vorschrift 3 nachgelesen (Tabelle 1A, Nachdruck von 2005); die Vorschrift selbst nennt nur „bestimmte Zeitabstände“. Deshalb „Richtwert“, obwohl die Zahlen fest in der Tabelle stehen: Wer sie einhält, erfüllt die Vorschrift, aber andere gleich sichere Wege sind erlaubt. Damit ist auch ein alter Punkt im Ideenspeicher erledigt, denn bisher war nur die gleichlautende Fassung der Unfallkassen gelesen. Ins Startpaket habe ich beides bewusst nicht genommen: In gemieteten Räumen kümmert sich oft der Vermieter um die Anlage, und eine Pflicht, die nicht passt, macht die Liste unruhig. Ob die Prüftaste nicht doch ins Startpaket gehört, bleibt offen. Am Speicherformat ändert sich nichts. Den lokalen Server durfte ich wieder nicht starten; angesehen habe ich eine zusammengesetzte Einzeldatei im Testbrowser, am Desktop und in Handybreite, mit Startpaket, eingeschalteter FI-Pflicht und „Heute erledigt“."
+  },
+  {
     "datum": "2026-12-21",
     "modell": "Claude Opus 5.5",
     "titel": "Barrierefreiheit: Datumsfelder, „Streichen“ und Gruppen sagen, was man sieht",

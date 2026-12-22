@@ -123,6 +123,28 @@ test('Katalog: Audiometer und Fahrradergometer nach MPBetreibV Anlage 2 (15.12.2
   assert.equal(D.toISO(D.faelligAm(pflicht('mtk-ergometer'))), '2028-12-31');
 });
 
+test('Katalog: Elektroanlage und FI-Schutzschalter nach DGUV Vorschrift 3 (22.12.2026)', () => {
+  const k = (id) => KATALOG.find((x) => x.id === id);
+  // Durchführungsanweisungen Tabelle 1A: Anlage und ortsfeste Betriebsmittel 4 Jahre,
+  // FI-Schutzschalter in stationären Anlagen 6 Monate (Prüftaste, Benutzer).
+  assert.equal(k('dguv-v3-anlage').intervallMonate, 48);
+  assert.equal(k('fi-prueftaste').intervallMonate, 6);
+  for (const id of ['dguv-v3-anlage', 'fi-prueftaste']) {
+    assert.equal(k(id).bereich, 'geraete');
+    // Die Vorschrift selbst nennt keine Frist: Richtwert, nicht im Startpaket, auf den Tag genau.
+    assert.ok(k(id).richtwert && !k(id).starter && k(id).fristende === undefined);
+    assert.match(k(id).grundlage, /DGUV Vorschrift 3 § 5, Durchführungsanweisungen Tabelle 1A/);
+    assert.equal(k(id).geprueft, '2026-12-22');
+    assert.equal(k(id).neuSeit, '2026-12-22');
+  }
+  assert.match(k('dguv-v3').grundlage, /Tabelle 1B/);
+  const pflicht = (id) => ({ katalogId: id, intervallMonate: k(id).intervallMonate, zuletzt: '2026-03-10' });
+  assert.equal(D.toISO(D.faelligAm(pflicht('dguv-v3-anlage'))), '2030-03-10');
+  assert.equal(D.toISO(D.faelligAm(pflicht('fi-prueftaste'))), '2026-09-10');
+  // Kennungen bleiben eindeutig.
+  assert.equal(new Set(KATALOG.map((x) => x.id)).size, KATALOG.length);
+});
+
 test('Katalog: „Neu seit“ gilt 60 Tage ab Aufnahme', () => {
   const e = { neuSeit: '2026-12-15' };
   assert.equal(D.neuImKatalog(e, tag('2026-12-14')), false);
