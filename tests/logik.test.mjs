@@ -1035,3 +1035,56 @@ test('Tageswechsel: Neuzeichnen wartet, solange etwas Ungespeichertes in einem F
   assert.equal(ungespeichert([{ typ: 'date', wert: '', vorgabe: '', unfertig: true }]), true);
   assert.equal(ungespeichert([{ typ: 'file', wert: 'C:\\fakepath\\sicherung.json' }]), true);
 });
+
+test('Weiteres Exemplar aus dem Katalog: Vorbild ist das letzte Exemplar, gezählt wird vom Katalogtitel', async () => {
+  const { exemplarAusKatalog } = await import('../assets/js/store.js');
+  const k = KATALOG.find((x) => x.id === 'mtk');
+  // Nicht eingeschaltet: kein Vorbild, kein Exemplar.
+  assert.equal(exemplarAusKatalog([], k), null);
+
+  const erstes = { ...ausKatalog(k), zuletzt: '2025-03-15', notiz: 'Empfang', verlauf: ['2023-03-01'] };
+  const liste = [erstes];
+  const zwei = exemplarAusKatalog(liste, k);
+  assert.equal(zwei.katalogId, 'mtk');
+  assert.equal(zwei.titel, `${k.titel} (2)`);
+  assert.notEqual(zwei.id, erstes.id);
+  assert.equal(zwei.zuletzt, null);
+  assert.equal(zwei.notiz, '');
+  assert.deepEqual(zwei.verlauf, []);
+  liste.push(zwei);
+
+  // Das zweite wurde umbenannt und hat einen eigenen Takt: Das dritte übernimmt den Takt,
+  // zählt aber vom Katalogtitel weiter, nicht vom neuen Namen.
+  zwei.titel = 'Blutdruckmessgerät Sprechzimmer 2';
+  zwei.intervallMonate = 12;
+  zwei.vorlaufWochen = 4;
+  const drei = exemplarAusKatalog(liste, k);
+  assert.equal(drei.titel, `${k.titel} (2)`);
+  assert.equal(drei.intervallMonate, 12);
+  assert.equal(drei.vorlaufWochen, 4);
+  liste.push(drei);
+  assert.equal(exemplarAusKatalog(liste, k).titel, `${k.titel} (3)`);
+
+  // Keine Hilfskennung gelangt in die Liste, alle Kennungen bleiben eindeutig.
+  assert.ok(liste.every((p) => !p.id.includes('\u0000')));
+  assert.equal(new Set(liste.map((p) => p.id)).size, liste.length);
+
+  // Karten bleiben Karten.
+  const ehba = KATALOG.find((x) => x.id === 'ehba');
+  const karte = exemplarAusKatalog([{ ...ausKatalog(ehba), ablauf: true, gueltigBis: '2028-05-31' }], ehba);
+  assert.equal(karte.ablauf, true);
+  assert.equal(karte.gueltigBis, null);
+
+  // Gespeichert und wieder geladen bleiben alle Exemplare erhalten.
+  const z = normalisieren({ version: 8, pflichten: liste });
+  assert.equal(z.pflichten.filter((p) => p.katalogId === 'mtk').length, 3);
+});
+
+test('Katalog: mehrfach nur als true und nur bei Geräten und Karten', () => {
+  const mehrfach = KATALOG.filter((k) => k.mehrfach !== undefined);
+  assert.ok(mehrfach.length > 0);
+  for (const k of mehrfach) {
+    assert.equal(k.mehrfach, true, k.id);
+    assert.ok(k.bereich === 'geraete' || k.ablauf === true, `mehrfach bei ${k.id}?`);
+  }
+});

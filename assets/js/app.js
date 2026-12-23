@@ -1,6 +1,6 @@
 import { BEREICHE, KATALOG, katalogEintrag } from './katalog.js';
 import * as D from './datum.js';
-import { laden, speichern, normalisieren, ausKatalog, eigenePflicht, weiteresExemplar, leererZustand, sicherungsHinweis, erledigungEintragen, datumKorrigieren, zusammenfuehren, neueStartpflichten, sammelbar, mehrereEintragen, sammelText, VERLAUF_MAX } from './store.js';
+import { laden, speichern, normalisieren, ausKatalog, eigenePflicht, weiteresExemplar, exemplarAusKatalog, leererZustand, sicherungsHinweis, erledigungEintragen, datumKorrigieren, zusammenfuehren, neueStartpflichten, sammelbar, mehrereEintragen, sammelText, VERLAUF_MAX } from './store.js';
 import { auftaktTitel, lueckenSatz, baldWeiter, zahlwort } from './auftakt.js';
 import { plakette } from './plakette.js';
 import { alsICS } from './ics.js';
@@ -511,24 +511,34 @@ function ansichtKatalog() {
   const anzahl = new Map();
   for (const p of zustand.pflichten) if (p.katalogId) anzahl.set(p.katalogId, (anzahl.get(p.katalogId) || 0) + 1);
   const bereiche = BEREICHE.map((b) => {
-    const eintraege = KATALOG.filter((k) => k.bereich === b.id).map((k) => `
+    const eintraege = KATALOG.filter((k) => k.bereich === b.id).map((k) => {
+      const n = anzahl.get(k.id) || 0;
+      // Geräte einer Art, eHBA je Ärztin oder Arzt: gleich hier ein weiteres Exemplar anlegen.
+      // Der Knopf steht unter dem Schalter, nicht im label, weil ein Knopf dort nicht hineindarf.
+      const fuss = k.mehrfach && n > 0;
+      return `
       <li>
-        <label class="eintrag">
+        <label class="eintrag${fuss ? ' eintrag--mit-fuss' : ''}">
           <input class="schalter" type="checkbox" role="switch" data-umschalten="${k.id}"${anzahl.has(k.id) ? ' checked' : ''} aria-labelledby="k-${k.id}" aria-describedby="kt-${k.id} kx-${k.id}">
           <span>
             <span class="eintrag__titel" id="k-${k.id}">${esc(k.titel)}${D.neuImKatalog(k) ? ` <span class="marke-neu">Neu seit ${D.formatDatum(D.parseISO(k.neuSeit))}</span>` : ''}</span>
-            <span class="eintrag__text" id="kx-${k.id}">${esc(k.grundlage)}. ${esc(k.hinweis)}${geprueftText(k)}${anzahl.get(k.id) > 1 ? ` <strong>${zahlwort(anzahl.get(k.id))} Exemplare in Ihrer Liste.</strong>` : ''}</span>
+            <span class="eintrag__text" id="kx-${k.id}">${esc(k.grundlage)}. ${esc(k.hinweis)}${geprueftText(k)}${!fuss && n > 1 ? ` <strong>${zahlwort(n)} Exemplare in Ihrer Liste.</strong>` : ''}</span>
           </span>
           <span class="eintrag__takt" id="kt-${k.id}">${D.taktText({ katalogId: k.id, intervallMonate: k.intervallMonate })}${k.richtwert ? '<span class="marke-richtwert">Richtwert</span>' : ''}</span>
         </label>
-      </li>`).join('');
+        ${fuss ? `<div class="eintrag__fuss">
+          <p>${n > 1 ? `<strong>${zahlwort(n)} Exemplare</strong> in Ihrer Liste, jedes mit eigenem Datum.` : 'Gibt es das mehrfach, bekommt jedes Exemplar eine eigene Zeile mit eigenem Datum.'}</p>
+          <button class="knopf knopf--klein knopf--still" type="button" data-neuesexemplar="${k.id}">${ICON.plus}Weiteres Exemplar<span class="nur-vorlesen">: ${esc(k.titel)}</span></button>
+        </div>` : ''}
+      </li>`;
+    }).join('');
     return `<section class="abschnitt"><h2>${b.titel}</h2><ul class="liste">${eintraege}</ul></section>`;
   }).join('');
 
   return `
     <header class="seitenkopf">
       <h1 tabindex="-1">Was gilt für Ihre Praxis?</h1>
-      <p>Schalten Sie ein, was auf Sie zutrifft. „Richtwert“ heißt: Die Quelle verlangt Regelmäßigkeit, nennt aber kein festes Intervall. Jedes Intervall lässt sich später anpassen. Gibt es ein Gerät mehrfach, legen Sie in der Übersicht unter „Details“ ein weiteres Exemplar an. Steht bei einem Eintrag „Quelle nachgelesen“, wurde der Wortlaut an diesem Tag geprüft; „Neu seit“ markiert, was in den letzten Wochen dazugekommen ist.</p>
+      <p>Schalten Sie ein, was auf Sie zutrifft. „Richtwert“ heißt: Die Quelle verlangt Regelmäßigkeit, nennt aber kein festes Intervall. Jedes Intervall lässt sich später anpassen. Gibt es ein Gerät mehrfach, legen Sie unter dem eingeschalteten Eintrag ein weiteres Exemplar an, in der Übersicht auch unter „Details“. Steht bei einem Eintrag „Quelle nachgelesen“, wurde der Wortlaut an diesem Tag geprüft; „Neu seit“ markiert, was in den letzten Wochen dazugekommen ist.</p>
       <div class="aktionen" style="margin-top:var(--raum-5)">
         <button class="knopf" type="button" data-startpaket>${ICON.plus}Typische Hausarztpraxis laden</button>
         <a class="knopf knopf--still" href="#/">Zur Übersicht</a>
@@ -833,7 +843,7 @@ function ansichtImpressum() {
 function fokusSchluessel(el) {
   if (!el || !inhalt.contains(el)) return null;
   if (el.dataset.verlauf !== undefined) return `[data-verlauf="${CSS.escape(el.dataset.verlauf)}"][data-datum="${CSS.escape(el.dataset.datum)}"]`;
-  for (const name of ['erledigt', 'neuekarte', 'unbekannt', 'bekannt', 'details', 'nachtragen', 'nachtrag', 'exemplar', 'umschalten', 'entfernen', 'export', 'sammel', 'sammeldatum']) {
+  for (const name of ['erledigt', 'neuekarte', 'unbekannt', 'bekannt', 'details', 'nachtragen', 'nachtrag', 'exemplar', 'neuesexemplar', 'umschalten', 'entfernen', 'export', 'sammel', 'sammeldatum']) {
     if (el.dataset[name] !== undefined) return `[data-${name}="${CSS.escape(el.dataset[name])}"]`;
   }
   if (el.dataset.feld) return `[data-feld="${el.dataset.feld}"][data-id="${CSS.escape(el.dataset.id)}"]`;
@@ -1052,6 +1062,17 @@ inhalt.addEventListener('click', (e) => {
     feld?.focus({ preventScroll: true });
     feld?.select();
     return;
+  }
+
+  // Im Katalog: neues Exemplar anlegen und hier bleiben, damit sich gleich das nächste anlegen lässt.
+  // In der Übersicht stehen seine Details offen, die Bezeichnung lässt sich dort anpassen.
+  if (d.neuesexemplar !== undefined) {
+    const k = katalogEintrag(d.neuesexemplar);
+    const neu = k && exemplarAusKatalog(zustand.pflichten, k);
+    if (!neu) return;
+    aufgeklappt.add(neu.id);
+    return aendern((z) => { z.pflichten.push(neu); },
+      `„${neu.titel}“ angelegt. Bezeichnung und Datum tragen Sie in der Übersicht ein.`);
   }
 
   if (d.entfernen !== undefined) {

@@ -69,7 +69,10 @@ Anregungen für den Nachtlauf. Keine Reihenfolge, keine Pflicht. Erledigtes stre
 - ~~Datum per Tastatur eintippen~~ (erledigt 24.11.2026: Chrome/Edge meldeten schon „0002“ als Datum; jetzt `pruefeErledigtAm` in `datum.js`)
 - ~~Nach dem Startpaket stehen alle Pflichten ohne Datum da: Feld „Zuletzt erledigt“ direkt in der Zeile, danach zur nächsten Zeile ohne Datum springen~~ (erledigt 25.11.2026: `data-ort="zeile"`, Fokus und Bildschirmposition wandern mit)
 - Nach jeder Eingabe in „Details“ zeichnet Stichtag alles neu: Die Zeile springt in eine andere Gruppe, der Fokus landet wieder im Tagesteil des Datums, und ein Klick, der das Feld verlässt, kann verloren gehen. Neu zeichnen gezielter machen (26.11.2026 teilweise: Bei Bezeichnung, Intervall und Notiz geht der Fokus per Tab jetzt ins nächste Feld statt auf die Seite; 27.11.2026: Springt die Zeile in eine andere Gruppe, folgt die Ansicht; der verlorene Klick bleibt)
-- Exemplare: Ein Exemplar sollte auch direkt im Katalog angelegt werden können, nicht nur über „Details“ in der Übersicht
+- ~~Exemplare: Ein Exemplar sollte auch direkt im Katalog angelegt werden können, nicht nur über „Details“ in der Übersicht~~ (erledigt 23.12.2026: Katalogfeld `mehrfach` bei STK, den vier MTK-Einträgen und dem eHBA; darunter „Weiteres Exemplar“, `exemplarAusKatalog` in `store.js`)
+- Katalog-Exemplare: `mehrfach` steht bewusst nicht bei Feuerlöschern, Gerätesicherheit (DGUV V3) und FI-Prüftaste, weil die meist in einem Termin für alle erledigt werden. Falls Praxen dort doch einzelne Exemplare führen wollen, geht es weiter über „Details“
+- Katalog-Exemplare: Die Bezeichnung des neuen Exemplars passt man in der Übersicht an. Ein Feld direkt im Katalog wäre schneller, würde den Katalog aber zur zweiten Bearbeitungsansicht machen; beobachten
+- SMC-B mehrfach? In Berufsausübungsgemeinschaften mit mehreren Betriebsstätten gibt es mehrere Praxisausweise. Bisher nicht gesetzt, weil das in Hausarztpraxen selten ist
 - Exemplare im Druckblatt und in der Übersicht nach Pflicht gruppieren, wenn es viele werden
 - ~~Ins Zahlenfeld „Intervall“ getippte Ziffern hängen sich an den alten Wert an~~ (erledigt 27.11.2026: Inhalt wird beim Betreten markiert)
 - Datumseingabe in Firefox und Safari ausprobieren (bisher nur Chrome geprüft)

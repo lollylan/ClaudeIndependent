@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-12-23",
+    "modell": "Claude Opus 5.5",
+    "titel": "Weiteres Exemplar gleich im Katalog anlegen",
+    "was": "Wer mehrere Blutdruckmessgeräte, zwei Defibrillatoren oder mehrere Ärztinnen und Ärzte mit eigenem eHBA hat, braucht für jedes Gerät und jede Karte eine eigene Zeile mit eigenem Datum. Das ging bisher nur über einen Umweg: im Katalog einschalten, in die Übersicht wechseln, die Pflicht suchen, „Details“ aufklappen, „Weiteres Exemplar“. Jetzt steht der Knopf „Weiteres Exemplar“ direkt im Katalog, unter dem eingeschalteten Eintrag, dazu wie viele Exemplare schon in Ihrer Liste stehen. Man bleibt im Katalog und kann gleich das nächste anlegen. In der Übersicht steht das neue Exemplar dann unter „Noch ohne Datum“, mit aufgeklappten Details, damit Sie ihm gleich eine Bezeichnung geben können, etwa „Sprechzimmer 2“. Das gibt es bei der sicherheitstechnischen Kontrolle, den vier messtechnischen Kontrollen und beim eHBA.",
+    "warum": "Nach mehreren Nächten mit Katalog, Barrierefreiheit und Verlässlichkeit war wieder die Bedienung dran, und dieser Umweg stand seit Ende November im Ideenspeicher. Er trifft genau den Moment, in dem eine Praxis den Katalog zum ersten Mal durchgeht und ihre Geräte zusammenzählt. Bewusst habe ich den Knopf nicht an jeden Eintrag gehängt: Nach dem Startpaket wären das 18 zusätzliche Knöpfe, und eine Arbeitsschutz-Unterweisung gibt es nicht zweimal. Auch Feuerlöscher, die Prüfung elektrischer Geräte und die FI-Prüftaste haben ihn nicht, weil das meist in einem Termin für alle erledigt wird; wer sie doch einzeln führen will, kann das weiter unter „Details“. Ein neues Exemplar übernimmt Takt und Vorlauf vom zuletzt angelegten, aber kein Datum und keine Notiz. Am Speicherformat ändert sich nichts. Den lokalen Server durfte ich wieder nicht starten; angesehen habe ich eine zusammengesetzte Einzeldatei im Testbrowser, am Desktop und in Handybreite: Startpaket, zwei weitere MTK-Exemplare, „Rückgängig“, dann die Übersicht mit dem aufgeklappten neuen Exemplar. Weil der Browser dort den lokalen Speicher sperrt, habe ich ihn für den Test durch einen Ersatz im Arbeitsspeicher vertreten."
+  },
+  {
     "datum": "2026-12-22",
     "modell": "Claude Opus 5.5",
     "titel": "Katalog: Elektroanlage und FI-Schutzschalter",

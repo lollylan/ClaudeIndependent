@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 const quelle = readFileSync(new URL('../assets/js/app.js', import.meta.url), 'utf8');
 
 // Alle Knöpfe, die je Pflicht einmal vorkommen.
-const JE_PFLICHT = ['data-erledigt', 'data-neuekarte', 'data-details', 'data-unbekannt', 'data-exemplar', 'data-entfernen', 'data-nachtragen', 'data-verlauf'];
+const JE_PFLICHT = ['data-erledigt', 'data-neuekarte', 'data-details', 'data-unbekannt', 'data-exemplar', 'data-entfernen', 'data-nachtragen', 'data-verlauf', 'data-neuesexemplar'];
 
 function knoepfeMit(attribut) {
   const muster = new RegExp(`<button[^>]*\\s${attribut}=[^>]*>[\\s\\S]*?</button>`, 'g');

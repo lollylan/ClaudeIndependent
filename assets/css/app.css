@@ -554,6 +554,24 @@ input:hover { border-color: var(--tinte); }
   vertical-align: 0.1em;
 }
 .eintrag__text { display: block; margin-top: var(--raum-1); font-size: 0.9375rem; color: var(--tinte-leise); max-width: 70ch; }
+/* Fuß unter einem eingeschalteten Eintrag, von dem es mehrere geben kann: gehört sichtbar zum
+   Eintrag (gleiche Fläche, Rand in Tinte), steht aber außerhalb des label, weil ein Knopf dort nicht hineindarf. */
+.eintrag--mit-fuss { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.eintrag__fuss {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--raum-2) var(--raum-4);
+  margin-top: -1px;
+  padding: var(--raum-3) var(--raum-4) var(--raum-3) calc(var(--raum-4) * 2 + 2.75rem);
+  background: var(--flaeche);
+  border: 1px solid var(--tinte);
+  border-top-color: var(--linie);
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+.eintrag__fuss p { font-size: 0.9375rem; color: var(--tinte-leise); max-width: 60ch; }
+.eintrag__fuss strong { color: var(--tinte); font-weight: 600; }
 .eintrag__takt { font-size: 0.9375rem; font-weight: 500; white-space: nowrap; text-align: right; display: grid; gap: var(--raum-1); justify-items: end; }
 
 .schalter {

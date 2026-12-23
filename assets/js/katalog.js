@@ -19,6 +19,9 @@
 // - `ablauf: true`: Der Stichtag ist ein festes Ablaufdatum (etwa einer Karte), das der Nutzer
 //   einträgt („gültig bis“), kein Intervall ab der letzten Erledigung. `intervallMonate` dient nur
 //   noch als Schätzung für Stände, in denen bisher das Ausstellungsdatum eingetragen ist.
+// - `mehrfach: true`: Davon gibt es in vielen Praxen mehrere, jedes mit eigenem Datum (Geräte einer Art,
+//   der eHBA je Ärztin oder Arzt). Der Katalog bietet dann unter dem eingeschalteten Eintrag
+//   „Weiteres Exemplar“ an. In der Übersicht geht das unter „Details“ bei jeder Pflicht.
 // - Keine patientenbezogenen Inhalte, keine medizinischen Empfehlungen.
 
 export const BEREICHE = [
@@ -104,35 +107,35 @@ export const KATALOG = [
 
   // Geräte und Technik
   {
-    id: 'stk', bereich: 'geraete', starter: true, fristende: 'monat',
+    id: 'stk', mehrfach: true, bereich: 'geraete', starter: true, fristende: 'monat',
     titel: 'Sicherheitstechnische Kontrolle (z. B. Defibrillator)', intervallMonate: 24,
     grundlage: 'MPBetreibV § 12, Anlage 1',
     hinweis: 'Nach Herstellerangabe, spätestens alle zwei Jahre mit Ablauf des Monats der letzten Kontrolle; so rechnet auch Stichtag. Sind Mängel früher zu erwarten, rechtzeitig vorher. Seit Februar 2025 gilt eine neu gefasste MPBetreibV. Bei selbsttestenden Laien-Defibrillatoren (AED) mit regelmäßiger Sichtprüfung kann die STK entfallen (§ 12 Abs. 2).',
     geprueft: '2026-12-02',
   },
   {
-    id: 'mtk', bereich: 'geraete', starter: true, fristende: 'jahr',
+    id: 'mtk', mehrfach: true, bereich: 'geraete', starter: true, fristende: 'jahr',
     titel: 'Messtechnische Kontrolle (z. B. Blutdruckmessgeräte)', intervallMonate: 24,
     grundlage: 'MPBetreibV § 15, Anlage 2',
     hinweis: 'Fristen je Gerätetyp laut Anlage 2: nichtinvasive Blutdruckmessgeräte und medizinische Elektrothermometer alle zwei Jahre. Die Frist beginnt erst mit Ablauf des Jahres der letzten Kontrolle (§ 15 Abs. 5); so rechnet auch Stichtag. Eine Kontrolle im März 2026 ist also bis Ende 2028 fällig. Für Infrarot-Thermometer, Audiometer und Fahrradergometer gibt es eigene Einträge.',
     geprueft: '2026-12-15',
   },
   {
-    id: 'mtk-infrarot', bereich: 'geraete', fristende: 'jahr',
+    id: 'mtk-infrarot', mehrfach: true, bereich: 'geraete', fristende: 'jahr',
     titel: 'Messtechnische Kontrolle Infrarot-Thermometer', intervallMonate: 12,
     grundlage: 'MPBetreibV § 15, Anlage 2 Nr. 1.2.3',
     hinweis: 'Infrarot-Strahlungsthermometer (etwa Ohrthermometer) jährlich. Die Frist beginnt erst mit Ablauf des Jahres der letzten Kontrolle (§ 15 Abs. 5); so rechnet auch Stichtag. Eine Kontrolle im März 2026 ist also bis Ende 2027 fällig.',
     geprueft: '2026-12-02',
   },
   {
-    id: 'mtk-audiometer', bereich: 'geraete', fristende: 'jahr', neuSeit: '2026-12-15',
+    id: 'mtk-audiometer', mehrfach: true, bereich: 'geraete', fristende: 'jahr', neuSeit: '2026-12-15',
     titel: 'Messtechnische Kontrolle Audiometer', intervallMonate: 12,
     grundlage: 'MPBetreibV § 15, Anlage 2 Nr. 1.1',
     hinweis: 'Ton- und Sprachaudiometer jährlich. Die Frist beginnt erst mit Ablauf des Jahres der letzten Kontrolle (§ 15 Abs. 5); so rechnet auch Stichtag. Eine Kontrolle im März 2026 ist also bis Ende 2027 fällig. Das Protokoll der Kontrolle bewahren Sie bis zur nächsten auf (§ 15 Abs. 7).',
     geprueft: '2026-12-15',
   },
   {
-    id: 'mtk-ergometer', bereich: 'geraete', fristende: 'jahr', neuSeit: '2026-12-15',
+    id: 'mtk-ergometer', mehrfach: true, bereich: 'geraete', fristende: 'jahr', neuSeit: '2026-12-15',
     titel: 'Messtechnische Kontrolle Fahrradergometer', intervallMonate: 24,
     grundlage: 'MPBetreibV § 15, Anlage 2 Nr. 1.7',
     hinweis: 'Tretkurbelergometer zur definierten, reproduzierbaren Belastung, etwa beim Belastungs-EKG, alle zwei Jahre. Laufbandergometer nennt Anlage 2 nicht. Die Frist beginnt erst mit Ablauf des Jahres der letzten Kontrolle (§ 15 Abs. 5); so rechnet auch Stichtag. Eine Kontrolle im März 2026 ist also bis Ende 2028 fällig.',
@@ -228,7 +231,7 @@ export const KATALOG = [
 
   // Telematik und IT
   {
-    id: 'ehba', bereich: 'it', starter: true, ablauf: true,
+    id: 'ehba', mehrfach: true, bereich: 'it', starter: true, ablauf: true,
     titel: 'eHBA läuft ab', intervallMonate: 60,
     grundlage: 'Zertifikatslaufzeit der Karte',
     hinweis: 'Tragen Sie das Ablaufdatum der Karte ein („gültig bis“), etwa aus den Unterlagen Ihres Kartenanbieters. Die Folgekarte früh beantragen; mit einem Vorlauf in Wochen meldet sich Stichtag entsprechend früher.',

@@ -276,6 +276,17 @@ export function weiteresExemplar(pflichten, quelleId) {
   };
 }
 
+// Weiteres Exemplar aus dem Katalog heraus: Vorbild ist das zuletzt angelegte Exemplar dieses
+// Eintrags (Intervall und Vorlauf, wie der Nutzer sie eingestellt hat), die Bezeichnung zählt aber
+// vom Katalogtitel aus weiter, auch wenn das Vorbild inzwischen anders heißt.
+// Ohne eingeschalteten Eintrag gibt es kein Vorbild; dann ist der Schalter im Katalog der Weg.
+export function exemplarAusKatalog(pflichten, eintrag) {
+  const vorhanden = pflichten.filter((p) => p.katalogId === eintrag.id);
+  if (!vorhanden.length) return null;
+  const vorbild = { ...vorhanden[vorhanden.length - 1], id: '\u0000vorbild', titel: eintrag.titel };
+  return weiteresExemplar([...pflichten, vorbild], vorbild.id);
+}
+
 // Eigene Pflicht. Mit { ablauf: true } hat sie ein festes Datum statt eines Intervalls, etwa ein
 // Vertragsende; das Intervall bleibt dann gespeichert, wirkt aber nicht.
 export function eigenePflicht(titel, intervallMonate, { ablauf = false } = {}) {
