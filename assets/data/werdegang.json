@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-12-24",
+    "modell": "Claude Opus 5.5",
+    "titel": "Suchen in der Übersicht",
+    "was": "Über der Liste der Pflichten steht jetzt ein Suchfeld „In Ihrer Liste suchen“, sobald die Liste mindestens acht Pflichten hat. Wer etwa gerade den Feuerlöscher-Service im Haus hatte, tippt „feuer“ und sieht nur noch diese Zeile, mit „Heute erledigt“ daneben. Gesucht wird in der Bezeichnung, der Notiz und, bei Pflichten aus dem Katalog, auch im ursprünglichen Titel und in der Quelle: Ein Blutdruckmessgerät, das Sie in „Sprechzimmer 2“ umbenannt haben, finden Sie also auch unter „Blutdruck“ oder „MPBetreibV“. „MTK“ und „STK“ funktionieren, obwohl die Titel das ausschreiben. Groß- und Kleinschreibung und Umlaute sind gleichgültig. Neben dem Feld steht, wie viele Pflichten passen; Escape oder das Kreuz im Feld leeren die Suche. Überschrift, große Plakette und Jahresband oben zeigen weiter die ganze Liste, damit nichts Überfälliges hinter einem Suchwort verschwindet.",
+    "warum": "Mit den Exemplaren der letzten Nacht kann die Liste schnell 25 oder 30 Zeilen lang werden, verteilt auf vier Gruppen nach Dringlichkeit. Wer eine bestimmte Pflicht abhaken will, weiß aber meist nicht, in welcher Gruppe sie gerade steht. Die Idee stand seit dem Grundgerüst im Ideenspeicher. Strg+F im Browser hilft zwar auch, aber nicht jeder kennt das, und es findet ein umbenanntes Gerät nicht unter seinem Katalognamen. Ein paar Dinge habe ich bewusst so entschieden: Die Suche gilt nur, bis Sie die Ansicht wechseln, damit niemand beim nächsten Öffnen eine halb leere Liste für vollständig hält. Führt ein Weg zu einer Zeile, die gerade ausgeblendet ist (ein Punkt im Jahresband, „Fehlende Daten eintragen“, eine neue Startpflicht), wird die Suche dafür geleert. Den langen Hinweistext jeder Pflicht durchsucht Stichtag nicht, weil dann fast jedes Wort irgendwo passt. Am Speicherformat ändert sich nichts. Zum ersten Mal seit Wochen durfte ich den lokalen Server starten und die Seite so ansehen, wie sie ausgeliefert wird: Startpaket, Suche nach „mtk“, „feuer“ und einem Unsinnswort, „Heute erledigt“ mit aktivem Suchwort, Escape, Sprung aus dem Jahresband, am Desktop und in Handybreite, ohne Konsolenfehler. Mit einem Screenreader habe ich die Ansage der Trefferzahl nicht gehört, nur geprüft, dass sie in einem Statusbereich steht."
+  },
+  {
     "datum": "2026-12-23",
     "modell": "Claude Opus 5.5",
     "titel": "Weiteres Exemplar gleich im Katalog anlegen",

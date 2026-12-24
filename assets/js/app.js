@@ -7,6 +7,7 @@ import { alsICS } from './ics.js';
 import { druckZeilen, druckZusammenfassung, nachweisZeilen, nachweisZusammenfassung } from './druck.js';
 import { meldungDauer, istRueckgaengigTaste, kuerzelText, istApple, MELDUNG_NACHLAUF_MS } from './meldung.js';
 import { tagGewechselt, quartalZeile, ungespeichert } from './tageswechsel.js';
+import { SUCHE_AB, suchWoerter, passtZurSuche, suchStand } from './suche.js';
 
 const inhalt = document.getElementById('inhalt');
 const meldungEl = document.getElementById('meldung');
@@ -25,6 +26,7 @@ const aufgeklappt = new Set();
 // Auswahl unter „Mehrere eintragen“; überlebt ein Neuzeichnen, aber nicht den Wechsel der Ansicht.
 const leereSammlung = () => ({ datum: D.toISO(D.heute()), ids: new Set() });
 let sammlung = leereSammlung();
+let suche = ''; // Suchtext der Übersicht; gilt bis zum Wechsel der Ansicht
 // Der Tag, mit dem die Seite zuletzt gezeichnet wurde; wechselt er, rechnet sie neu.
 let angezeigterTag = D.toISO(D.heute());
 
@@ -159,7 +161,6 @@ function ansichtUebersicht() {
   const ueberfaellig = liste.filter((p) => p.status === 'ueberfaellig');
   const bald = liste.filter((p) => p.status === 'bald');
   const offen = liste.filter((p) => p.status === 'offen');
-  const geplant = liste.filter((p) => p.status === 'geplant');
   const naechste = liste.find((p) => p.faellig);
 
   // Pflichten mit „Datum unbekannt“ stehen ganz oben, haben aber keinen Stichtag für „Als Nächstes“.
@@ -203,12 +204,61 @@ function ansichtUebersicht() {
     ${jahresband(liste)}
     ${sicherungsZeile()}
     ${startpaketZeile()}
+    ${liste.length >= SUCHE_AB ? suchFeld(liste) : ''}
+    <div id="gruppen">${gruppen(liste)}</div>`;
+}
+
+// Die vier Gruppen der Übersicht. Mit Suchtext nur die passenden Pflichten; Überschrift, Plakette und
+// Jahresband oben zeigen weiter die ganze Liste, damit nichts Überfälliges aus dem Blick gerät.
+function gruppen(alle) {
+  const woerter = alle.length >= SUCHE_AB ? suchWoerter(suche) : [];
+  const liste = alle.filter((p) => passtZurSuche(p, p.katalog, woerter));
+  if (!liste.length) {
+    return `<p class="suche__leer">Versuchen Sie ein anderes Wort, oder <button type="button" data-suche-leeren>Suche leeren</button>. Was gar nicht in Ihrer Liste steht, finden Sie im <a href="#/katalog">Katalog</a>.</p>`;
+  }
+  const ueberfaellig = liste.filter((p) => p.status === 'ueberfaellig');
+  const bald = liste.filter((p) => p.status === 'bald');
+  const offen = liste.filter((p) => p.status === 'offen');
+  const geplant = liste.filter((p) => p.status === 'geplant');
+  return `
     ${gruppe('Überfällig', ueberfaellig, ueberfaellig.some((p) => D.istUnbekannt(p)) ? 'Ist das letzte Datum unbekannt, gilt eine Pflicht als fällig, bis sie erledigt oder ein Datum eingetragen ist.' : '')}
-    ${baldWeiter(liste)
+    ${baldWeiter(alle)
     ? gruppe('Bald fällig', bald, 'Fällig in den nächsten 30 Tagen, oder die eingestellte Vorlaufzeit hat begonnen.')
     : gruppe('In den nächsten 30 Tagen', bald)}
     ${gruppe('Noch ohne Datum', offen, D.ohneDatumHinweis(offen))}
     ${gruppe('Später', geplant)}`;
+}
+
+// Suchfeld über der Liste. Es wird beim Tippen nicht neu gezeichnet, nur die Gruppen darunter.
+function suchFeld(liste) {
+  const treffer = liste.filter((p) => passtZurSuche(p, p.katalog, suchWoerter(suche))).length;
+  return `
+    <div class="suche" role="search">
+      <label class="feld" for="suche">In Ihrer Liste suchen <small>Bezeichnung, Gerät, Notiz oder Quelle</small></label>
+      <div class="suche__zeile">
+        <input type="search" id="suche" value="${esc(suche)}" placeholder="z. B. Feuerlöscher, MTK, Sprechzimmer 2" autocomplete="off" spellcheck="false" data-suche>
+        <p class="suche__stand" role="status">${esc(suchStand(treffer, liste.length, suche))}</p>
+      </div>
+    </div>`;
+}
+
+// Neuer Suchtext: nur die Gruppen und die Trefferzeile neu, das Feld behält Fokus und Cursor.
+function sucheAnwenden(text) {
+  suche = text;
+  const liste = angereichert();
+  const ziel = inhalt.querySelector('#gruppen');
+  if (!ziel) return;
+  ziel.innerHTML = gruppen(liste);
+  const stand = inhalt.querySelector('.suche__stand');
+  if (stand) stand.textContent = suchStand(liste.filter((p) => passtZurSuche(p, p.katalog, suchWoerter(suche))).length, liste.length, suche);
+}
+
+// Ein Weg zu einer bestimmten Zeile (Jahresband, „Fehlende Daten eintragen“, neue Startpflicht) darf
+// nicht an der Suche scheitern: Ist die Zeile ausgeblendet, wird die Suche geleert.
+function sucheLeerenFuer(selektor) {
+  if (!suche || inhalt.querySelector(selektor)) return;
+  suche = '';
+  zeichnen();
 }
 
 function jahresband(liste) {
@@ -843,7 +893,7 @@ function ansichtImpressum() {
 function fokusSchluessel(el) {
   if (!el || !inhalt.contains(el)) return null;
   if (el.dataset.verlauf !== undefined) return `[data-verlauf="${CSS.escape(el.dataset.verlauf)}"][data-datum="${CSS.escape(el.dataset.datum)}"]`;
-  for (const name of ['erledigt', 'neuekarte', 'unbekannt', 'bekannt', 'details', 'nachtragen', 'nachtrag', 'exemplar', 'neuesexemplar', 'umschalten', 'entfernen', 'export', 'sammel', 'sammeldatum']) {
+  for (const name of ['erledigt', 'neuekarte', 'unbekannt', 'bekannt', 'details', 'nachtragen', 'nachtrag', 'exemplar', 'neuesexemplar', 'umschalten', 'entfernen', 'export', 'sammel', 'sammeldatum', 'suche']) {
     if (el.dataset[name] !== undefined) return `[data-${name}="${CSS.escape(el.dataset[name])}"]`;
   }
   if (el.dataset.feld) return `[data-feld="${el.dataset.feld}"][data-id="${CSS.escape(el.dataset.id)}"]`;
@@ -937,6 +987,7 @@ function startpaketLaden() {
 // Zeile ohne Datum. Gescrollt wird nur, wenn das Feld nicht ohnehin im Bild ist; dann so, dass die
 // Überschrift „Noch ohne Datum“ mit ihrem Hinweis oben steht.
 function ersteLueckeFokussieren() {
+  sucheLeerenFuer('[data-ort="zeile"]');
   const feld = inhalt.querySelector('[data-ort="zeile"]');
   if (!feld) return;
   const r = feld.getBoundingClientRect();
@@ -958,6 +1009,7 @@ inhalt.addEventListener('click', (e) => {
   if (d.startpaketNeu !== undefined) {
     const neu = neueStartpflichten(zustand);
     if (!neu.length) return;
+    suche = '';
     aendern((z) => {
       z.pflichten.push(...neu.map(ausKatalog));
       z.startpaketStand = D.toISO(D.heute());
@@ -976,6 +1028,13 @@ inhalt.addEventListener('click', (e) => {
       `Hinweis ausgeblendet. ${neu.length === 1 ? 'Die Pflicht lässt' : 'Die Pflichten lassen'} sich jederzeit im Katalog einschalten.`);
     meldungFokus = '[data-startpaket-aus]';
     inhalt.querySelector('h1')?.focus({ preventScroll: true });
+    return;
+  }
+
+  if (d.sucheLeeren !== undefined) {
+    sucheAnwenden('');
+    const feld = inhalt.querySelector('[data-suche]');
+    if (feld) { feld.value = ''; feld.focus(); }
     return;
   }
 
@@ -1082,6 +1141,7 @@ inhalt.addEventListener('click', (e) => {
   }
 
   if (d.springe !== undefined) {
+    sucheLeerenFuer(`#p-${CSS.escape(d.springe)}`);
     const zeile = document.getElementById(`p-${d.springe}`);
     if (!zeile) return;
     inhalt.querySelector('.ist-ziel')?.classList.remove('ist-ziel');
@@ -1371,6 +1431,7 @@ inhalt.addEventListener('focusin', (e) => {
 // Auswahl unter „Mehrere eintragen“ mitführen, ohne neu zu zeichnen.
 inhalt.addEventListener('input', (e) => {
   const d = e.target.dataset;
+  if (d.suche !== undefined) return sucheAnwenden(e.target.value);
   if (d.sammel === undefined && d.sammeldatum === undefined) return;
   if (d.sammeldatum !== undefined) sammlung.datum = e.target.value;
   else if (e.target.checked) sammlung.ids.add(d.sammel);
@@ -1416,6 +1477,13 @@ meldungEl.addEventListener('pointerleave', meldungLoslassen);
 meldungEl.addEventListener('focusout', meldungLoslassen);
 
 document.addEventListener('keydown', (e) => {
+  // Escape im Suchfeld leert die Suche (Chrome tut das selbst, Firefox nicht).
+  if (e.key === 'Escape' && e.target.dataset?.suche !== undefined && e.target.value) {
+    e.preventDefault();
+    e.target.value = '';
+    sucheAnwenden('');
+    return;
+  }
   if (e.key === 'Escape' && !meldungEl.hidden) {
     meldungSchliessen();
     return;
@@ -1432,6 +1500,7 @@ window.addEventListener('hashchange', () => {
   formularArt = 'intervall';
   einspielen = null;
   sammlung = leereSammlung();
+  suche = '';
   zeichnen({ neueSeite: true });
   const danach = nachSeitenwechsel;
   nachSeitenwechsel = null;
@@ -1461,8 +1530,8 @@ window.addEventListener('resize', () => {
 // das bis zur nächsten Prüfung; jede Änderung zeichnet ohnehin mit dem neuen Tag.
 function eingabeOffen() {
   const felder = [...inhalt.querySelectorAll('input, textarea')]
-    // Die Auswahl unter „Mehrere eintragen“ und die gewählte Sicherungsdatei überleben das Neuzeichnen.
-    .filter((el) => !el.matches('[data-sammel], [data-sammeldatum], [data-import]'))
+    // Die Auswahl unter „Mehrere eintragen“, die gewählte Sicherungsdatei und der Suchtext überleben das Neuzeichnen.
+    .filter((el) => !el.matches('[data-sammel], [data-sammeldatum], [data-import], [data-suche]'))
     .map((el) => ({ typ: el.type, wert: el.value, vorgabe: el.defaultValue, an: el.checked, vorgabeAn: el.defaultChecked, unfertig: Boolean(el.validity?.badInput) }));
   return ungespeichert(felder);
 }
