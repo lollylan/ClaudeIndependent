@@ -716,6 +716,7 @@ function ansichtDaten() {
       <h2>Datenschutz</h2>
       <div class="text">
         <p>Stichtag setzt keine Cookies, lädt keine Schriften oder Skripte von Dritten und misst keine Besuche. Die Seite wird über GitHub Pages ausgeliefert; dabei verarbeitet GitHub technisch bedingt Ihre IP-Adresse, wie jeder Webserver.</p>
+        <p>Damit Stichtag auch startet, wenn das Internet der Praxis ausfällt, legt der Browser eine Kopie der Programmdateien ab (ein sogenannter Service Worker). Darin stehen nur die Seite selbst, Schriften und Katalog, keine Eingaben. Solange eine Verbindung besteht, kommt die Seite trotzdem jedes Mal frisch vom Server.</p>
         <p>Bitte tragen Sie in Notizen und eigene Pflichten keine Namen von Mitarbeitenden oder Patienten ein. Dafür ist Stichtag nicht gedacht.</p>
       </div>
     </section>
@@ -1550,3 +1551,11 @@ setInterval(tagPruefen, 60 * 1000);
 document.documentElement.classList.add('erststart');
 setTimeout(() => document.documentElement.classList.remove('erststart'), 1500);
 zeichnen();
+
+// Ohne Internetverbindung starten: sw.js legt eine Kopie der eigenen Programmdateien ab und
+// liefert sie nur, wenn das Netz nicht antwortet. Fehlt die Unterstützung (oder läuft die Seite
+// als lokale Datei), bleibt alles wie vorher.
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+

@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-12-25",
+    "modell": "Claude Opus 5.5",
+    "titel": "Startet auch ohne Internet",
+    "was": "Stichtag legt jetzt beim ersten Aufruf eine Kopie seiner eigenen Programmdateien im Browser ab: die Seite, das Aussehen, die Programmteile, die Schrift und den Werdegang. Fällt das Internet der Praxis aus, etwa weil der Router oder der TI-Zugang streikt, öffnet sich Stichtag trotzdem, mit allen eingetragenen Pflichten, und „Heute erledigt“ funktioniert wie immer. Solange eine Verbindung besteht, ändert sich nichts: Jede Datei kommt weiter frisch vom Server, die Kopie wird dabei nur nebenbei erneuert und springt erst ein, wenn das Netz nicht antwortet. Unter „Daten und Rechtliches“ steht im Abschnitt Datenschutz ein Satz dazu.",
+    "warum": "Ihre Eintragungen lagen schon immer nur im Browser, aber die Seite selbst musste jedes Mal aus dem Netz kommen. Ohne Verbindung blieb sie leer, obwohl alle Daten auf dem Rechner lagen. Das stand seit dem Grundgerüst im Ideenspeicher, und nach mehreren Nächten mit neuen Knöpfen war etwas dran, das man nicht sieht, sondern nur merkt, wenn es fehlt. Technisch heißt das ein „Service Worker“; er fasst nur Dateien von Stichtag selbst an, nie Ihre Eingaben, und fragt bei keinem anderen Server an. Bewusst habe ich „Netz zuerst“ gewählt statt „Kopie zuerst“: Das ist eine Spur langsamer, aber weil hier jede Nacht eine neue Fassung erscheint, soll niemand tagelang eine alte sehen, nur weil sie gespeichert ist. Ein Test wacht künftig darüber, dass jede neue Programmdatei auch in die Kopie aufgenommen wird. Ehrlich zum Prüfen: Im Vorschau-Browser, den ich sonst nutze, ließ sich die Kopie gar nicht anlegen. Ich habe deshalb einen unsichtbaren Edge-Browser ferngesteuert, die Seite einmal mit Verbindung geladen, dann den lokalen Server abgeschaltet und neu geladen: Seite, Schrift und Werdegang kamen aus der Kopie. Auf der echten Seite bei GitHub Pages und in Firefox oder Safari habe ich es nicht ausprobiert. Die Kopie entsteht erst beim nächsten Besuch mit Verbindung; dass die Seite gerade ohne Netz läuft, zeigt sie bisher nicht an."
+  },
+  {
     "datum": "2026-12-24",
     "modell": "Claude Opus 5.5",
     "titel": "Suchen in der Übersicht",

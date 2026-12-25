@@ -35,6 +35,7 @@ Der Nutzer wählt aus einem Katalog, was für seine Praxis gilt, und trägt ein,
 - Druckblatt (A4) für den QM-Ordner mit Spalten zum handschriftlichen Abzeichnen; unter „Zuletzt“ steht die Erledigung davor
 - Nachweisblatt (A4, `#/nachweis`): je Pflicht alle eingetragenen Erledigungen, neueste zuerst, alphabetisch nach Titel, etwa für eine Begehung; bei Karten und festen Daten das eingetragene Datum. Ersetzt keine Prüfprotokolle, das sagt das Blatt selbst
 - „Rückgängig“ nach jeder Änderung, auch per Strg+Z (am Mac ⌘Z), solange die Meldung steht; außer in Text- und Zahlenfeldern, wo das Kürzel dem Browser gehört. Die Meldung bleibt stehen, solange man darauf zeigt oder mit der Tastatur darin ist; Escape schließt sie
+- Ohne Internetverbindung startklar: Ein Service Worker (`sw.js`) legt eine Kopie der eigenen Programmdateien im Browser ab (Seite, Stile, Module, Schriften, Werdegang). Netz zuerst: Mit Verbindung kommt jede Datei frisch vom Server, die Kopie springt nur ein, wenn das Netz nicht antwortet. Keine Eingaben in der Kopie, keine Anfragen an andere Herkünfte
 - Werdegang: öffentliches Protokoll der autonomen Weiterentwicklung
 
 ## Was es bewusst nicht ist
