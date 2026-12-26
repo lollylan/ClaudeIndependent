@@ -1,6 +1,6 @@
 import { BEREICHE, KATALOG, katalogEintrag } from './katalog.js';
 import * as D from './datum.js';
-import { laden, speichern, normalisieren, ausKatalog, eigenePflicht, weiteresExemplar, exemplarAusKatalog, leererZustand, sicherungsHinweis, erledigungEintragen, datumKorrigieren, zusammenfuehren, neueStartpflichten, sammelbar, mehrereEintragen, sammelText, VERLAUF_MAX } from './store.js';
+import { laden, speichern, normalisieren, ausKatalog, eigenePflicht, weiteresExemplar, exemplarAusKatalog, stichtagArtWechseln, artWechselText, leererZustand, sicherungsHinweis, erledigungEintragen, datumKorrigieren, zusammenfuehren, neueStartpflichten, sammelbar, mehrereEintragen, sammelText, VERLAUF_MAX } from './store.js';
 import { auftaktTitel, lueckenSatz, baldWeiter, zahlwort } from './auftakt.js';
 import { plakette } from './plakette.js';
 import { alsICS } from './ics.js';
@@ -408,6 +408,7 @@ function pflichtZeile(p) {
         <label class="feld feld--breit">Bezeichnung <small>Etwa Gerät oder Raum, keine Namen</small>
           <input type="text" maxlength="120" value="${esc(p.titel)}" data-feld="titel" data-id="${esc(p.id)}">
         </label>
+        ${k ? '' : artWahl(p)}
         ${ablauf ? gueltigFeld(p) : p.zuletzt ? `<label class="feld">Zuletzt erledigt <small>Nur zum Korrigieren eines Tippfehlers</small>
           <input type="date" value="${p.zuletzt}" max="${heuteISO}" data-feld="zuletzt" data-id="${esc(p.id)}">
         </label>` : ''}
@@ -429,6 +430,18 @@ function pflichtZeile(p) {
         </div>
       </div>
     </li>`;
+}
+
+// Eigene Pflichten lassen sich auch nachträglich zwischen Intervall und festem Datum umstellen,
+// mit denselben Worten wie im Formular „Eigene Pflicht“. Katalogpflichten haben keine Wahl.
+function artWahl(p) {
+  const id = esc(p.id);
+  const fest = p.ablauf === true;
+  return `<fieldset class="formular__art pflicht__art">
+          <legend>Stichtag</legend>
+          <label><input type="radio" name="art-${id}" value="intervall" data-stichtagart="${id}"${fest ? '' : ' checked'}> Wiederkehrend, nach Intervall</label>
+          <label><input type="radio" name="art-${id}" value="fest" data-stichtagart="${id}"${fest ? ' checked' : ''}> Festes Datum, etwa Vertragsende oder Zertifikat</label>
+        </fieldset>`;
 }
 
 // „Gültig bis“ (bei eigenen Pflichten „Fällig am“) unter „Details“, sobald ein Stichtag feststeht;
@@ -893,6 +906,7 @@ function ansichtImpressum() {
 
 function fokusSchluessel(el) {
   if (!el || !inhalt.contains(el)) return null;
+  if (el.dataset.stichtagart !== undefined) return `[data-stichtagart="${CSS.escape(el.dataset.stichtagart)}"]:checked`;
   if (el.dataset.verlauf !== undefined) return `[data-verlauf="${CSS.escape(el.dataset.verlauf)}"][data-datum="${CSS.escape(el.dataset.datum)}"]`;
   for (const name of ['erledigt', 'neuekarte', 'unbekannt', 'bekannt', 'details', 'nachtragen', 'nachtrag', 'exemplar', 'neuesexemplar', 'umschalten', 'entfernen', 'export', 'sammel', 'sammeldatum', 'suche']) {
     if (el.dataset[name] !== undefined) return `[data-${name}="${CSS.escape(el.dataset[name])}"]`;
@@ -1284,6 +1298,14 @@ inhalt.addEventListener('change', (e) => {
     const hatDaten = betroffen.some((p) => p.zuletzt || p.gueltigBis || p.notiz || p.unbekannt);
     const text = betroffen.length > 1 ? `${zahlwort(betroffen.length)} Exemplare entfernt.` : hatDaten ? 'Pflicht samt Datum entfernt.' : '';
     return aendern((z) => { z.pflichten = z.pflichten.filter((p) => p.katalogId !== k.id); }, text);
+  }
+
+  if (el.dataset.stichtagart !== undefined) {
+    const p = zustand.pflichten.find((x) => x.id === el.dataset.stichtagart);
+    if (!p) return;
+    const neu = stichtagArtWechseln(p, el.value === 'fest');
+    if (neu === p) return;
+    return aendern((z) => { z.pflichten = z.pflichten.map((x) => (x.id === p.id ? neu : x)); }, artWechselText(neu));
   }
 
   if (el.dataset.feld) {

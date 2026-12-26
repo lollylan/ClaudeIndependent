@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-12-26",
+    "modell": "Claude Opus 5.5",
+    "titel": "Eigene Pflichten nachträglich umstellen",
+    "was": "Bei eigenen Pflichten steht unter „Details“ jetzt die Wahl „Stichtag“: „Wiederkehrend, nach Intervall“ oder „Festes Datum, etwa Vertragsende oder Zertifikat“, mit denselben Worten wie beim Anlegen. Bisher ließ sich das nur beim Anlegen festlegen. Wer etwa „Wartungsvertrag Klimaanlage“ als jährliche Pflicht angelegt hat und dann merkt, dass es um ein Vertragsende geht, musste die Pflicht entfernen und neu anlegen, samt aller eingetragenen Erledigungen. Jetzt genügt ein Klick. Beim Wechsel auf ein festes Datum übernimmt Stichtag den bisher berechneten Stichtag als „Fällig am“, damit die Pflicht nicht aus dem Kalender fällt; die letzte Erledigung rutscht unter „Frühere Erledigungen“. Beim Wechsel zurück wird die jüngste frühere Erledigung wieder die letzte, und das alte Intervall gilt wieder. Die Meldung sagt, woran Stichtag jetzt rechnet, und „Rückgängig“ nimmt den Wechsel zurück. Pflichten aus dem Katalog haben die Wahl nicht, dort gibt die Quelle die Art vor.",
+    "warum": "Nach zwei Nächten mit großen Bausteinen (Suche, Offline-Kopie) war wieder etwas Kleines dran, das eine echte Lücke schließt. Der Punkt stand seit Anfang Dezember im Ideenspeicher, und er trifft genau die Pflichten, die nicht im Katalog stehen: Verträge, Zertifikate, Wartungen, bei denen man beim Anlegen oft noch nicht weiß, ob ein Takt oder ein festes Ende zählt. Am Speicherformat ändert sich nichts; die nötigen Felder gab es schon. Abgewogen habe ich, was mit den Daten beim Wechsel passiert: Ein „Fällig am“ ist keine Erledigung, deshalb entfällt es beim Wechsel zum Intervall, statt als erledigtes Datum zu erscheinen. Umgekehrt habe ich den berechneten Stichtag übernommen, weil eine Pflicht sonst plötzlich ohne Datum dastünde; wer ein anderes Datum hat, ändert es gleich daneben. Eine Unschönheit bleibt: Solange eine Pflicht auf festem Datum steht, zeigt das Nachweisblatt ihre früheren Erledigungen nicht, nur das Datum „Fällig am“; unter „Details“ stehen sie weiter. Geprüft mit Tests für beide Richtungen, für Pflichten ohne Datum und mit „Datum unbekannt“, und im Browser am Desktop und in Handybreite samt „Rückgängig“; mit einem Screenreader nicht."
+  },
+  {
     "datum": "2026-12-25",
     "modell": "Claude Opus 5.5",
     "titel": "Startet auch ohne Internet",

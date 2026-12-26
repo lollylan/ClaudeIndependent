@@ -1088,3 +1088,42 @@ test('Katalog: mehrfach nur als true und nur bei Geräten und Karten', () => {
     assert.ok(k.bereich === 'geraete' || k.ablauf === true, `mehrfach bei ${k.id}?`);
   }
 });
+
+test('Eigene Pflicht nachträglich zwischen Intervall und festem Datum umstellen', async () => {
+  const { eigenePflicht, stichtagArtWechseln, artWechselText, normalisieren } = await import('../assets/js/store.js');
+  const basis = { ...eigenePflicht('Wartung Klimaanlage', 12), zuletzt: '2026-03-10', verlauf: ['2025-03-01'] };
+
+  // Intervall → fest: bisheriger Stichtag wird „Fällig am“, letzte Erledigung kommt in den Verlauf.
+  const fest = stichtagArtWechseln(basis, true);
+  assert.equal(fest.ablauf, true);
+  assert.equal(fest.gueltigBis, '2027-03-10');
+  assert.equal(fest.zuletzt, null);
+  assert.deepEqual(fest.verlauf, ['2026-03-10', '2025-03-01']);
+  assert.equal(D.toISO(D.faelligAm(fest)), '2027-03-10');
+  assert.equal(D.ablaufGeschaetzt(fest), false);
+  assert.equal(D.taktText(fest), 'festes Datum');
+  assert.match(artWechselText(fest), /Fällig am 10\.03\.2027/);
+  // Übersteht Speichern und Laden.
+  assert.deepEqual(normalisieren({ pflichten: [fest] }).pflichten[0], fest);
+
+  // Und zurück: „Fällig am“ entfällt, die jüngste Erledigung ist wieder die letzte, Intervall wie vorher.
+  const zurueck = stichtagArtWechseln(fest, false);
+  assert.deepEqual(zurueck, basis);
+  assert.match(artWechselText(zurueck), /Erledigung vom 10\.03\.2026/);
+
+  // Ohne Datum: fest ohne „Fällig am“; „Datum unbekannt“ entfällt, weil es nur mit Intervall gilt.
+  const leer = stichtagArtWechseln({ ...eigenePflicht('Konnektor-Zertifikat', 60), unbekannt: true }, true);
+  assert.equal(leer.gueltigBis, null);
+  assert.equal(leer.unbekannt, false);
+  assert.equal(D.status(leer), 'offen');
+  assert.match(artWechselText(leer), /Tragen Sie das Datum/);
+  const leerZurueck = stichtagArtWechseln({ ...leer, gueltigBis: '2028-01-31' }, false);
+  assert.equal(leerZurueck.zuletzt, null);
+  assert.equal(leerZurueck.gueltigBis, null);
+  assert.match(artWechselText(leerZurueck), /zuletzt erledigt/);
+
+  // Katalogpflichten und Pflichten, die schon so stehen, bleiben unberührt.
+  const katalog = { ...ausKatalog(KATALOG[0]), zuletzt: '2026-01-01' };
+  assert.equal(stichtagArtWechseln(katalog, true), katalog);
+  assert.equal(stichtagArtWechseln(basis, false), basis);
+});

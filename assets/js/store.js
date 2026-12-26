@@ -1,7 +1,7 @@
 // Speicherung ausschließlich im localStorage dieses Browsers.
 // Es gibt keinen Server und keine Netzwerkübertragung der Nutzerdaten.
 
-import { istISO, parseISO, tageBis, heute, VORLAUF_MAX_WOCHEN, istAblauf, pruefeGueltigBis, istUnbekannt, formatDatum, aufzaehlung } from './datum.js';
+import { istISO, parseISO, toISO, tageBis, heute, VORLAUF_MAX_WOCHEN, istAblauf, pruefeGueltigBis, istUnbekannt, formatDatum, aufzaehlung, faelligAm } from './datum.js';
 import { KATALOG, katalogEintrag } from './katalog.js';
 
 const SCHLUESSEL = 'stichtag.v1';
@@ -303,4 +303,38 @@ export function eigenePflicht(titel, intervallMonate, { ablauf = false } = {}) {
     ablauf: ablauf === true,
     unbekannt: false,
   };
+}
+
+// Eine vorhandene eigene Pflicht nachträglich zwischen Intervall und festem Datum umstellen, etwa wenn
+// ein Wartungsvertrag erst als wiederkehrend angelegt wurde und sich dann als Vertrag mit Enddatum zeigt.
+// Nur eigene Pflichten; bei Katalogpflichten entscheidet der Katalog. Das Speicherformat bleibt (Version 6
+// kennt `ablauf` schon). Nichts geht dabei verloren, was sich nicht über „Rückgängig“ holen ließe:
+// - Intervall → festes Datum: Der bisherige Stichtag wird das Datum „Fällig am“, damit die Pflicht nicht
+//   aus dem Kalender fällt. Die letzte Erledigung wandert unter die früheren Erledigungen (sonst sähe
+//   Stichtag darin ein Ausstellungsdatum und schätzte). „Datum unbekannt“ entfällt, es gilt nur mit Intervall.
+// - Festes Datum → Intervall: Das Datum „Fällig am“ entfällt (es ist keine Erledigung). Die jüngste frühere
+//   Erledigung wird wieder die letzte, das Intervall von damals gilt wieder.
+// Ergebnis: die geänderte Pflicht, oder dieselbe, wenn es nichts umzustellen gibt.
+export function stichtagArtWechseln(pflicht, fest) {
+  if (!pflicht || pflicht.katalogId || (pflicht.ablauf === true) === (fest === true)) return pflicht;
+  if (fest) {
+    const f = faelligAm(pflicht);
+    const bis = f && pruefeGueltigBis(toISO(f)).art === 'ok' ? toISO(f) : null;
+    const verlauf = pflicht.zuletzt ? verlaufListe([pflicht.zuletzt, ...pflicht.verlauf]) : pflicht.verlauf;
+    return { ...pflicht, ablauf: true, gueltigBis: bis, zuletzt: null, verlauf, unbekannt: false };
+  }
+  const [juengste = null, ...rest] = verlaufListe(pflicht.verlauf);
+  return { ...pflicht, ablauf: false, gueltigBis: null, zuletzt: juengste, verlauf: rest, unbekannt: false };
+}
+
+// Meldung nach dem Umstellen, sagt, woran Stichtag jetzt rechnet und was noch fehlt.
+export function artWechselText(nachher) {
+  if (nachher.ablauf) {
+    return nachher.gueltigBis
+      ? `Auf festes Datum umgestellt. Fällig am ${formatDatum(parseISO(nachher.gueltigBis))}, wie bisher berechnet; bei Bedarf unter „Fällig am“ ändern.`
+      : 'Auf festes Datum umgestellt. Tragen Sie das Datum bei „Fällig am“ ein.';
+  }
+  return nachher.zuletzt
+    ? `Auf Intervall umgestellt. Stichtag rechnet ab der Erledigung vom ${formatDatum(parseISO(nachher.zuletzt))}.`
+    : 'Auf Intervall umgestellt. Tragen Sie ein, wann die Pflicht zuletzt erledigt wurde.';
 }
