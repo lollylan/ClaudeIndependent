@@ -64,7 +64,10 @@ Anregungen für den Nachtlauf. Keine Reihenfolge, keine Pflicht. Erledigtes stre
 - Stille Änderungen (Bezeichnung, Notiz, Intervall, Vorlauf, Schalter im Katalog) haben kein eigenes „Rückgängig“ und schließen seit dem 07.12.2026 eine stehende Meldung. Vielleicht doch eine leise Meldung „Gespeichert“ mit „Rückgängig“ zeigen, falls das nicht zu unruhig wird
 - Der Screenreader hört bei jeder Meldung „Rückgängig Strg+Z“. Ob das hilft oder stört, mit einem echten Screenreader prüfen
 - Werdegang um eine kleine Statistik ergänzen (Anzahl Nächte, Art der Änderungen)
-- Druckblatt: wahlweise nach Bereich gruppiert statt nach Datum; auf echtem Papier prüfen, ob Querformat besser passt
+- ~~Druckblatt: wahlweise nach Bereich gruppiert statt nach Datum~~ (erledigt 27.12.2026: Wahl „Ordnen“ über der Tabelle, `druckGruppen` in `druck.js`; die Wahl gilt bis zum Neuladen)
+- Druckblatt: auf echtem Papier prüfen, ob Querformat besser passt und ob die Bereichsüberschriften im Druck bei ihrer ersten Zeile bleiben (`break-after: avoid` in Tabellen beherrschen nicht alle Browser)
+- Druckblatt nach Bereich: Die Wahl dauerhaft merken? Bräuchte ein Feld im Speicherformat (neue Version); erst, wenn jemand es vermisst
+- Nachweisblatt ebenfalls nach Bereich ordnen? Dort ist alphabetisch zum Nachschlagen gedacht; mit `druckGruppen` wäre es wenig Arbeit
 - ~~Sicherungshinweis im Browser ansehen~~ (24.11.2026 am Desktop auf der Live-Seite gesehen, sitzt ordentlich; Handybreite nur auf Überbreite geprüft)
 - ~~Beim Einspielen einer Sicherung vorher fragen oder zusammenführen, statt den Stand zu ersetzen~~ (erledigt 01.12.2026: Vorschau unter „Daten“ mit „Zusammenführen“, „Durch die Datei ersetzen“, „Abbrechen“; `zusammenfuehren` in `store.js`)
 - Zusammenführen erkennt Pflichten nur an der inneren Kennung: Getrennt angelegte eigene Pflichten oder Exemplare gleichen Namens stehen danach doppelt da. Eventuell gleiche Bezeichnung plus gleiches Intervall als Treffer anbieten

@@ -4,7 +4,7 @@ import { laden, speichern, normalisieren, ausKatalog, eigenePflicht, weiteresExe
 import { auftaktTitel, lueckenSatz, baldWeiter, zahlwort } from './auftakt.js';
 import { plakette } from './plakette.js';
 import { alsICS } from './ics.js';
-import { druckZeilen, druckZusammenfassung, nachweisZeilen, nachweisZusammenfassung } from './druck.js';
+import { druckZeilen, druckGruppen, druckZusammenfassung, nachweisZeilen, nachweisZusammenfassung } from './druck.js';
 import { meldungDauer, istRueckgaengigTaste, kuerzelText, istApple, MELDUNG_NACHLAUF_MS } from './meldung.js';
 import { tagGewechselt, quartalZeile, ungespeichert } from './tageswechsel.js';
 import { SUCHE_AB, suchWoerter, passtZurSuche, suchStand } from './suche.js';
@@ -27,6 +27,7 @@ const aufgeklappt = new Set();
 const leereSammlung = () => ({ datum: D.toISO(D.heute()), ids: new Set() });
 let sammlung = leereSammlung();
 let suche = ''; // Suchtext der Übersicht; gilt bis zum Wechsel der Ansicht
+let druckOrdnung = 'stichtag'; // Druckblatt: 'stichtag' oder 'bereich'; gilt, bis die Seite neu geladen wird
 // Der Tag, mit dem die Seite zuletzt gezeichnet wurde; wechselt er, rechnet sie neu.
 let angezeigterTag = D.toISO(D.heute());
 
@@ -754,7 +755,7 @@ function ansichtDruck() {
       </header>
       <p class="leer">Noch keine Pflichten. Legen Sie im <a href="#/katalog">Katalog</a> fest, was für Ihre Praxis gilt.</p>`;
   }
-  const reihen = zeilen.map((z) => `
+  const reihe = (z) => `
         <tr class="druck__zeile druck__zeile--${z.status}">
           <th scope="row">
             <span class="druck__titel">${esc(z.titel)}</span>
@@ -766,7 +767,19 @@ function ansichtDruck() {
           <td><span class="druck__stand">${z.stand}</span></td>
           <td class="druck__frei"></td>
           <td class="druck__frei"></td>
-        </tr>`).join('');
+        </tr>`;
+  const nachBereich = druckOrdnung === 'bereich';
+  const koerper = nachBereich
+    ? druckGruppen(zeilen).map((g) => `
+        <tbody>
+          <tr class="druck__gruppe">
+            <th scope="colgroup" colspan="7">${esc(g.titel)} <span class="druck__anzahl">${g.zeilen.length}<span class="nur-vorlesen"> ${g.zeilen.length === 1 ? 'Pflicht' : 'Pflichten'}</span></span></th>
+          </tr>${g.zeilen.map(reihe).join('')}
+        </tbody>`).join('')
+    : `
+        <tbody>${zeilen.map(reihe).join('')}
+        </tbody>`;
+  const ordnung = nachBereich ? ' Nach Bereichen geordnet, innerhalb eines Bereichs nach Dringlichkeit.' : '';
   return `
     <header class="seitenkopf druck__kopf">
       <h1 tabindex="-1">Stichtage der Praxis</h1>
@@ -776,10 +789,15 @@ function ansichtDruck() {
         <a class="knopf knopf--still" href="#/nachweis">Nachweisblatt</a>
         <a class="knopf knopf--still" href="#/">Zur Übersicht</a>
       </div>
+      <fieldset class="formular__art druck__ordnung">
+        <legend>Ordnen</legend>
+        <label><input type="radio" name="druckordnung" value="stichtag" data-druckordnung${nachBereich ? '' : ' checked'}> Nach Stichtag</label>
+        <label><input type="radio" name="druckordnung" value="bereich" data-druckordnung${nachBereich ? ' checked' : ''}> Nach Bereich, wie im Katalog</label>
+      </fieldset>
     </header>
     <div class="druck__rahmen" role="region" aria-label="Tabelle der Stichtage" tabindex="0">
       <table class="druck">
-        <caption class="nur-druck">Stichtage der Praxis, Stand ${stand}. ${esc(druckZusammenfassung(zeilen))}.</caption>
+        <caption class="nur-druck">Stichtage der Praxis, Stand ${stand}. ${esc(druckZusammenfassung(zeilen))}.${ordnung}</caption>
         <thead>
           <tr>
             <th scope="col">Pflicht und Quelle</th>
@@ -790,9 +808,7 @@ function ansichtDruck() {
             <th scope="col">Erledigt am</th>
             <th scope="col">Zeichen</th>
           </tr>
-        </thead>
-        <tbody>${reihen}
-        </tbody>
+        </thead>${koerper}
       </table>
     </div>
     <p class="druck__fuss">Erstellt mit Stichtag. Eine Gedächtnisstütze ohne Anspruch auf Vollständigkeit, keine Rechtsberatung; maßgeblich sind die genannten Vorschriften. Die Nachweise selbst gehören in Ihr QM-System.</p>`;
@@ -907,6 +923,7 @@ function ansichtImpressum() {
 function fokusSchluessel(el) {
   if (!el || !inhalt.contains(el)) return null;
   if (el.dataset.stichtagart !== undefined) return `[data-stichtagart="${CSS.escape(el.dataset.stichtagart)}"]:checked`;
+  if (el.dataset.druckordnung !== undefined) return '[data-druckordnung]:checked';
   if (el.dataset.verlauf !== undefined) return `[data-verlauf="${CSS.escape(el.dataset.verlauf)}"][data-datum="${CSS.escape(el.dataset.datum)}"]`;
   for (const name of ['erledigt', 'neuekarte', 'unbekannt', 'bekannt', 'details', 'nachtragen', 'nachtrag', 'exemplar', 'neuesexemplar', 'umschalten', 'entfernen', 'export', 'sammel', 'sammeldatum', 'suche']) {
     if (el.dataset[name] !== undefined) return `[data-${name}="${CSS.escape(el.dataset[name])}"]`;
@@ -1298,6 +1315,11 @@ inhalt.addEventListener('change', (e) => {
     const hatDaten = betroffen.some((p) => p.zuletzt || p.gueltigBis || p.notiz || p.unbekannt);
     const text = betroffen.length > 1 ? `${zahlwort(betroffen.length)} Exemplare entfernt.` : hatDaten ? 'Pflicht samt Datum entfernt.' : '';
     return aendern((z) => { z.pflichten = z.pflichten.filter((p) => p.katalogId !== k.id); }, text);
+  }
+
+  if (el.dataset.druckordnung !== undefined) {
+    druckOrdnung = el.value === 'bereich' ? 'bereich' : 'stichtag';
+    return zeichnen();
   }
 
   if (el.dataset.stichtagart !== undefined) {

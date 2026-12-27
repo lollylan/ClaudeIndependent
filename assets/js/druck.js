@@ -2,7 +2,7 @@
 // Reine Logik ohne DOM-Zugriff, damit sie mit `npm test` prüfbar bleibt.
 
 import * as D from './datum.js';
-import { katalogEintrag } from './katalog.js';
+import { BEREICHE, katalogEintrag } from './katalog.js';
 
 const STAND = {
   ueberfaellig: 'überfällig',
@@ -22,6 +22,7 @@ export function druckZeilen(pflichten, stichtag = D.heute()) {
       return {
         id: p.id,
         titel: p.titel,
+        bereich: k ? k.bereich : 'eigen',
         grundlage: k ? k.grundlage : 'Eigene Pflicht',
         takt: D.taktText(p),
         vorlauf: D.hatVorlauf(p) ? D.vorlaufText(p.vorlaufWochen) : '',
@@ -35,6 +36,22 @@ export function druckZeilen(pflichten, stichtag = D.heute()) {
         stand: STAND[status],
       };
     });
+}
+
+// Das Druckblatt wahlweise nach Bereichen des Katalogs, wie viele Praxen ihren QM-Ordner gliedern.
+// Reihenfolge der Bereiche wie im Katalog, eigene Pflichten zuletzt; leere Bereiche entfallen.
+// Innerhalb eines Bereichs bleibt die Reihenfolge der Zeilen (also nach Dringlichkeit) erhalten.
+export const EIGENE = { id: 'eigen', titel: 'Eigene Pflichten' };
+
+export function druckGruppen(zeilen) {
+  const bekannt = new Set(BEREICHE.map((b) => b.id));
+  return [...BEREICHE, EIGENE]
+    .map((b) => ({
+      id: b.id,
+      titel: b.titel,
+      zeilen: zeilen.filter((z) => (b.id === 'eigen' ? !bekannt.has(z.bereich) : z.bereich === b.id)),
+    }))
+    .filter((g) => g.zeilen.length > 0);
 }
 
 // Kurze Zusammenfassung für den Kopf des Blattes.

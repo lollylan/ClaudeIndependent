@@ -725,6 +725,7 @@ address.text { display: block; }
 /* Druckblatt */
 
 .druck__aktionen { margin-top: var(--raum-5); }
+.druck__ordnung { margin-top: var(--raum-4); }
 
 .druck__rahmen {
   overflow-x: auto;
@@ -745,7 +746,17 @@ address.text { display: block; }
   text-align: left;
   vertical-align: top;
 }
-.druck tbody tr:last-child > * { border-bottom: 0; }
+.druck tbody:last-child tr:last-child > * { border-bottom: 0; }
+.druck .druck__gruppe th {
+  padding-top: var(--raum-4);
+  font-family: var(--schrift-schild);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border-bottom-color: var(--linie-stark);
+}
+.druck tbody + tbody .druck__gruppe th { border-top: 1px solid var(--linie-stark); }
+.druck__anzahl { margin-left: 0.35em; font-family: var(--schrift); font-size: 0.875rem; font-weight: 500; color: var(--tinte-leise); }
 .druck thead th {
   font-size: 0.8125rem;
   font-weight: 600;
@@ -813,6 +824,10 @@ address.text { display: block; }
   .druck thead { display: table-header-group; }
   .druck tr { break-inside: avoid; }
   .druck tbody th { width: 38%; }
+  .druck .druck__gruppe th { width: auto; padding-top: 3.5mm; font-size: 9.5pt; color: #000; border-bottom: 0.75pt solid #000; break-after: avoid; }
+  .druck tbody + tbody .druck__gruppe th { border-top: 0; }
+  .druck__gruppe { break-after: avoid; }
+  .druck__anzahl { font-size: 8pt; color: #333; }
   .druck__quelle, .druck__richtwert { font-size: 7.5pt; color: #333; }
   .druck__frei { width: 22mm; min-width: 0; border-left: 0.25pt solid #999; }
   .druck__fuss { font-size: 7.5pt; color: #333; margin-top: 4mm; }

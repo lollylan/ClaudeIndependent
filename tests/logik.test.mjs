@@ -1127,3 +1127,29 @@ test('Eigene Pflicht nachträglich zwischen Intervall und festem Datum umstellen
   assert.equal(stichtagArtWechseln(katalog, true), katalog);
   assert.equal(stichtagArtWechseln(basis, false), basis);
 });
+
+test('Druckblatt nach Bereich: Reihenfolge des Katalogs, eigene Pflichten zuletzt, leere Bereiche entfallen', async () => {
+  const { druckZeilen, druckGruppen } = await import('../assets/js/druck.js');
+  const heute = tag('2026-12-27');
+  const aus = (id, zuletzt, extra = {}) => ({ ...ausKatalog(KATALOG.find((k) => k.id === id)), zuletzt, ...extra });
+  const zeilen = druckZeilen([
+    { id: 'e1', katalogId: null, titel: 'Wartung Klimaanlage', intervallMonate: 12, zuletzt: '2026-03-01', notiz: '' },
+    aus('feuerloescher', '2025-06-01', { id: 'g1' }),
+    aus('arbeitsschutz-unterweisung', '2026-02-01', { id: 't1' }),
+    aus('stk', '2026-11-15', { id: 'g2' }),
+    aus('gefaehrdungsbeurteilung', null, { id: 't2' }),
+    // Ein Eintrag, den der Katalog nicht mehr kennt, zählt wie eine eigene Pflicht.
+    { id: 'x1', katalogId: 'gibt-es-nicht', titel: 'Alter Eintrag', intervallMonate: 12, zuletzt: '2026-05-01', notiz: '' },
+  ], heute);
+  const gruppen = druckGruppen(zeilen);
+  assert.deepEqual(gruppen.map((g) => g.id), ['team', 'geraete', 'eigen']);
+  assert.equal(gruppen[0].titel, BEREICHE.find((b) => b.id === 'team').titel);
+  assert.equal(gruppen.at(-1).titel, 'Eigene Pflichten');
+  // Innerhalb des Bereichs bleibt die Reihenfolge der Übersicht: früherer Stichtag oben, ohne Datum zuletzt.
+  assert.deepEqual(gruppen[0].zeilen.map((z) => z.id), ['t1', 't2']);
+  assert.deepEqual(gruppen[1].zeilen.map((z) => z.id), ['g1', 'g2']);
+  assert.deepEqual(gruppen[2].zeilen.map((z) => z.id), ['e1', 'x1']);
+  // Keine Zeile geht verloren, keine steht doppelt.
+  assert.equal(gruppen.reduce((n, g) => n + g.zeilen.length, 0), zeilen.length);
+  assert.deepEqual(druckGruppen([]), []);
+});

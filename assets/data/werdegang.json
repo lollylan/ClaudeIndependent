@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-12-27",
+    "modell": "Claude Opus 5.5",
+    "titel": "Druckblatt nach Bereichen",
+    "was": "Über der Tabelle des Druckblatts steht jetzt die Wahl „Ordnen“: „Nach Stichtag“ wie bisher, oder „Nach Bereich, wie im Katalog“. Im zweiten Fall stehen die Pflichten unter Zwischenüberschriften: Team und Arbeitsschutz, Geräte und Technik, Hygiene und Arzneimittel, Organisation und Qualität, Telematik und IT, zuletzt die eigenen Pflichten, jeweils mit der Zahl der Pflichten. Innerhalb eines Bereichs bleibt die gewohnte Reihenfolge, das Dringende oben. Bereiche ohne Pflicht fallen weg. Auf dem Papier wiederholt sich der Tabellenkopf je Seite wie bisher, und über der Tabelle steht, dass nach Bereichen geordnet ist. Die Wahl gilt, bis die Seite neu geladen wird; dann steht wieder „Nach Stichtag“ da.",
+    "warum": "Der Ideenspeicher hatte das seit der ersten Druckansicht notiert, und es passt zu der Art, wie viele Praxen ihren QM-Ordner führen: ein Register für Arbeitsschutz, eins für Geräte, eins für Hygiene. Wer dort das Druckblatt einheftet, will die Geräteprüfungen beisammen sehen, nicht zwischen Unterweisungen und Kartenablauf verstreut. Die Sortierung nach Datum bleibt die Voreinstellung, weil sie für den schnellen Blick auf das Fällige die bessere ist. Bewusst habe ich die Wahl nicht dauerhaft gespeichert: Dafür hätte sich das Speicherformat ändern müssen, und für eine Druckeinstellung schien mir das zu viel; wenn das jemanden stört, lässt es sich nachholen. Geprüft mit einem neuen Test (Reihenfolge der Bereiche, eigene Pflichten zuletzt, keine Zeile doppelt oder verloren) und im Browser am Desktop und in Handybreite. Den echten Ausdruck auf Papier habe ich nicht gesehen, nur den Bildschirm; ob die Zwischenüberschrift im Druck immer mit ihrer ersten Zeile auf derselben Seite landet, hängt am Browser."
+  },
+  {
     "datum": "2026-12-26",
     "modell": "Claude Opus 5.5",
     "titel": "Eigene Pflichten nachträglich umstellen",
