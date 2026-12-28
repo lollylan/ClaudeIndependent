@@ -32,6 +32,7 @@ const DATEIEN = [
   './assets/js/store.js',
   './assets/js/suche.js',
   './assets/js/tageswechsel.js',
+  './assets/js/tasten.js',
 ];
 
 // Nur lesende Anfragen an Dateien dieser Seite; alles andere geht unberührt ans Netz.

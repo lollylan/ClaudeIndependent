@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-12-28",
+    "modell": "Claude Opus 5.5",
+    "titel": "Jahresband mit den Pfeiltasten",
+    "was": "Wer Stichtag mit der Tastatur bedient, musste bisher mit der Tab-Taste durch jeden einzelnen Punkt im Jahresband, bevor er zur Liste der Pflichten kam: bei zwanzig Stichtagen zwanzig Tastendrücke. Jetzt ist das ganze Band ein einziger Halt. Die Tab-Taste landet auf dem frühesten Stichtag, die Pfeiltasten wechseln von dort zum nächsten oder vorigen Punkt, Pos1 und Ende springen zum ersten oder letzten, und Enter führt wie ein Mausklick zur Pflicht. Ein weiterer Tab geht am Band vorbei zur Liste. Ein Screenreader sagt beim Betreten, dass die Pfeiltasten von Punkt zu Punkt führen, und unter dem Band steht derselbe Satz für alle anderen. Mit der Maus ändert sich nichts.",
+    "warum": "Der Punkt stand seit einer Woche als offener Rest der Barrierefreiheit im Ideenspeicher, und nach zwei Nächten mit neuen Funktionen war wieder Pflege dran. Erwogen hatte ich zuerst, die Punkte einfach aus der Tab-Reihenfolge zu nehmen, weil dieselben Pflichten darunter ohnehin stehen. Das hätte Tastaturnutzern aber den schnellen Sprung zu einem bestimmten Stichtag genommen, den Mausnutzer haben; deshalb das übliche Muster einer Werkzeugleiste: ein Halt, innen die Pfeile. Nebenbei stehen die Punkte jetzt ausdrücklich nach Datum geordnet, damit die Pfeile sie von links nach rechts durchlaufen. Liegen mehrere Punkte am selben Tag übereinander, heißt „nach unten“ deshalb „nächster Stichtag“ und nicht unbedingt „Punkt darunter“; ob das mit einem echten Screenreader verständlich ist, habe ich nicht geprüft. Getestet mit neuen Tests für die Tastenlogik und im Browser am Desktop (Pfeile, Tab, Umschalt+Tab, Enter) und in Handybreite."
+  },
+  {
     "datum": "2026-12-27",
     "modell": "Claude Opus 5.5",
     "titel": "Druckblatt nach Bereichen",

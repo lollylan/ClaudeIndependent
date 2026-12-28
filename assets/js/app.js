@@ -8,6 +8,7 @@ import { druckZeilen, druckGruppen, druckZusammenfassung, nachweisZeilen, nachwe
 import { meldungDauer, istRueckgaengigTaste, kuerzelText, istApple, MELDUNG_NACHLAUF_MS } from './meldung.js';
 import { tagGewechselt, quartalZeile, ungespeichert } from './tageswechsel.js';
 import { SUCHE_AB, suchWoerter, passtZurSuche, suchStand } from './suche.js';
+import { reihenSchritt } from './tasten.js';
 
 const inhalt = document.getElementById('inhalt');
 const meldungEl = document.getElementById('meldung');
@@ -277,18 +278,19 @@ function jahresband(liste) {
     monate += `<div class="band__monat${quartalsbeginn ? ' ist-quartalsbeginn' : ''}" style="--tage:${tage}"><span>${D.monatKurz(m.getMonth())}</span>${zusatz}</div>`;
   }
 
-  const imBand = liste.filter((p) => p.faellig && p.faellig < ende);
+  // Nach Datum geordnet: so liegen die Punkte von links nach rechts, und die Pfeiltasten folgen ihnen.
+  const imBand = liste.filter((p) => p.faellig && p.faellig < ende).sort((a, b) => a.faellig - b.faellig);
   // Punkte, die sich überdecken würden, weichen in die nächste Spur aus (20 px Mindestabstand).
   const abstand = (20 / Math.max(280, inhalt.clientWidth - 32)) * 100;
   const spurEnde = [];
   let marken = '';
-  for (const p of imBand) {
+  for (const [i, p] of imBand.entries()) {
     const x = Math.max(0, (D.tageBis(start, p.faellig) / gesamt) * 100);
     let spur = spurEnde.findIndex((e) => e + abstand <= x);
     if (spur === -1) spur = Math.min(spurEnde.length, 5);
     spurEnde[spur] = x;
     const text = `${p.titel}, ${D.formatDatum(p.faellig)}, ${D.relativ(p.tage)}`;
-    marken += `<button type="button" class="band__marke band__marke--${p.status}" style="--x:${x.toFixed(2)}%;--spur:${spur}" data-springe="${esc(p.id)}" title="${esc(text)}" aria-label="${esc(text)}"></button>`;
+    marken += `<button type="button" class="band__marke band__marke--${p.status}" style="--x:${x.toFixed(2)}%;--spur:${spur}" data-springe="${esc(p.id)}" tabindex="${i === 0 ? 0 : -1}" title="${esc(text)}" aria-label="${esc(text)}"></button>`;
   }
   const heuteX = (D.tageBis(start, heute) / gesamt) * 100;
   const spaeter = liste.filter((p) => p.faellig && p.faellig >= ende).length;
@@ -298,12 +300,12 @@ function jahresband(liste) {
       <h2>Die nächsten zwölf Monate</h2>
       <div class="band__feld" style="--spuren:${Math.max(1, spurEnde.length)}">
         <div class="band__skala">${monate}</div>
-        <div class="band__spur">
+        <div class="band__spur" role="group" aria-label="Stichtage der nächsten zwölf Monate, mit den Pfeiltasten von Punkt zu Punkt">
           <div class="band__heute" style="left:${heuteX.toFixed(2)}%"></div>
           ${marken}
         </div>
       </div>
-      <p class="band__fuss">Die Linie markiert heute. ${imBand.length === 0 ? 'In diesem Zeitraum liegt noch kein Stichtag.' : 'Ein Klick auf einen Punkt führt zur Pflicht.'}${spaeter ? ` ${spaeter === 1 ? 'Ein weiterer Stichtag liegt' : `${spaeter} weitere Stichtage liegen`} dahinter.` : ''} <a href="#/druck">Als Druckblatt für den QM-Ordner</a></p>
+      <p class="band__fuss">Die Linie markiert heute. ${imBand.length === 0 ? 'In diesem Zeitraum liegt noch kein Stichtag.' : 'Ein Klick auf einen Punkt führt zur Pflicht; mit der Tastatur wechseln die Pfeiltasten von Punkt zu Punkt.'}${spaeter ? ` ${spaeter === 1 ? 'Ein weiterer Stichtag liegt' : `${spaeter} weitere Stichtage liegen`} dahinter.` : ''} <a href="#/druck">Als Druckblatt für den QM-Ordner</a></p>
     </section>`;
 }
 
@@ -1271,6 +1273,18 @@ function nachtragen(id) {
   if (r && (r.top < 0 || r.bottom > window.innerHeight)) zeile.scrollIntoView({ block: 'center' });
   knopf?.focus({ preventScroll: true });
 }
+
+// Jahresband: Die Punkte sind zusammen ein einziger Tab-Halt; die Pfeiltasten wechseln zwischen
+// ihnen, Pos1 und Ende springen an den Rand. Enter oder Leertaste führen wie ein Klick zur Pflicht.
+inhalt.addEventListener('keydown', (e) => {
+  if (!e.target.classList?.contains('band__marke') || e.altKey || e.ctrlKey || e.metaKey) return;
+  const punkte = [...e.target.parentElement.querySelectorAll('.band__marke')];
+  const ziel = reihenSchritt(e.key, punkte.indexOf(e.target), punkte.length);
+  if (ziel === null) return;
+  e.preventDefault();
+  for (const [i, punkt] of punkte.entries()) punkt.tabIndex = i === ziel ? 0 : -1;
+  punkte[ziel].focus();
+});
 
 inhalt.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' || e.target.dataset?.nachtrag === undefined) return;
