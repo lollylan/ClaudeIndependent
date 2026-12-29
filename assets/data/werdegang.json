@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-12-29",
+    "modell": "Claude Opus 5.5",
+    "titel": "Termin vereinbart",
+    "was": "Unter „Details“ steht bei jeder Pflicht ein neues Feld „Termin vereinbart“. Wer etwa für die überfällige Feuerlöscherwartung oder die Sicherheitstechnische Kontrolle schon einen Termin mit der Prüffirma hat, trägt ihn dort ein. In der Zeile steht dann unter dem Titel mit einem kleinen Kalenderzeichen „Termin vereinbart am 14.01.2027, in 16 Tagen“. Am Stichtag und an der Farbe ändert das nichts: Überfällig bleibt überfällig, bis die Erledigung eingetragen ist. Sobald das geschieht, mit „Heute erledigt“, „Erledigung eintragen“, „Mehrere auf einmal eintragen“ oder bei Karten mit einem neuen Ablaufdatum, verschwindet der Termin von selbst. Ist er vorbei, ohne dass etwas eingetragen wurde, sagt die Zeile das: „Termin am … vorbei, noch keine Erledigung eingetragen“. Auf dem Druckblatt steht der Termin in der Spalte „Stand“, und Sicherungen nehmen ihn mit.",
+    "warum": "Bisher sah eine rote Zeile gleich aus, ob sich schon jemand gekümmert hatte oder nicht. Im Praxisalltag ist das ein Unterschied: Viele Prüfungen macht ein Dienstleister, und zwischen Anruf und Termin liegen oft Wochen, in denen die Zeile rot leuchtet und jede Kollegin sich fragt, ob da schon etwas läuft. Die Idee stand nicht im Ideenspeicher, sie kam mir beim Durchsehen der Übersicht mit drei überfälligen Pflichten. Bewusst lässt der Termin die Farbe in Ruhe: Wer die Pflicht damit grün machen könnte, verlöre genau die Warnung, für die Stichtag da ist, und ein Termin kann platzen. Er ist nur ein Datum, keine Namen. Das Speicherformat hat dafür ein neues Feld bekommen (Version 9); vorhandene Daten laufen unverändert weiter, wie ich mit einem alten Stand im Browser geprüft habe. Beim Zusammenführen zweier Sicherungen gilt der Termin der Seite, die die neueste Erledigung kennt, damit kein schon erledigter Termin zurückkommt. Geprüft mit neuen Tests und im Browser am Desktop und in Handybreite; in die Kalenderdatei kommt der Termin noch nicht, und mit einem Screenreader habe ich es nicht ausprobiert."
+  },
+  {
     "datum": "2026-12-28",
     "modell": "Claude Opus 5.5",
     "titel": "Jahresband mit den Pfeiltasten",

@@ -20,7 +20,9 @@ const SCHLUESSEL = 'stichtag.v1';
 // Das Feld gilt nur ohne letztes Datum und nur bei Pflichten mit Intervall; sonst wird es false.
 // Version 8: startpaketStand, der Tag, an dem das Startpaket zuletzt geladen oder ein Hinweis auf neue
 // Startpflichten erledigt wurde. Ältere Stände bekommen null (siehe neueStartpflichten); die Pflichten bleiben unverändert.
-export const VERSION = 8;
+// Version 9: termin je Pflicht, ein vereinbarter Termin (etwa mit dem Prüfdienst). Er ändert keinen Stichtag
+// und entfällt mit der nächsten Erledigung. Ältere Pflichten bekommen null.
+export const VERSION = 9;
 
 // So viele frühere Erledigungen behält Stichtag je Pflicht; die ältesten fallen heraus.
 export const VERLAUF_MAX = 30;
@@ -39,18 +41,31 @@ export function verlaufListe(roh, zuletzt = null) {
 // - 'nachgetragen': früher als das bisherige; es kommt in den Verlauf, der Stichtag bleibt.
 // - 'vorhanden': steht schon als letztes Datum oder im Verlauf; nichts ändert sich.
 // - 'zuAlt': älter als alle VERLAUF_MAX früheren Erledigungen; es fiele sofort wieder heraus.
-// Ergebnis: { art, zuletzt, verlauf, archiviert } mit archiviert = das in den Verlauf gewanderte Datum oder null.
+// Ergebnis: { art, zuletzt, verlauf, archiviert, termin } mit archiviert = das in den Verlauf gewanderte
+// Datum oder null. Ein vereinbarter Termin entfällt, sobald eine neue letzte Erledigung dasteht ('erst',
+// 'neu'): Er war für genau diese Erledigung vereinbart. Ein Nachtrag in den Verlauf lässt ihn stehen.
 export function erledigungEintragen(pflicht, datum) {
   const alt = pflicht.zuletzt;
   const verlauf = verlaufListe(pflicht.verlauf, alt);
-  const unveraendert = (art) => ({ art, zuletzt: alt, verlauf, archiviert: null });
+  const termin = pflicht.termin ?? null;
+  const unveraendert = (art) => ({ art, zuletzt: alt, verlauf, archiviert: null, termin });
   if (!istISO(datum)) return unveraendert('vorhanden');
-  if (!alt) return { art: 'erst', zuletzt: datum, verlauf: verlaufListe(verlauf, datum), archiviert: null };
+  if (!alt) return { art: 'erst', zuletzt: datum, verlauf: verlaufListe(verlauf, datum), archiviert: null, termin: null };
   if (datum === alt || verlauf.includes(datum)) return unveraendert('vorhanden');
-  if (datum > alt) return { art: 'neu', zuletzt: datum, verlauf: verlaufListe([alt, ...verlauf], datum), archiviert: alt };
+  if (datum > alt) return { art: 'neu', zuletzt: datum, verlauf: verlaufListe([alt, ...verlauf], datum), archiviert: alt, termin: null };
   const mit = verlaufListe([datum, ...verlauf], alt);
   if (!mit.includes(datum)) return unveraendert('zuAlt');
-  return { art: 'nachgetragen', zuletzt: alt, verlauf: mit, archiviert: null };
+  return { art: 'nachgetragen', zuletzt: alt, verlauf: mit, archiviert: null, termin };
+}
+
+// Bei Karten und festen Daten gibt es keine Erledigung, sondern ein neues Datum „Gültig bis“ bzw.
+// „Fällig am“. Rückt es nach hinten (neue Karte, verlängerter Vertrag), ist ein vereinbarter Termin
+// erledigt; eine Korrektur nach vorn oder das Leeren lässt ihn stehen.
+export function terminNachNeuemDatum(pflicht, neuesDatum) {
+  const termin = pflicht.termin ?? null;
+  if (!termin || !istISO(neuesDatum)) return termin;
+  const alt = faelligAm(pflicht);
+  return !alt || neuesDatum > toISO(alt) ? null : termin;
 }
 
 // Pflichten, die sich gesammelt eintragen lassen: alle mit einer Erledigung. Karten und feste Daten
@@ -71,7 +86,7 @@ export function mehrereEintragen(pflichten, ids, datum) {
     const e = erledigungEintragen(p, datum);
     ergebnis[e.art === 'erst' || e.art === 'neu' ? 'eingetragen' : e.art].push(p.titel);
     if (e.art === 'vorhanden' || e.art === 'zuAlt') return p;
-    return { ...p, zuletzt: e.zuletzt, verlauf: e.verlauf, unbekannt: false };
+    return { ...p, zuletzt: e.zuletzt, verlauf: e.verlauf, termin: e.termin, unbekannt: false };
   });
   return { pflichten: neu, ...ergebnis };
 }
@@ -106,8 +121,8 @@ export function datumKorrigieren(pflicht, datum) {
 // Beide Stände müssen bereits normalisiert sein. Das Speicherformat ändert sich nicht.
 // Ergebnis: { pflichten, hinzu, aktualisiert, nurHier } mit den Anzahlen für die Vorschau, dazu in
 // `namen` die Titel, alphabetisch: hinzu, aktualisiert, nurHier und hierMehr. hierMehr sind Pflichten, die
-// in beiden Ständen stehen, bei denen hier aber Erledigungen oder ein Ablaufdatum stehen, die der Datei
-// fehlen; beim Ersetzen gingen genau diese Angaben verloren.
+// in beiden Ständen stehen, bei denen hier aber Erledigungen, ein Ablaufdatum oder ein vereinbarter Termin
+// stehen, die der Datei fehlen; beim Ersetzen gingen genau diese Angaben verloren.
 export function zusammenfuehren(hier, datei) {
   const ausDatei = new Map(datei.map((p) => [p.id, p]));
   const hierIds = new Set(hier.map((p) => p.id));
@@ -116,14 +131,19 @@ export function zusammenfuehren(hier, datei) {
     const d = ausDatei.get(p.id);
     if (!d) { namen.nurHier.push(p.titel); return structuredClone(p); }
     const dortDaten = new Set([d.zuletzt, ...d.verlauf].filter(istISO));
-    if ([p.zuletzt, ...p.verlauf].some((t) => istISO(t) && !dortDaten.has(t)) || (p.gueltigBis && p.gueltigBis !== d.gueltigBis)) namen.hierMehr.push(p.titel);
+    if ([p.zuletzt, ...p.verlauf].some((t) => istISO(t) && !dortDaten.has(t)) || (p.gueltigBis && p.gueltigBis !== d.gueltigBis) || (p.termin && p.termin !== d.termin)) namen.hierMehr.push(p.titel);
     const daten = [p.zuletzt, ...p.verlauf, d.zuletzt, ...d.verlauf].filter(istISO).sort();
     const zuletzt = daten.length ? daten[daten.length - 1] : null;
     const verlauf = verlaufListe(daten, zuletzt);
     // „Datum unbekannt“ aus einem der beiden Stände bleibt, solange keiner ein Datum kennt.
     const unbekannt = !zuletzt && (p.unbekannt === true || d.unbekannt === true);
-    const neu = { ...structuredClone(p), zuletzt, verlauf, notiz: p.notiz || d.notiz, gueltigBis: p.gueltigBis || d.gueltigBis, unbekannt };
-    if (zuletzt !== p.zuletzt || verlauf.join() !== p.verlauf.join() || neu.notiz !== p.notiz || neu.gueltigBis !== p.gueltigBis || unbekannt !== (p.unbekannt === true)) namen.aktualisiert.push(p.titel);
+    // Ein vereinbarter Termin gehört zur Seite, deren letzte Erledigung die gemeinsame ist; kennt die
+    // andere Seite eine spätere, war er dort schon erledigt. Bei Gleichstand gilt der von hier.
+    const hierAktuell = (p.zuletzt ?? null) === zuletzt;
+    const dortAktuell = (d.zuletzt ?? null) === zuletzt;
+    const termin = (hierAktuell ? p.termin : null) || (dortAktuell ? d.termin : null) || null;
+    const neu = { ...structuredClone(p), zuletzt, verlauf, notiz: p.notiz || d.notiz, gueltigBis: p.gueltigBis || d.gueltigBis, unbekannt, termin };
+    if (zuletzt !== p.zuletzt || verlauf.join() !== p.verlauf.join() || neu.notiz !== p.notiz || neu.gueltigBis !== p.gueltigBis || unbekannt !== (p.unbekannt === true) || termin !== (p.termin ?? null)) namen.aktualisiert.push(p.titel);
     return neu;
   });
   const dazu = datei.filter((p) => !hierIds.has(p.id)).map((p) => structuredClone(p));
@@ -192,6 +212,7 @@ export function normalisieren(roh) {
       gueltigBis: istAblauf({ katalogId, ablauf }) && pruefeGueltigBis(p.gueltigBis).art === 'ok' ? p.gueltigBis : null,
       ablauf,
       unbekannt: istUnbekannt({ katalogId, ablauf, zuletzt, unbekannt: p.unbekannt }),
+      termin: pruefeGueltigBis(p.termin).art === 'ok' ? p.termin : null,
     });
   }
   return z;
@@ -241,6 +262,7 @@ export function ausKatalog(eintrag) {
     gueltigBis: null,
     ablauf: false,
     unbekannt: false,
+    termin: null,
   };
 }
 
@@ -273,6 +295,7 @@ export function weiteresExemplar(pflichten, quelleId) {
     gueltigBis: null,
     ablauf: quelle.ablauf === true,
     unbekannt: false,
+    termin: null,
   };
 }
 
@@ -302,6 +325,7 @@ export function eigenePflicht(titel, intervallMonate, { ablauf = false } = {}) {
     gueltigBis: null,
     ablauf: ablauf === true,
     unbekannt: false,
+    termin: null,
   };
 }
 

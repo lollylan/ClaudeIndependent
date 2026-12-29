@@ -392,17 +392,17 @@ test('Erledigung eintragen: neu, nachgetragen, schon vorhanden', async () => {
   const p = { intervallMonate: 12, zuletzt: '2025-11-20', verlauf: ['2024-11-18'] };
   // Später als bisher: neue Erledigung, das bisherige Datum wandert in den Verlauf, auch wenige Tage später.
   assert.deepEqual(erledigungEintragen(p, '2025-12-01'),
-    { art: 'neu', zuletzt: '2025-12-01', verlauf: ['2025-11-20', '2024-11-18'], archiviert: '2025-11-20' });
+    { art: 'neu', zuletzt: '2025-12-01', verlauf: ['2025-11-20', '2024-11-18'], archiviert: '2025-11-20', termin: null });
   // Am selben Tag zweimal, oder ein Datum aus dem Verlauf: nichts doppelt.
   assert.equal(erledigungEintragen(p, '2025-11-20').art, 'vorhanden');
-  assert.deepEqual(erledigungEintragen(p, '2024-11-18'), { art: 'vorhanden', zuletzt: '2025-11-20', verlauf: ['2024-11-18'], archiviert: null });
+  assert.deepEqual(erledigungEintragen(p, '2024-11-18'), { art: 'vorhanden', zuletzt: '2025-11-20', verlauf: ['2024-11-18'], archiviert: null, termin: null });
   // Früher als bisher: nachgetragen, einsortiert, der Stichtag bleibt.
   assert.deepEqual(erledigungEintragen(p, '2025-05-02'),
-    { art: 'nachgetragen', zuletzt: '2025-11-20', verlauf: ['2025-05-02', '2024-11-18'], archiviert: null });
+    { art: 'nachgetragen', zuletzt: '2025-11-20', verlauf: ['2025-05-02', '2024-11-18'], archiviert: null, termin: null });
   assert.deepEqual(erledigungEintragen(p, '2023-11-10').verlauf, ['2024-11-18', '2023-11-10']);
   // Erstes Datum: nichts zu archivieren.
   const erst = erledigungEintragen({ intervallMonate: 12, zuletzt: null, verlauf: ['2023-01-01'] }, '2025-01-01');
-  assert.deepEqual(erst, { art: 'erst', zuletzt: '2025-01-01', verlauf: ['2023-01-01'], archiviert: null });
+  assert.deepEqual(erst, { art: 'erst', zuletzt: '2025-01-01', verlauf: ['2023-01-01'], archiviert: null, termin: null });
   // Unsinn ändert nichts.
   assert.equal(erledigungEintragen(p, '2025-13-01').art, 'vorhanden');
   // Älter als ein voller Verlauf: würde sofort wieder herausfallen.

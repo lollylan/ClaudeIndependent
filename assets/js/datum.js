@@ -234,6 +234,21 @@ export function stichtagSatz(pflicht, stichtag = heute()) {
   return `Nächster Stichtag: ${formatDatum(f)}, ${relativ(tageBis(stichtag, f))}.`;
 }
 
+// Ein vereinbarter Termin (etwa mit dem Prüfdienst), seit Speicherformat 9. Er ändert weder Stichtag
+// noch Status: Eine überfällige Pflicht bleibt überfällig, bis sie erledigt ist. Die Zeile sagt nur,
+// dass sich schon jemand gekümmert hat. Ist der Termin vorbei, ohne dass eine Erledigung eingetragen
+// wurde, erinnert der Satz daran. Ergebnis: { text, vorbei } oder null ohne gültigen Termin.
+export function terminSatz(termin, stichtag = heute()) {
+  if (!istISO(termin)) return null;
+  const t = parseISO(termin);
+  const tage = tageBis(stichtag, t);
+  const datum = formatDatum(t);
+  if (tage < 0) return { text: `Termin am ${datum} vorbei, noch keine Erledigung eingetragen`, vorbei: true };
+  if (tage === 0) return { text: 'Termin vereinbart für heute', vorbei: false };
+  if (tage === 1) return { text: `Termin vereinbart für morgen, ${datum}`, vorbei: false };
+  return { text: `Termin vereinbart am ${datum}, ${relativ(tage)}`, vorbei: false };
+}
+
 // In einer Folge von Kennungen die nächste nach `id`; nach der letzten die davor.
 // So landet der Fokus nach einer Eingabe bei der nächsten Zeile, die noch ein Datum braucht.
 export function nachfolger(ids, id) {

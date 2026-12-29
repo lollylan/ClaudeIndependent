@@ -447,6 +447,14 @@ input:hover { border-color: var(--tinte); }
 }
 .pflicht__titel h3 { font: 600 1.0625rem/1.3 var(--schrift); }
 .pflicht__titel p { font-size: 0.9375rem; color: var(--tinte-leise); }
+/* Vereinbarter Termin: Tinte statt Statusfarbe, denn er ändert den Status nicht. */
+.pflicht__titel .pflicht__vereinbart {
+  display: flex; align-items: flex-start; gap: var(--raum-1);
+  margin-block-start: 0.125rem;
+  color: var(--tinte); font-weight: 500; font-variant-numeric: tabular-nums;
+}
+.pflicht__vereinbart svg { inline-size: 1rem; block-size: 1rem; flex: none; margin-block-start: 0.2em; }
+.pflicht__titel .pflicht__vereinbart--vorbei { font-weight: 600; }
 
 .pflicht__termin { display: grid; font-variant-numeric: tabular-nums; }
 .pflicht__termin strong { font-weight: 600; }

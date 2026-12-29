@@ -1,6 +1,6 @@
 import { BEREICHE, KATALOG, katalogEintrag } from './katalog.js';
 import * as D from './datum.js';
-import { laden, speichern, normalisieren, ausKatalog, eigenePflicht, weiteresExemplar, exemplarAusKatalog, stichtagArtWechseln, artWechselText, leererZustand, sicherungsHinweis, erledigungEintragen, datumKorrigieren, zusammenfuehren, neueStartpflichten, sammelbar, mehrereEintragen, sammelText, VERLAUF_MAX } from './store.js';
+import { laden, speichern, normalisieren, ausKatalog, eigenePflicht, weiteresExemplar, exemplarAusKatalog, stichtagArtWechseln, artWechselText, leererZustand, sicherungsHinweis, erledigungEintragen, terminNachNeuemDatum, datumKorrigieren, zusammenfuehren, neueStartpflichten, sammelbar, mehrereEintragen, sammelText, VERLAUF_MAX } from './store.js';
 import { auftaktTitel, lueckenSatz, baldWeiter, zahlwort } from './auftakt.js';
 import { plakette } from './plakette.js';
 import { alsICS } from './ics.js';
@@ -359,6 +359,11 @@ function pflichtZeile(p) {
     .filter(Boolean).join(' · ');
   const richtwert = k && k.richtwert && k.intervallMonate === p.intervallMonate ? ' <span class="marke-richtwert">Richtwert</span>' : '';
   const heuteISO = D.toISO(D.heute());
+  // Ein vereinbarter Termin ändert den Status nicht; die Zeile sagt nur, dass sich jemand gekümmert hat.
+  const vereinbart = D.terminSatz(p.termin);
+  const terminZeile = vereinbart
+    ? `<p class="pflicht__vereinbart${vereinbart.vorbei ? ' pflicht__vereinbart--vorbei' : ''}">${ICON.kalender}${vereinbart.text}</p>`
+    : '';
   // Achtzehnmal „Heute erledigt“ und „Details“ hintereinander sagt einem Screenreader nicht, zu
   // welcher Pflicht ein Knopf gehört (etwa in der Knopfliste oder per Sprachsteuerung). Der Titel
   // steht deshalb unsichtbar hinter der sichtbaren Aufschrift, die vorn bleibt.
@@ -399,6 +404,7 @@ function pflichtZeile(p) {
         <div class="pflicht__titel">
           <h3 id="t-${esc(p.id)}">${esc(p.titel)}</h3>
           <p>${unterzeile}${richtwert}</p>
+          ${terminZeile}
         </div>
         ${termin}
         <div class="pflicht__aktionen">
@@ -420,6 +426,9 @@ function pflichtZeile(p) {
         </label>`}
         <label class="feld">Vorlauf in Wochen <small>Ohne Angabe gelb ab ${D.grundWarnTage(p)} Tagen vorher</small>
           <input type="number" inputmode="numeric" min="0" max="${D.VORLAUF_MAX_WOCHEN}" step="1" value="${p.vorlaufWochen || ''}" placeholder="z. B. 8" data-feld="vorlaufWochen" data-id="${esc(p.id)}">
+        </label>
+        <label class="feld">Termin vereinbart <small>Etwa mit dem Prüfdienst; entfällt mit der Erledigung</small>
+          <input type="date" value="${p.termin ?? ''}" min="${D.FRUEHESTES_JAHR}-01-01" data-feld="termin" data-id="${esc(p.id)}">
         </label>
         <label class="feld">Notiz <small>Keine Namen, keine Patientendaten</small>
           <input type="text" maxlength="500" value="${esc(p.notiz)}" placeholder="z. B. Prüffirma, Raum, Gerät" data-feld="notiz" data-id="${esc(p.id)}">
@@ -766,7 +775,7 @@ function ansichtDruck() {
           <td>${esc(z.takt)}${z.richtwert ? '<span class="druck__richtwert">Richtwert</span>' : ''}${z.vorlauf ? `<span class="druck__quelle">${esc(z.vorlauf)}</span>` : ''}</td>
           <td class="druck__datum">${z.zuletzt || '–'}${z.zuvor ? `<span class="druck__quelle">zuvor ${z.zuvor}</span>` : ''}</td>
           <td class="druck__datum"><strong>${z.faellig || '–'}</strong></td>
-          <td><span class="druck__stand">${z.stand}</span></td>
+          <td><span class="druck__stand">${z.stand}</span>${z.termin ? `<span class="druck__quelle">Termin ${z.termin}</span>` : ''}</td>
           <td class="druck__frei"></td>
           <td class="druck__frei"></td>
         </tr>`;
@@ -1082,7 +1091,7 @@ inhalt.addEventListener('click', (e) => {
     if (neu.art === 'vorhanden') return melden('Heute ist bereits als Erledigung eingetragen.', false);
     const zuvor = neu.archiviert ? ` Die Erledigung vom ${D.formatDatum(D.parseISO(neu.archiviert))} steht unter „Details“ im Verlauf.` : '';
     return aendern((z) => {
-      Object.assign(z.pflichten.find((x) => x.id === id), { zuletzt: neu.zuletzt, verlauf: neu.verlauf, unbekannt: false });
+      Object.assign(z.pflichten.find((x) => x.id === id), { zuletzt: neu.zuletzt, verlauf: neu.verlauf, termin: neu.termin, unbekannt: false });
     }, `Erledigt. ${D.stichtagSatz({ ...p, zuletzt: neu.zuletzt })}${zuvor}`, { frisch: id });
   }
 
@@ -1264,7 +1273,7 @@ function nachtragen(id) {
     ? `Erledigung vom ${datum} unter „Frühere Erledigungen“ nachgetragen. Der Stichtag bleibt.`
     : `Erledigung vom ${datum} eingetragen. ${D.stichtagSatz({ ...p, zuletzt: neu.zuletzt })}${neu.archiviert ? ` Die vom ${D.formatDatum(D.parseISO(neu.archiviert))} steht unter „Frühere Erledigungen“.` : ''}`;
   aendern((z) => {
-    Object.assign(z.pflichten.find((x) => x.id === id), { zuletzt: neu.zuletzt, verlauf: neu.verlauf, unbekannt: false });
+    Object.assign(z.pflichten.find((x) => x.id === id), { zuletzt: neu.zuletzt, verlauf: neu.verlauf, termin: neu.termin, unbekannt: false });
   }, text, { frisch: neu.art === 'neu' || neu.art === 'erst' ? id : null });
   // Eine neue Erledigung kann die Zeile in eine andere Gruppe schieben: der Zeile folgen.
   const zeile = document.getElementById(`p-${id}`);
@@ -1360,7 +1369,8 @@ inhalt.addEventListener('change', (e) => {
       const wert = pruefung.art === 'ok' ? pruefung.wert : null;
       if (wert === p.gueltigBis) return;
       const satz = D.stichtagSatz({ ...p, gueltigBis: wert });
-      const setzen = (z) => { z.pflichten.find((x) => x.id === id).gueltigBis = wert; };
+      const termin = terminNachNeuemDatum(p, wert);
+      const setzen = (z) => { Object.assign(z.pflichten.find((x) => x.id === id), { gueltigBis: wert, termin }); };
       if (el.dataset.ort === 'zeile') return inZeileEingetragen(id, setzen, `„${p.titel}“ eingetragen. ${satz}`);
       return aendern(setzen, `Ablaufdatum gespeichert. ${satz}`, { frisch: id });
     }
@@ -1387,8 +1397,26 @@ inhalt.addEventListener('change', (e) => {
           Object.assign(z.pflichten.find((x) => x.id === id), { zuletzt: neu.zuletzt, verlauf: neu.verlauf });
         }, text, { frisch: id });
       }
-      return inZeileEingetragen(id, (z) => { z.pflichten.find((x) => x.id === id).zuletzt = wert; },
+      // Das erste Datum in der Zeile ist eine Erledigung: Ein dafür vereinbarter Termin entfällt.
+      return inZeileEingetragen(id, (z) => { Object.assign(z.pflichten.find((x) => x.id === id), { zuletzt: wert, termin: null }); },
         `„${p.titel}“ eingetragen. ${D.stichtagSatz({ ...p, zuletzt: wert })}`);
+    }
+    if (feld === 'termin') {
+      const pruefung = D.pruefeGueltigBis(el.value);
+      // Wie bei den anderen Datumsfeldern: Zwischenstände nicht speichern, Leeren erst beim Verlassen.
+      if (pruefung.art === 'unfertig' || (pruefung.art === 'leer' && p.termin)) return;
+      if (pruefung.art === 'ungueltig') {
+        melden('Bitte geben Sie ein gültiges Datum ein.', false);
+        el.value = p.termin ?? '';
+        return;
+      }
+      const wert = pruefung.art === 'ok' ? pruefung.wert : null;
+      if (wert === (p.termin ?? null)) return;
+      const satz = D.terminSatz(wert);
+      const text = satz && !satz.vorbei
+        ? `${satz.text}. Der Stichtag bleibt, bis die Erledigung eingetragen ist; dann entfällt der Termin.`
+        : 'Termin gespeichert.';
+      return aendern((z) => { z.pflichten.find((x) => x.id === id).termin = wert; }, text);
     }
     if (feld === 'intervallMonate') {
       const n = Math.round(Number(el.value));
@@ -1464,6 +1492,19 @@ inhalt.addEventListener('focusout', (e) => {
       melden('Bitte geben Sie das Jahr vierstellig ein, etwa 2029. Das Datum wurde nicht übernommen.', false);
     } else if (art === 'leer' && p.gueltigBis) {
       aendern((z) => { z.pflichten.find((x) => x.id === id).gueltigBis = null; }, 'Ablaufdatum entfernt.');
+    }
+    return;
+  }
+  if (el.dataset?.feld === 'termin') {
+    const id = el.dataset.id;
+    const p = zustand.pflichten.find((x) => x.id === id);
+    if (!p) return;
+    const art = D.pruefeGueltigBis(el.value).art;
+    if (art === 'unfertig') {
+      el.value = p.termin ?? '';
+      melden('Bitte geben Sie das Jahr vierstellig ein, etwa 2027. Der Termin wurde nicht übernommen.', false);
+    } else if (art === 'leer' && p.termin) {
+      aendern((z) => { z.pflichten.find((x) => x.id === id).termin = null; }, 'Termin entfernt.');
     }
     return;
   }

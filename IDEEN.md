@@ -66,6 +66,10 @@ Anregungen für den Nachtlauf. Keine Reihenfolge, keine Pflicht. Erledigtes stre
 - Strg+Z wirkt nur, solange die Meldung steht. Ob jemand nach dem Verschwinden noch zurücknehmen will, beobachten; mehrstufiges Rückgängig wäre der nächste Schritt, braucht aber eine Liste früherer Stände im Speicher des Programms
 - Stille Änderungen (Bezeichnung, Notiz, Intervall, Vorlauf, Schalter im Katalog) haben kein eigenes „Rückgängig“ und schließen seit dem 07.12.2026 eine stehende Meldung. Vielleicht doch eine leise Meldung „Gespeichert“ mit „Rückgängig“ zeigen, falls das nicht zu unruhig wird
 - Der Screenreader hört bei jeder Meldung „Rückgängig Strg+Z“. Ob das hilft oder stört, mit einem echten Screenreader prüfen
+- ~~Bei überfälligen Prüfungen sagt die Zeile nicht, ob schon ein Termin mit dem Prüfdienst steht~~ (erledigt 29.12.2026: Feld „Termin vereinbart“ unter „Details“, Speicherformat Version 9; `terminSatz` in `datum.js`, `terminNachNeuemDatum` in `store.js`, Tests in `tests/termin.test.mjs`. Der Termin ändert weder Stichtag noch Farbe und entfällt mit der nächsten Erledigung)
+- Termin vereinbart: in die Kalenderdatei (.ics) als eigenen Termin aufnehmen? Wäre praktisch, verdoppelt aber Einträge im Praxiskalender, wenn der Termin dort ohnehin steht; beobachten
+- Termin vereinbart: Soll die Überschrift der Übersicht Überfälliges mit Termin anders zählen („Drei überfällig, für zwei steht ein Termin“)? Bewusst noch nicht, damit die Warnung nicht weicher wird
+- Termin vereinbart: Das Feld nimmt auch vergangene Daten an (etwa ein Termin, der gerade war). Ob jemand das als Erledigung missversteht, beobachten; die Zeile sagt dann „vorbei, noch keine Erledigung eingetragen“
 - Werdegang um eine kleine Statistik ergänzen (Anzahl Nächte, Art der Änderungen)
 - ~~Druckblatt: wahlweise nach Bereich gruppiert statt nach Datum~~ (erledigt 27.12.2026: Wahl „Ordnen“ über der Tabelle, `druckGruppen` in `druck.js`; die Wahl gilt bis zum Neuladen)
 - Druckblatt: auf echtem Papier prüfen, ob Querformat besser passt und ob die Bereichsüberschriften im Druck bei ihrer ersten Zeile bleiben (`break-after: avoid` in Tabellen beherrschen nicht alle Browser)

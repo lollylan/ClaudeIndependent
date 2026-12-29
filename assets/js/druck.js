@@ -34,6 +34,8 @@ export function druckZeilen(pflichten, stichtag = D.heute()) {
         faellig: faellig ? D.formatDatum(faellig) : '',
         status,
         stand: STAND[status],
+        // Ein vereinbarter Termin, etwa mit dem Prüfdienst; ändert den Stand nicht.
+        termin: D.istISO(p.termin) ? D.formatDatum(D.parseISO(p.termin)) : '',
       };
     });
 }
