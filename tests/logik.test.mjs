@@ -123,6 +123,22 @@ test('Katalog: Audiometer und Fahrradergometer nach MPBetreibV Anlage 2 (15.12.2
   assert.equal(D.toISO(D.faelligAm(pflicht('mtk-ergometer'))), '2028-12-31');
 });
 
+test('Katalog: Betreuung nach DGUV Vorschrift 2 der BGW (30.12.2026)', () => {
+  const k = KATALOG.find((x) => x.id === 'dguv-v2-betreuung');
+  // Anlage 1 Abschnitt I: spätestens nach 5 Jahren in Gruppe III (Arztpraxen, WZ 86.2);
+  // Anlage 3 Abschnitt II: Fortbildung im Abstand von höchstens 5 Jahren. Feste Frist, kein Richtwert.
+  assert.equal(k.intervallMonate, 60);
+  assert.equal(k.bereich, 'team');
+  assert.ok(k.starter && !k.richtwert && k.fristende === undefined && !k.ablauf);
+  assert.equal(k.starterSeit, '2026-12-30');
+  assert.equal(k.neuSeit, '2026-12-30');
+  assert.equal(k.geprueft, '2026-12-30');
+  assert.match(k.grundlage, /DGUV Vorschrift 2.*Anlage 1 Abschnitt I.*Anlage 3 Abschnitt II/);
+  assert.match(k.hinweis, /Betreuungsgruppe III/);
+  const p = { katalogId: k.id, intervallMonate: k.intervallMonate, zuletzt: '2026-03-10' };
+  assert.equal(D.toISO(D.faelligAm(p)), '2031-03-10');
+});
+
 test('Katalog: Elektroanlage und FI-Schutzschalter nach DGUV Vorschrift 3 (22.12.2026)', () => {
   const k = (id) => KATALOG.find((x) => x.id === id);
   // Durchführungsanweisungen Tabelle 1A: Anlage und ortsfeste Betriebsmittel 4 Jahre,
@@ -854,7 +870,10 @@ test('Neu im Startpaket: Hinweis nur auf nachträgliche Startpflichten, die fehl
 
   // Im echten Katalog: Die Gefährdungsbeurteilung Biostoffe kam am 11.12.2026 dazu.
   const vorher = KATALOG.filter((k) => k.starter && !k.starterSeit).map(ausKatalog);
-  assert.deepEqual(ids(neueStartpflichten({ ...leererZustand(), pflichten: vorher })), ['gefaehrdungsbeurteilung-biostoffe']);
+  // Am 30.12.2026 kam die Betreuung nach DGUV Vorschrift 2 dazu; ältester Zugang zuerst.
+  assert.deepEqual(ids(neueStartpflichten({ ...leererZustand(), pflichten: vorher })), ['gefaehrdungsbeurteilung-biostoffe', 'dguv-v2-betreuung']);
+  // Wer das Startpaket am 11.12.2026 geladen hat, bekommt nur den neuen Eintrag angeboten.
+  assert.deepEqual(ids(neueStartpflichten({ ...leererZustand(), startpaketStand: '2026-12-11', pflichten: vorher })), ['dguv-v2-betreuung']);
   for (const k of KATALOG) if (k.starterSeit !== undefined) assert.ok(k.starter && D.istISO(k.starterSeit), k.id);
 
   // Migration: Stände der Version 7 behalten ihre Pflichten und bekommen startpaketStand null.

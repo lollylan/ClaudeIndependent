@@ -104,6 +104,13 @@ export const KATALOG = [
     hinweis: 'Pflichtvorsorge veranlassen und Angebotsvorsorge anbieten, jeweils vor Aufnahme der Tätigkeit und danach in regelmäßigen Abständen; welche Vorsorge gilt, steht im Anhang. Feste Abstände nennt die Verordnung selbst nicht; stimmen Sie sie mit Ihrer Betriebsärztin oder Ihrem Betriebsarzt ab. Wer ein Angebot ausschlägt, bekommt es trotzdem weiter angeboten.',
     geprueft: '2026-12-06',
   },
+  {
+    id: 'dguv-v2-betreuung', bereich: 'team', starter: true, starterSeit: '2026-12-30', neuSeit: '2026-12-30',
+    titel: 'Betriebsärztliche und sicherheitstechnische Betreuung wiederholen', intervallMonate: 60,
+    grundlage: 'DGUV Vorschrift 2 der BGW, Anlage 1 Abschnitt I, Anlage 3 Abschnitt II',
+    hinweis: 'Jede Praxis mit Beschäftigten braucht eine Betreuung durch Betriebsärztin oder Betriebsarzt und Fachkraft für Arbeitssicherheit. Mit bis zu 20 Beschäftigten in der Regelbetreuung (Anlage 1) ist deren Unterstützung bei der Gefährdungsbeurteilung bei maßgeblicher Änderung der Arbeitsbedingungen, spätestens aber nach fünf Jahren zu wiederholen; Arzt- und Zahnarztpraxen gehören bei der BGW zur Betreuungsgruppe III. Im Unternehmermodell (Anlage 3, bis 50 Beschäftigte) nehmen Sie nach den Einstiegsmaßnahmen im Abstand von höchstens fünf Jahren an Fortbildungen der BGW teil, mindestens zwei Lehreinheiten jährlich oder sechs nach fünf Jahren. Tragen Sie die letzte Betreuung bzw. Fortbildung ein. Mit mehr als 20 Beschäftigten in der Regelbetreuung gelten laufende Einsatzzeiten nach Anlage 2; dafür passt dieser Eintrag nicht.',
+    geprueft: '2026-12-30',
+  },
 
   // Geräte und Technik
   {

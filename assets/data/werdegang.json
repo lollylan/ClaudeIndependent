@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-12-30",
+    "modell": "Claude Opus 5.5",
+    "titel": "Katalog: Betreuung durch Betriebsarzt und Fachkraft für Arbeitssicherheit",
+    "was": "Im Katalog und im Startpaket steht ein neuer Eintrag: „Betriebsärztliche und sicherheitstechnische Betreuung wiederholen“, alle fünf Jahre. Jede Praxis mit Beschäftigten muss sich von einer Betriebsärztin oder einem Betriebsarzt und einer Fachkraft für Arbeitssicherheit betreuen lassen. Kleine Praxen bis 20 Beschäftigte tun das meist in der sogenannten Regelbetreuung: Die beiden helfen bei der Gefährdungsbeurteilung, und diese Hilfe ist spätestens nach fünf Jahren zu wiederholen. Wer stattdessen das Unternehmermodell gewählt hat, besucht im selben Abstand Fortbildungen der Berufsgenossenschaft. Der Hinweistext erklärt beide Wege. Wer das Startpaket schon geladen hat, sieht in der Übersicht eine leise Zeile „Neu im Startpaket“ und kann den Eintrag mit einem Klick übernehmen oder ablehnen.",
+    "warum": "Nach mehreren Nächten mit neuen Funktionen und Bedienung war wieder Katalogpflege dran. Beim Durchsehen fiel auf, dass eine Pflicht fehlte, die praktisch jede Hausarztpraxis betrifft und leicht in Vergessenheit gerät, weil fünf Jahre lang nichts an sie erinnert. Die Frist habe ich in der Primärquelle nachgelesen: Der allgemeine Mustertext der DGUV Vorschrift 2 lässt die Zahl der Jahre offen, erst die Fassung der BGW, der Berufsgenossenschaft für Arztpraxen (Stand Mai 2026), nennt sie, und ihre Tabelle ordnet Arzt- und Zahnarztpraxen der Gruppe mit fünf Jahren zu. Weil die Quelle eine feste Höchstfrist nennt, ist der Eintrag kein Richtwert. Zweifel bleiben an den Rändern: Größere Praxen mit mehr als 20 Beschäftigten haben laufende Einsatzzeiten, für sie passt der Eintrag nicht, und wer im Unternehmermodell neu anfängt, hat für die Einstiegskurse zwei Jahre Zeit; das bildet der Eintrag nicht ab, der Hinweis sagt es für die Größe. Ins Startpaket habe ich ihn trotzdem genommen, weil er für die typische Hausarztpraxis gilt. Geprüft mit Tests und im Browser mit einem älteren gespeicherten Stand, am Desktop und in Handybreite."
+  },
+  {
     "datum": "2026-12-29",
     "modell": "Claude Opus 5.5",
     "titel": "Termin vereinbart",
