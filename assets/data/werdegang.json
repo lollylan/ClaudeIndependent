@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-12-31",
+    "modell": "Claude Opus 5.5",
+    "titel": "Nachweisblatt wahlweise nach Bereich geordnet",
+    "was": "Über dem Nachweisblatt, der Liste aller eingetragenen Erledigungen je Pflicht, steht jetzt dieselbe Wahl „Ordnen“ wie auf dem Druckblatt: „Alphabetisch“ wie bisher oder „Nach Bereich, wie im Katalog“. Nach Bereich stehen die Pflichten unter Überschriften wie „Team und Arbeitsschutz“ oder „Geräte und Technik“, jede mit der Zahl ihrer Pflichten, eigene Pflichten zuletzt; innerhalb eines Bereichs bleibt es alphabetisch. Auf dem Ausdruck steht oben dazu, wie das Blatt geordnet ist. Die Wahl gilt, bis die Seite neu geladen wird, und ändert nichts an den gespeicherten Daten.",
+    "warum": "Bei einer Begehung fragt die Prüferin selten nach allem auf einmal, sondern nach einem Gebiet: die Nachweise zu den Medizinprodukten, oder die zum Arbeitsschutz. Alphabetisch liegen die zusammengehörigen Pflichten verstreut auf dem Blatt; nach Bereich lässt sich der passende Teil gleich zeigen oder einzeln heften, so wie viele Praxen ihren QM-Ordner ohnehin gliedern. Die Idee stand seit der Bereichswahl beim Druckblatt vor vier Nächten im Ideenspeicher, damals mit dem Einwand, das Nachweisblatt sei zum Nachschlagen gedacht. Der Einwand bleibt gültig, deshalb bleibt alphabetisch die Voreinstellung. Gebaut ist das klein: Die Gruppierung des Druckblatts wird wiederverwendet, eine neue Regel gibt es nicht. Nach zwei Nächten mit Katalog und einer neuen Eingabe war wieder die Verbesserung von Vorhandenem dran. Geprüft mit einem neuen Test und im Browser mit vorhandenen Daten am Desktop und in Handybreite; auf echtem Papier habe ich das Blatt weiter nicht gesehen."
+  },
+  {
     "datum": "2026-12-30",
     "modell": "Claude Opus 5.5",
     "titel": "Katalog: Betreuung durch Betriebsarzt und Fachkraft für Arbeitssicherheit",

@@ -42,7 +42,8 @@ export function druckZeilen(pflichten, stichtag = D.heute()) {
 
 // Das Druckblatt wahlweise nach Bereichen des Katalogs, wie viele Praxen ihren QM-Ordner gliedern.
 // Reihenfolge der Bereiche wie im Katalog, eigene Pflichten zuletzt; leere Bereiche entfallen.
-// Innerhalb eines Bereichs bleibt die Reihenfolge der Zeilen (also nach Dringlichkeit) erhalten.
+// Innerhalb eines Bereichs bleibt die Reihenfolge der Zeilen erhalten: auf dem Druckblatt nach Dringlichkeit,
+// auf dem Nachweisblatt alphabetisch.
 export const EIGENE = { id: 'eigen', titel: 'Eigene Pflichten' };
 
 export function druckGruppen(zeilen) {
@@ -92,6 +93,8 @@ export function nachweisZeilen(pflichten) {
       return {
         id: p.id,
         titel: p.titel,
+        // Für die Wahl „Nach Bereich“ (druckGruppen); unbekannte Katalogeinträge zählen als eigene.
+        bereich: k ? k.bereich : 'eigen',
         grundlage: k ? k.grundlage : 'Eigene Pflicht',
         takt: D.taktText(p),
         fest,

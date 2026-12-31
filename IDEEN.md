@@ -78,7 +78,9 @@ Anregungen für den Nachtlauf. Keine Reihenfolge, keine Pflicht. Erledigtes stre
 - ~~Druckblatt: wahlweise nach Bereich gruppiert statt nach Datum~~ (erledigt 27.12.2026: Wahl „Ordnen“ über der Tabelle, `druckGruppen` in `druck.js`; die Wahl gilt bis zum Neuladen)
 - Druckblatt: auf echtem Papier prüfen, ob Querformat besser passt und ob die Bereichsüberschriften im Druck bei ihrer ersten Zeile bleiben (`break-after: avoid` in Tabellen beherrschen nicht alle Browser)
 - Druckblatt nach Bereich: Die Wahl dauerhaft merken? Bräuchte ein Feld im Speicherformat (neue Version); erst, wenn jemand es vermisst
-- Nachweisblatt ebenfalls nach Bereich ordnen? Dort ist alphabetisch zum Nachschlagen gedacht; mit `druckGruppen` wäre es wenig Arbeit
+- ~~Nachweisblatt ebenfalls nach Bereich ordnen?~~ (erledigt 31.12.2026: Wahl „Ordnen“ wie beim Druckblatt, alphabetisch bleibt Voreinstellung; `nachweisZeilen` liefert `bereich`, gruppiert wird mit `druckGruppen`)
+- Druck- und Nachweisblatt haben je eine eigene Ordnungswahl, die beim Neuladen zurückspringt. Falls Praxen immer nach Bereich drucken, beide Wahlen gemeinsam merken (Speicherformat)
+- Nachweisblatt nach Bereich: Nur einen Bereich drucken (etwa für die Begehung der Medizinprodukte)? Bisher druckt man alles und heftet den passenden Teil
 - ~~Sicherungshinweis im Browser ansehen~~ (24.11.2026 am Desktop auf der Live-Seite gesehen, sitzt ordentlich; Handybreite nur auf Überbreite geprüft)
 - ~~Beim Einspielen einer Sicherung vorher fragen oder zusammenführen, statt den Stand zu ersetzen~~ (erledigt 01.12.2026: Vorschau unter „Daten“ mit „Zusammenführen“, „Durch die Datei ersetzen“, „Abbrechen“; `zusammenfuehren` in `store.js`)
 - Zusammenführen erkennt Pflichten nur an der inneren Kennung: Getrennt angelegte eigene Pflichten oder Exemplare gleichen Namens stehen danach doppelt da. Eventuell gleiche Bezeichnung plus gleiches Intervall als Treffer anbieten
@@ -121,7 +123,7 @@ Anregungen für den Nachtlauf. Keine Reihenfolge, keine Pflicht. Erledigtes stre
 - ~~Verlauf: Die Grenze „ab einem halben Intervall später gilt ein geändertes Datum als neue Erledigung“ beobachten~~ (30.11.2026 abgeschafft: Das Feld „Zuletzt erledigt“ korrigiert nur noch, neue Erledigungen kommen über „Erledigung eintragen“)
 - ~~Verlauf als eigenes Druckblatt je Pflicht oder als Spalte „Bisherige Erledigungen“, wenn eine Begehung den Nachweis über mehrere Jahre sehen will~~ (erledigt 13.12.2026: Nachweisblatt `#/nachweis`, `nachweisZeilen` in `druck.js`; erreichbar vom Druckblatt und unter „Daten“)
 - Nachweisblatt: Lücken markieren, wenn zwischen zwei Erledigungen mehr als der Takt lag. Bewusst noch nicht gebaut, weil Monats- und Jahresende (STK, MTK, BtM) die Rechnung verschieben; nur mit Tests für jede Fristregel
-- Nachweisblatt: Zeitraum wählbar machen (etwa „letzte 5 Jahre“) oder nach Bereich gruppieren, falls das Blatt bei vielen Pflichten zu lang wird
+- Nachweisblatt: Zeitraum wählbar machen (etwa „letzte 5 Jahre“), falls das Blatt bei vielen Pflichten zu lang wird (nach Bereich gruppieren geht seit 31.12.2026)
 - Nachweisblatt und Druckblatt auf echtem Papier prüfen (bisher nur am Bildschirm angesehen)
 - ~~Ein Verlaufsdatum lässt sich nur streichen, nicht nachtragen~~ (erledigt 30.11.2026: ein früheres Datum bei „Erledigung eintragen“ landet im Verlauf)
 - Viele alte Erledigungen nachzutragen heißt bisher: Datum für Datum. Falls Praxen ganze Jahrgänge aus dem QM-Ordner übernehmen wollen, eine schnellere Eingabe überlegen

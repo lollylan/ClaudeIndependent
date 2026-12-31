@@ -1172,3 +1172,25 @@ test('Druckblatt nach Bereich: Reihenfolge des Katalogs, eigene Pflichten zuletz
   assert.equal(gruppen.reduce((n, g) => n + g.zeilen.length, 0), zeilen.length);
   assert.deepEqual(druckGruppen([]), []);
 });
+
+test('Nachweisblatt nach Bereich: Gruppen wie im Katalog, innerhalb alphabetisch', async () => {
+  const { nachweisZeilen, druckGruppen } = await import('../assets/js/druck.js');
+  const aus = (id, extra = {}) => ({ ...ausKatalog(KATALOG.find((k) => k.id === id)), ...extra });
+  const zeilen = nachweisZeilen([
+    { id: 'e1', katalogId: null, titel: 'Wartung Klimaanlage', intervallMonate: 12, zuletzt: '2026-03-01', notiz: '' },
+    aus('stk', { id: 'g2', titel: 'STK Defibrillator', zuletzt: '2026-11-15' }),
+    aus('feuerloescher', { id: 'g1', titel: 'Feuerlöscher', zuletzt: '2025-06-01' }),
+    aus('gefaehrdungsbeurteilung', { id: 't2', titel: 'Gefährdungsbeurteilung' }),
+    aus('arbeitsschutz-unterweisung', { id: 't1', titel: 'Arbeitsschutz-Unterweisung', zuletzt: '2026-02-01' }),
+    { id: 'x1', katalogId: 'gibt-es-nicht', titel: 'Alter Eintrag', intervallMonate: 12, zuletzt: '2026-05-01', notiz: '' },
+  ]);
+  assert.equal(zeilen.find((z) => z.id === 'g1').bereich, KATALOG.find((k) => k.id === 'feuerloescher').bereich);
+  assert.equal(zeilen.find((z) => z.id === 'x1').bereich, 'eigen');
+  const gruppen = druckGruppen(zeilen);
+  assert.deepEqual(gruppen.map((g) => g.id), ['team', 'geraete', 'eigen']);
+  // Die alphabetische Reihenfolge des Nachweisblatts bleibt in jedem Bereich erhalten.
+  assert.deepEqual(gruppen[0].zeilen.map((z) => z.id), ['t1', 't2']);
+  assert.deepEqual(gruppen[1].zeilen.map((z) => z.id), ['g1', 'g2']);
+  assert.deepEqual(gruppen[2].zeilen.map((z) => z.id), ['x1', 'e1']);
+  assert.equal(gruppen.reduce((n, g) => n + g.zeilen.length, 0), zeilen.length);
+});

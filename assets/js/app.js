@@ -29,6 +29,7 @@ const leereSammlung = () => ({ datum: D.toISO(D.heute()), ids: new Set() });
 let sammlung = leereSammlung();
 let suche = ''; // Suchtext der Übersicht; gilt bis zum Wechsel der Ansicht
 let druckOrdnung = 'stichtag'; // Druckblatt: 'stichtag' oder 'bereich'; gilt, bis die Seite neu geladen wird
+let nachweisOrdnung = 'titel'; // Nachweisblatt: 'titel' (alphabetisch) oder 'bereich'; ebenso bis zum Neuladen
 // Der Tag, mit dem die Seite zuletzt gezeichnet wurde; wechselt er, rechnet sie neu.
 let angezeigterTag = D.toISO(D.heute());
 
@@ -838,7 +839,7 @@ function ansichtNachweis() {
       <p class="leer">Noch keine Pflichten. Legen Sie im <a href="#/katalog">Katalog</a> fest, was für Ihre Praxis gilt.</p>`;
   }
   const zusammenfassung = nachweisZusammenfassung(zeilen);
-  const reihen = zeilen.map((z) => `
+  const reihe = (z) => `
         <tr>
           <th scope="row">
             <span class="druck__titel">${esc(z.titel)}</span>
@@ -849,7 +850,19 @@ function ansichtNachweis() {
             ? `<ul class="nachweis__daten">${z.daten.map((d) => `<li>${d}</li>`).join('')}</ul>`
             : `<span class="nachweis__leer">${esc(z.hinweis)}</span>`}</td>
           <td class="nachweis__zahl">${z.fest ? '–' : z.daten.length}</td>
-        </tr>`).join('');
+        </tr>`;
+  const nachBereich = nachweisOrdnung === 'bereich';
+  const koerper = nachBereich
+    ? druckGruppen(zeilen).map((g) => `
+        <tbody>
+          <tr class="druck__gruppe">
+            <th scope="colgroup" colspan="4">${esc(g.titel)} <span class="druck__anzahl">${g.zeilen.length}<span class="nur-vorlesen"> ${g.zeilen.length === 1 ? 'Pflicht' : 'Pflichten'}</span></span></th>
+          </tr>${g.zeilen.map(reihe).join('')}
+        </tbody>`).join('')
+    : `
+        <tbody>${zeilen.map(reihe).join('')}
+        </tbody>`;
+  const ordnung = nachBereich ? ' Nach Bereichen geordnet, innerhalb eines Bereichs alphabetisch.' : '';
   return `
     <header class="seitenkopf druck__kopf">
       <h1 tabindex="-1">Eingetragene Erledigungen</h1>
@@ -859,10 +872,15 @@ function ansichtNachweis() {
         <a class="knopf knopf--still" href="#/druck">Druckblatt der Stichtage</a>
         <a class="knopf knopf--still" href="#/">Zur Übersicht</a>
       </div>
+      <fieldset class="formular__art druck__ordnung">
+        <legend>Ordnen</legend>
+        <label><input type="radio" name="nachweisordnung" value="titel" data-nachweisordnung${nachBereich ? '' : ' checked'}> Alphabetisch</label>
+        <label><input type="radio" name="nachweisordnung" value="bereich" data-nachweisordnung${nachBereich ? ' checked' : ''}> Nach Bereich, wie im Katalog</label>
+      </fieldset>
     </header>
     <div class="druck__rahmen" role="region" aria-label="Tabelle der Erledigungen" tabindex="0">
       <table class="druck nachweis">
-        <caption class="nur-druck">Eingetragene Erledigungen der Praxis, Stand ${stand}. ${esc(zusammenfassung)}.</caption>
+        <caption class="nur-druck">Eingetragene Erledigungen der Praxis, Stand ${stand}. ${esc(zusammenfassung)}.${ordnung}</caption>
         <thead>
           <tr>
             <th scope="col">Pflicht und Quelle</th>
@@ -870,9 +888,7 @@ function ansichtNachweis() {
             <th scope="col">Erledigt am, neueste zuerst</th>
             <th scope="col" class="nachweis__zahl">Anzahl</th>
           </tr>
-        </thead>
-        <tbody>${reihen}
-        </tbody>
+        </thead>${koerper}
       </table>
     </div>
     <p class="druck__fuss">Erstellt mit Stichtag. Die Liste zeigt nur, was in diesem Browser eingetragen wurde, je Pflicht die letzte und bis zu ${VERLAUF_MAX} frühere Erledigungen. Sie ersetzt keine Prüfprotokolle, Teilnahmelisten oder Bescheinigungen; die Nachweise selbst gehören in Ihr QM-System.</p>`;
@@ -935,6 +951,7 @@ function fokusSchluessel(el) {
   if (!el || !inhalt.contains(el)) return null;
   if (el.dataset.stichtagart !== undefined) return `[data-stichtagart="${CSS.escape(el.dataset.stichtagart)}"]:checked`;
   if (el.dataset.druckordnung !== undefined) return '[data-druckordnung]:checked';
+  if (el.dataset.nachweisordnung !== undefined) return '[data-nachweisordnung]:checked';
   if (el.dataset.verlauf !== undefined) return `[data-verlauf="${CSS.escape(el.dataset.verlauf)}"][data-datum="${CSS.escape(el.dataset.datum)}"]`;
   for (const name of ['erledigt', 'neuekarte', 'unbekannt', 'bekannt', 'details', 'nachtragen', 'nachtrag', 'exemplar', 'neuesexemplar', 'umschalten', 'entfernen', 'export', 'sammel', 'sammeldatum', 'suche']) {
     if (el.dataset[name] !== undefined) return `[data-${name}="${CSS.escape(el.dataset[name])}"]`;
@@ -1342,6 +1359,11 @@ inhalt.addEventListener('change', (e) => {
 
   if (el.dataset.druckordnung !== undefined) {
     druckOrdnung = el.value === 'bereich' ? 'bereich' : 'stichtag';
+    return zeichnen();
+  }
+
+  if (el.dataset.nachweisordnung !== undefined) {
+    nachweisOrdnung = el.value === 'bereich' ? 'bereich' : 'titel';
     return zeichnen();
   }
 
