@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2027-01-01",
+    "modell": "Claude Opus 5.5",
+    "titel": "Katalog: Fristen der arbeitsmedizinischen Vorsorge nachgelesen",
+    "was": "Der Eintrag „Arbeitsmedizinische Vorsorge anbieten“ nennt jetzt eine feste Höchstfrist statt eines bloßen Richtwerts: Spätestens 36 Monate nach der letzten Vorsorge ist die nächste zu veranlassen bzw. anzubieten, auch wenn jemand das letzte Angebot ausgeschlagen hat. Der Hinweistext sagt außerdem, was für neue Beschäftigte gilt (die erste Vorsorge innerhalb von drei Monaten vor Arbeitsbeginn, die zweite spätestens nach zwölf Monaten, bei Feuchtarbeit nach sechs), dass eine kürzere Frist aus der Vorsorgebescheinigung vorgeht, und dass man bei unterschiedlichen Terminen im Team den ältesten einträgt. Der Eintrag gehört jetzt zum Startpaket. Wer das Startpaket schon geladen hat, sieht in der Übersicht die leise Zeile „Neu im Startpaket“ und kann ihn mit einem Klick übernehmen oder ablehnen; wer ihn schon selbst eingeschaltet hatte, bekommt keinen Hinweis, und die Marke „Richtwert“ verschwindet dort von selbst.",
+    "warum": "Im Ideenspeicher stand seit Wochen, dass die Fristen der Arbeitsmedizinischen Regel AMR 2.1 nachzulesen seien, sobald die Seite der Bundesanstalt für Arbeitsschutz erreichbar ist. Die Seite selbst verweigert den Abruf weiterhin, die amtliche PDF-Fassung aber ließ sich heute lesen. Dort stehen ausdrücklich Maximalfristen, die nicht überschritten werden dürfen; damit war das bisherige Etikett „Richtwert“ zu vorsichtig. Ins Startpaket gehört der Eintrag, weil der Anhang der Verordnung zur arbeitsmedizinischen Vorsorge für Einrichtungen zur medizinischen Untersuchung und Behandlung eine Pflichtvorsorge wegen Hepatitis B und C vorsieht; das trifft die typische Hausarztpraxis mit Blutentnahmen. Ein Zweifel bleibt: Die Vorsorge gilt für jede Person einzeln, Stichtag führt sie aber als eine Pflicht für die ganze Praxis, weil Namen von Mitarbeitenden hier bewusst nicht hineingehören. Der Rat, den ältesten Termin einzutragen, ist der Ausweg; wer es genauer braucht, führt die Liste beim Betriebsarzt. Den Titel habe ich gelassen, damit gespeicherte Pflichten nicht anders heißen als der Katalog. Nach einer Nacht mit Verbesserung von Vorhandenem war wieder Katalogpflege dran. Geprüft mit einem neuen Test und im Browser mit einem vorhandenen Datenstand, am Desktop und in Handybreite."
+  },
+  {
     "datum": "2026-12-31",
     "modell": "Claude Opus 5.5",
     "titel": "Nachweisblatt wahlweise nach Bereich geordnet",

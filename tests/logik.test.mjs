@@ -5,6 +5,7 @@ import * as D from '../assets/js/datum.js';
 import { KATALOG, BEREICHE } from '../assets/js/katalog.js';
 import { normalisieren, ausKatalog } from '../assets/js/store.js';
 import { alsICS } from '../assets/js/ics.js';
+import { druckZeilen } from '../assets/js/druck.js';
 
 const tag = (s) => D.parseISO(s);
 
@@ -81,7 +82,7 @@ test('Katalog: am 06.12.2026 nachgelesene Fundstellen', () => {
   assert.match(k('ersthelfer').grundlage, /§ 26 Abs\. 3/);
   assert.equal(k('ersthelfer').intervallMonate, 24);
   // Ohne festes Intervall in der Quelle bleibt es ein Richtwert.
-  for (const id of ['gefaehrdungsbeurteilung', 'notfalltraining', 'arbmed-vorsorge', 'dguv-v3', 'notfallausruestung', 'qm-selbstbewertung', 'ruecksicherung', 'hygieneplan']) {
+  for (const id of ['gefaehrdungsbeurteilung', 'notfalltraining', 'dguv-v3', 'notfallausruestung', 'qm-selbstbewertung', 'ruecksicherung', 'hygieneplan']) {
     assert.ok(k(id).richtwert, `${id} sollte Richtwert sein`);
   }
   assert.match(k('hygieneplan').grundlage, /IfSG § 23 Abs\. 5/);
@@ -137,6 +138,29 @@ test('Katalog: Betreuung nach DGUV Vorschrift 2 der BGW (30.12.2026)', () => {
   assert.match(k.hinweis, /Betreuungsgruppe III/);
   const p = { katalogId: k.id, intervallMonate: k.intervallMonate, zuletzt: '2026-03-10' };
   assert.equal(D.toISO(D.faelligAm(p)), '2031-03-10');
+});
+
+test('Katalog: Fristen der arbeitsmedizinischen Vorsorge nach AMR 2.1 (01.01.2027)', () => {
+  const k = KATALOG.find((x) => x.id === 'arbmed-vorsorge');
+  // AMR 2.1 Nr. 3 Abs. 3: jede weitere Vorsorge spätestens 36 Monate nach der vorangegangenen;
+  // Abs. 4: Maximalfristen. Damit eine feste Höchstfrist, kein Richtwert mehr.
+  assert.equal(k.intervallMonate, 36);
+  assert.ok(!k.richtwert && k.fristende === undefined && !k.ablauf && !k.mehrfach);
+  assert.match(k.grundlage, /ArbMedVV §§ 4, 5 mit Anhang, AMR 2\.1 Nr\. 3/);
+  // ArbMedVV Anhang Teil 2 Abs. 1 Nr. 3 Buchstabe c: Pflichtvorsorge in Einrichtungen zur medizinischen
+  // Untersuchung und Behandlung (Hepatitis B und C). Das trifft die typische Hausarztpraxis: Startpaket.
+  assert.ok(k.starter);
+  assert.equal(k.starterSeit, '2027-01-01');
+  assert.equal(k.neuSeit, undefined, 'kein neuer Katalogeintrag, nur neu im Startpaket');
+  assert.equal(k.geprueft, '2027-01-01');
+  assert.match(k.hinweis, /spätestens 36 Monate/);
+  assert.match(k.hinweis, /drei Monaten vor Aufnahme/);
+  assert.match(k.hinweis, /zwölf Monate/);
+  assert.match(k.hinweis, /Namen gehören nicht hierher/);
+  // Die Richtwert-Marke verschwindet damit auch bei gespeicherten Pflichten mit 36 Monaten.
+  const p = { ...ausKatalog(k), zuletzt: '2026-05-20' };
+  assert.equal(D.toISO(D.faelligAm(p)), '2029-05-20');
+  assert.equal(druckZeilen([p], D.parseISO('2027-01-01'))[0].richtwert, false);
 });
 
 test('Katalog: Elektroanlage und FI-Schutzschalter nach DGUV Vorschrift 3 (22.12.2026)', () => {
@@ -207,7 +231,7 @@ test('ICS enthält nur Pflichten mit Datum', () => {
 });
 
 test('Druckblatt sortiert nach Stichtag und benennt den Stand', async () => {
-  const { druckZeilen, druckZusammenfassung } = await import('../assets/js/druck.js');
+  const { druckZusammenfassung } = await import('../assets/js/druck.js');
   const heute = tag('2026-11-22');
   const katalog = KATALOG.find((k) => !k.richtwert);
   const zeilen = druckZeilen([
@@ -365,7 +389,7 @@ test('Vorlaufzeit: Speicherformat Version 3, alte Stände bleiben erhalten', asy
 });
 
 test('Vorlaufzeit in Druckblatt und Kalenderdatei', async () => {
-  const { druckZeilen, druckZusammenfassung } = await import('../assets/js/druck.js');
+  const { druckZusammenfassung } = await import('../assets/js/druck.js');
   const heute = tag('2026-11-27');
   const zeilen = druckZeilen([
     { id: 'a', katalogId: null, titel: 'Karte', intervallMonate: 60, zuletzt: '2022-01-27', notiz: '', vorlaufWochen: 10 },
@@ -789,7 +813,7 @@ test('Übersicht und Druckblatt ordnen gleich: Stichtag, dann Titel, ohne Datum 
 });
 
 test('Datum unbekannt: gilt als fällig, ohne Stichtag, ganz oben (Speicherformat 7)', async () => {
-  const { druckZeilen, druckZusammenfassung } = await import('../assets/js/druck.js');
+  const { druckZusammenfassung } = await import('../assets/js/druck.js');
   const { VERSION, eigenePflicht, weiteresExemplar, zusammenfuehren, sicherungsHinweis } = await import('../assets/js/store.js');
   assert.ok(VERSION >= 7);
   const heute = tag('2026-12-10');
@@ -871,9 +895,15 @@ test('Neu im Startpaket: Hinweis nur auf nachträgliche Startpflichten, die fehl
   // Im echten Katalog: Die Gefährdungsbeurteilung Biostoffe kam am 11.12.2026 dazu.
   const vorher = KATALOG.filter((k) => k.starter && !k.starterSeit).map(ausKatalog);
   // Am 30.12.2026 kam die Betreuung nach DGUV Vorschrift 2 dazu; ältester Zugang zuerst.
-  assert.deepEqual(ids(neueStartpflichten({ ...leererZustand(), pflichten: vorher })), ['gefaehrdungsbeurteilung-biostoffe', 'dguv-v2-betreuung']);
-  // Wer das Startpaket am 11.12.2026 geladen hat, bekommt nur den neuen Eintrag angeboten.
-  assert.deepEqual(ids(neueStartpflichten({ ...leererZustand(), startpaketStand: '2026-12-11', pflichten: vorher })), ['dguv-v2-betreuung']);
+  // Am 01.01.2027 kam die arbeitsmedizinische Vorsorge dazu.
+  assert.deepEqual(ids(neueStartpflichten({ ...leererZustand(), pflichten: vorher })), ['gefaehrdungsbeurteilung-biostoffe', 'dguv-v2-betreuung', 'arbmed-vorsorge']);
+  // Wer das Startpaket am 11.12.2026 geladen hat, bekommt nur die späteren Einträge angeboten.
+  assert.deepEqual(ids(neueStartpflichten({ ...leererZustand(), startpaketStand: '2026-12-11', pflichten: vorher })), ['dguv-v2-betreuung', 'arbmed-vorsorge']);
+  // Wer den Hinweis auf die DGUV Vorschrift 2 am 31.12.2026 beantwortet hat, sieht nur die Vorsorge.
+  assert.deepEqual(ids(neueStartpflichten({ ...leererZustand(), startpaketStand: '2026-12-31', pflichten: vorher })), ['arbmed-vorsorge']);
+  // Wer die Vorsorge schon selbst im Katalog eingeschaltet hatte, bekommt keinen Hinweis darauf.
+  const mitVorsorge = [...vorher, ausKatalog(KATALOG.find((k) => k.id === 'arbmed-vorsorge'))];
+  assert.deepEqual(ids(neueStartpflichten({ ...leererZustand(), startpaketStand: '2026-12-31', pflichten: mitVorsorge })), []);
   for (const k of KATALOG) if (k.starterSeit !== undefined) assert.ok(k.starter && D.istISO(k.starterSeit), k.id);
 
   // Migration: Stände der Version 7 behalten ihre Pflichten und bekommen startpaketStand null.

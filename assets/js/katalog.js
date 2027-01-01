@@ -98,11 +98,11 @@ export const KATALOG = [
     geprueft: '2026-12-06',
   },
   {
-    id: 'arbmed-vorsorge', bereich: 'team', richtwert: true,
+    id: 'arbmed-vorsorge', bereich: 'team', starter: true, starterSeit: '2027-01-01',
     titel: 'Arbeitsmedizinische Vorsorge anbieten', intervallMonate: 36,
-    grundlage: 'ArbMedVV §§ 4, 5 mit Anhang',
-    hinweis: 'Pflichtvorsorge veranlassen und Angebotsvorsorge anbieten, jeweils vor Aufnahme der Tätigkeit und danach in regelmäßigen Abständen; welche Vorsorge gilt, steht im Anhang. Feste Abstände nennt die Verordnung selbst nicht; stimmen Sie sie mit Ihrer Betriebsärztin oder Ihrem Betriebsarzt ab. Wer ein Angebot ausschlägt, bekommt es trotzdem weiter angeboten.',
-    geprueft: '2026-12-06',
+    grundlage: 'ArbMedVV §§ 4, 5 mit Anhang, AMR 2.1 Nr. 3',
+    hinweis: 'Pflichtvorsorge veranlassen und Angebotsvorsorge anbieten; welche Vorsorge gilt, steht im Anhang der ArbMedVV. In Arztpraxen ist das vor allem die Pflichtvorsorge bei Tätigkeiten mit regelmäßigem Kontakt zu Körperflüssigkeiten wegen Hepatitis B und C (Anhang Teil 2 Abs. 1 Nr. 3 Buchstabe c). Die Arbeitsmedizinische Regel AMR 2.1 setzt Höchstfristen: Jede weitere Vorsorge ist spätestens 36 Monate nach der vorangegangenen zu veranlassen bzw. anzubieten, auch wenn jemand das letzte Angebot ausgeschlagen hat. Bei neuen Beschäftigten liegt die erste innerhalb von drei Monaten vor Aufnahme der Tätigkeit, die zweite spätestens zwölf Monate danach, bei Feuchtarbeit und sensibilisierenden Stoffen spätestens sechs. Nennt Ihre Betriebsärztin oder Ihr Betriebsarzt in der Vorsorgebescheinigung eine kürzere Frist, gilt diese; stellen Sie dann das Intervall kürzer. Haben Beschäftigte unterschiedliche Termine, tragen Sie den ältesten ein, dann warnt Stichtag rechtzeitig. Namen gehören nicht hierher.',
+    geprueft: '2027-01-01',
   },
   {
     id: 'dguv-v2-betreuung', bereich: 'team', starter: true, starterSeit: '2026-12-30', neuSeit: '2026-12-30',
